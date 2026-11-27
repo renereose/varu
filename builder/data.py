@@ -175,7 +175,16 @@ def official_to_geojson(payload: dict, poi: PoiSpec, bbox: tuple[float, float, f
 def fetch_pois(endpoint: str, country_code: str, poi: PoiSpec, languages: tuple[str, ...],
                bbox: tuple[float, float, float, float] | None = None) -> dict:
     if poi.geojson:
-        return official_to_geojson(json.loads(fetch_bytes(poi.geojson)), poi, bbox)
+        payload = json.loads(fetch_bytes(poi.geojson))
+        # An ArcGIS service answers a page at a time and says when there is more.
+        while (payload.get("properties") or {}).get("exceededTransferLimit"):
+            offset = len(payload["features"])
+            page = json.loads(fetch_bytes(f"{poi.geojson}&resultOffset={offset}"))
+            if not page.get("features"):
+                break
+            payload["features"] += page["features"]
+            payload["properties"] = page.get("properties")
+        return official_to_geojson(payload, poi, bbox)
     body = urllib.parse.urlencode({"data": overpass_query(country_code, poi.tags, bbox)}).encode()
     payload = json.loads(fetch_bytes(endpoint, data=body, timeout=360))
     return overpass_to_geojson(payload, languages)

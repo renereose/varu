@@ -8,6 +8,7 @@ languages = ["lt", "en"]
 attribution = [
   "Map data © OpenStreetMap contributors (ODbL). Basemap by Protomaps.",
   "Library content from Wikipedia and other projects, under their own licences (mostly CC BY-SA).",
+  "Shelters and collective protection buildings: PAGD and Valstybės duomenų agentūra (CC BY 4.0).",
 ]
 
 [name]
@@ -35,6 +36,26 @@ osm = true
 # --- Places shown as map layers --------------------------------------------------
 # Each layer is one or more OpenStreetMap tags ("key=value"); an object matching
 # any of them is included.
+
+# Shelters for up to a few hours (priedangos) and collective protection
+# buildings (KAS): the Fire and Rescue Department's (PAGD) open lists, CC BY 4.0
+# (https://open.geodata.gov.lt). The shelter service's name still ends in
+# "(TEST)", but it is the published, updated list. The service answers 2,000
+# at a time; the builder asks for the rest.
+[[pois]]
+id = "shelter"
+color = "#4e342e"
+default = true
+label = { en = "Shelters (for a few hours)", lt = "Priedangos" }
+geojson = "https://services-eu1.arcgis.com/rHAjZpbf6qHK8UCL/arcgis/rest/services/Priedang%C5%B3_tinklas_Lietuvoje_(TEST)/FeatureServer/0/query?where=1%3D1&outFields=*&outSR=4326&f=geojson"
+properties = { name = "pavadinimas", "addr:street" = "gatve", "addr:housenumber" = "namo_numeris", "addr:city" = "gyvenviete", opening_hours = "darbo_valandos", operator = "valdytojas" }
+
+[[pois]]
+id = "protection"
+color = "#6d4c41"
+label = { en = "Collective protection buildings", lt = "Kolektyvinės apsaugos statiniai" }
+geojson = "https://services-eu1.arcgis.com/rHAjZpbf6qHK8UCL/arcgis/rest/services/Kolektyvin%C4%97s_apsaugos_statiniai_Lietuvoje/FeatureServer/0/query?where=1%3D1&outFields=*&outSR=4326&f=geojson"
+properties = { name = "pavadinimas", "addr:street" = "gatve", "addr:housenumber" = "namo_numeris", "addr:city" = "gyvenviete", opening_hours = "darbo_valandos", operator = "valdytojas" }
 
 [[pois]]
 id = "hospital"

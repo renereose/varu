@@ -13,6 +13,7 @@ import tarfile
 import tempfile
 import threading
 import unittest
+from unittest import mock
 import zipfile
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -25,7 +26,7 @@ from builder.app import extract_members  # noqa: E402
 from builder.config import ConfigError, ZimSpec, load_region, load_sources, parse_region  # noqa: E402
 from builder.context import Context, StepError  # noqa: E402
 from builder.data import (  # noqa: E402
-    choose_zim, official_to_geojson, older_editions, overpass_query, overpass_to_geojson, parse_catalog,
+    choose_zim, fetch_pois, official_to_geojson, older_editions, overpass_query, overpass_to_geojson, parse_catalog,
     remove_older_editions,
 )
 from builder.fetch import FetchError, download, sri_matches  # noqa: E402
@@ -157,6 +158,23 @@ class OverpassTests(unittest.TestCase):
             "type": "Feature", "id": "shelter/v.1",
             "geometry": {"type": "Point", "coordinates": [24.753612, 59.436988]},
             "properties": {"name": "Varjend", "addr:street": "Tallinn"}}])
+
+    def test_official_list_in_pages(self):
+        poi = parse_region({"id": "x", "country_code": "LT", "pois": [{
+            "id": "shelter", "geojson": "https://example.org/query?f=geojson",
+            "properties": {"name": "pavadinimas"}}]}).pois[0]
+        point = lambda i: {"id": i, "geometry": {"type": "Point", "coordinates": [24.0, 55.0]},
+                           "properties": {"pavadinimas": f"P{i}"}}
+        pages = {
+            "https://example.org/query?f=geojson":
+                {"properties": {"exceededTransferLimit": True}, "features": [point(1), point(2)]},
+            "https://example.org/query?f=geojson&resultOffset=2":
+                {"properties": {"exceededTransferLimit": True}, "features": [point(3)]},
+            "https://example.org/query?f=geojson&resultOffset=3": {"features": [point(4)]},
+        }
+        with mock.patch("builder.data.fetch_bytes", lambda url, **_: json.dumps(pages[url]).encode()):
+            out = fetch_pois("", "LT", poi, ("lt",))
+        self.assertEqual([f["properties"]["name"] for f in out["features"]], ["P1", "P2", "P3", "P4"])
 
     def test_query_clipped_to_map(self):
         query = overpass_query("EE", ("amenity=pharmacy",), (22.42, 58.22, 22.56, 58.29))
