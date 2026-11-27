@@ -283,6 +283,14 @@ added to the home screen.
   new road network) updates on its own with a small banner; a new map asks
   first, as the phone may be on mobile data. There are no push
   notifications: those would need a server.
+- A new `sw.js` does not take over while a page loads through the old
+  one: the browser stops the old worker the moment it is idle, and a
+  request that reaches it just then is never answered (Chrome then hangs
+  the page). So it waits, and takes over when the install page is drawn
+  (installing and "Open Varu" wait for it), when every Varu page has gone
+  to the background (`update.js` asks; on a phone, the moment an app left
+  open for days is idle), when "Reload" is pressed after an update, or
+  when no Varu page is open.
 - `varu.wasm` is built reproducibly (`-trimpath -buildvcs=false -buildid=`)
   and reads the version from a `version` file, so a release that leaves the
   Go code alone does not make phones download it again.

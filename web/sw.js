@@ -17,9 +17,14 @@ const scope = new URL(self.registration.scope).pathname; // "/varu/", or "/varu/
 const LIVE = scope.endsWith("/live/");
 const SITE = LIVE ? scope.slice(0, -"live/".length) : scope;
 
+// A new version waits until the pages let it take over ("takeOver"
+// below). Taking over while a page is loading is not safe: the browser
+// stops the old version as soon as it is idle for a moment, and a request
+// that reaches it just then is never answered (in Chrome the page hangs).
+// The first version has nothing to wait for.
 self.addEventListener("install", (event) => {
-  if (LIVE) return self.skipWaiting();
-  event.waitUntil(caches.open(SHELL).then((cache) => cache.addAll(SHELL_FILES)).then(() => self.skipWaiting()));
+  if (LIVE) return;
+  event.waitUntil(caches.open(SHELL).then((cache) => cache.addAll(SHELL_FILES)));
 });
 self.addEventListener("activate", (event) => {
   if (LIVE) return event.waitUntil(self.clients.claim());
@@ -76,9 +81,18 @@ let running = null;
 // They start one after another: each takes over globalThis.fs and varuServe.
 let starting = Promise.resolve();
 
-// The install page changed the saved files: read them again on the next request.
+// "reload": the install page changed the saved files, read them again on
+// the next request. To a version waiting, "takeOverNow" (from a page about
+// to reload, or the install page) and "takeOver" (from a page gone to the
+// background: only if every Varu page is).
 self.addEventListener("message", (event) => {
   if (event.data === "reload") started = null;
+  if (event.data === "takeOverNow") self.skipWaiting();
+  if (event.data === "takeOver") {
+    event.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((pages) => {
+      if (pages.every((page) => page.visibilityState === "hidden" || !new URL(page.url).pathname.startsWith(SITE))) return self.skipWaiting();
+    }));
+  }
 });
 
 async function app(request, url, region) {

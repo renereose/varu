@@ -128,7 +128,7 @@
         return;
       }
       navigator.serviceWorker.controller?.postMessage("reload");
-      show(t("done"), [[t("reload"), true, () => location.reload()]]);
+      show(t("done"), [[t("reload"), true, reload]]);
       setTimeout(hide, 10000);
     };
     worker.postMessage({ regions: lists.map((list) => ({ base: new URL(`${scope}data/${list.region}/`, location.href).href, list })) });
@@ -142,6 +142,31 @@
       [t("close"), false, () => { hide(); try { sessionStorage.setItem("varu.liveClosed", "1"); } catch { /* private mode */ } }],
       [t("install"), true, () => { location.href = `${scope}?region=${encodeURIComponent(region)}`; }],
     ]);
+  }
+
+  // A new version of sw.js waits to take over until no page is loading
+  // through it (sw.js): ask it when this page goes to the background,
+  // which on a phone is the moment an app open for days is idle. Not when
+  // the page is left for another, which is then loading.
+  let registration = null;
+  let leaving = false;
+  navigator.serviceWorker?.getRegistration().then((r) => { registration = r; }, () => {});
+  addEventListener("pagehide", () => { leaving = true; });
+  addEventListener("pageshow", () => { leaving = false; });
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden" && !leaving) registration?.waiting?.postMessage("takeOver");
+  });
+  // Reloading after an update: with the new sw.js too, if one is waiting.
+  async function reload() {
+    const waiting = (await navigator.serviceWorker?.getRegistration().catch(() => null))?.waiting;
+    if (waiting) {
+      await new Promise((resolve) => {
+        navigator.serviceWorker.addEventListener("controllerchange", resolve, { once: true });
+        setTimeout(resolve, 5000);
+        waiting.postMessage("takeOverNow");
+      });
+    }
+    location.reload();
   }
 
   // After the page has drawn, so the check never slows it down.

@@ -525,6 +525,7 @@ async function install() {
   $("problem-box").hidden = true;
   screen("progress");
   drawProgress(0, "");
+  await takenOver;
   const persisted = await navigator.storage.persist?.().catch(() => false);
   let lock = await navigator.wakeLock?.request("screen").catch(() => null);
   const relock = async () => {
@@ -566,6 +567,29 @@ async function install() {
 
 // ---------- start ----------
 
+// A new sw.js waits to take over until no page is loading through it
+// (sw.js). This page loads nothing more once it is drawn, so it lets it
+// then; installing and opening Varu wait for that, so the app is the new
+// one and reads what this version of the page saves.
+let takenOver = Promise.resolve();
+async function takeOver() {
+  const registration = await navigator.serviceWorker.getRegistration().catch(() => null);
+  if (!registration || !navigator.serviceWorker.controller) return; // the first one takes over by itself
+  await Promise.race([registration.update().catch(() => {}), new Promise((resolve) => setTimeout(resolve, 5000))]);
+  const worker = registration.installing ?? registration.waiting;
+  if (!worker) return;
+  await new Promise((resolve) => {
+    navigator.serviceWorker.addEventListener("controllerchange", resolve, { once: true });
+    setTimeout(resolve, 10000);
+    const go = () => {
+      if (worker.state === "installed") worker.postMessage("takeOverNow");
+      if (worker.state === "redundant") resolve();
+    };
+    worker.addEventListener("statechange", go);
+    go();
+  });
+}
+
 async function main() {
   drawIcons();
   draw();
@@ -585,7 +609,7 @@ async function main() {
   // Opened from the home screen with everything saved: straight to the app.
   if (s.installed && standalone) {
     location.replace("app/");
-    return;
+    return "left";
   }
   // The countries: those a link asks for (?region=, as from Varu online,
   // or ?regions=lv,ee), else those saved here, else the browser's
@@ -624,6 +648,11 @@ async function main() {
 $("next").addEventListener("click", () => { s.step++; drawSteps(); window.scrollTo(0, 0); });
 $("back").addEventListener("click", () => { s.step--; drawSteps(); window.scrollTo(0, 0); });
 $("install").addEventListener("click", install);
+$("open").addEventListener("click", async (event) => {
+  event.preventDefault();
+  await takenOver;
+  location.href = $("open").href;
+});
 // From what is saved: those countries, whichever were chosen last.
 const again = async (step) => {
   if (s.installed.regions.length) await chooseAll(s.installed.regions);
@@ -649,4 +678,4 @@ $("add-app").addEventListener("click", async () => {
   await s.prompt?.prompt();
   $("add-app").hidden = true;
 });
-main();
+main().then((left) => { if (!left) takenOver = takeOver(); });
