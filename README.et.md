@@ -30,12 +30,12 @@ Kui kaob vool või mobiilside, lakkavad töötamast ka harjumuspärased äpid:
 veebikaardid, otsing, uudised. **Varu** hoiab kõige vajalikuma sinu enda
 seadmetes, nii et see töötab täiesti ilma internetita:
 
-- 🗺️ **Eesti kaart**: kodu ümber tänavate täpsusega, ülejäänud riik reisimiseks.
-- 🛡️ **Avalikud varjumiskohad**: kõik Päästeameti 303 varjumiskohta, lisaks haiglad, apteegid, joogivesi, tanklad, toidupoed, politsei ja muu.
-- 🔎 **Otsing**: iga Eesti linn, küla, tänav ja majaaadress.
+- 🗺️ **Sinu riigi kaart**: Eesti, Läti, Leedu või Soome. Kodu ümber tänavate täpsusega, ülejäänud riik reisimiseks.
+- 🛡️ **Avalikud varjumiskohad**: kõik Eesti Päästeameti 303 varjumiskohta ja Leedu ametlikud varjumiskohad, lisaks haiglad, apteegid, joogivesi, tanklad, toidupoed, politsei ja muu.
+- 🔎 **Otsing**: linnad, külad, tänavad ja majaaadressid üle kogu riigi.
 - 🧭 **Teejuhised**: jalgsi või autoga, ka „vii mind lähimasse varjumiskohta, mööda teid”.
 - 📍 **Juhised teel** telefonis: järgmine pööre, tänava nimi ja kui palju on jäänud.
-- 📚 **Raamatukogu**: eestikeelne Vikipeedia, meditsiinientsüklopeedia ja katastroofijärgse toimetuleku käsiraamatud, kõik otsitavad.
+- 📚 **Raamatukogu**: sinu riigi keeles Vikipeedia, meditsiinientsüklopeedia ja katastroofijärgse toimetuleku käsiraamatud, kõik otsitavad.
 
 Varu on tasuta ja avatud lähtekoodiga. See ei jälgi sind, sel pole reklaame
 ega kasutajakontosid ning internetti on vaja vaid üks kord, et kõik alla laadida.
@@ -72,14 +72,14 @@ ega kasutajakontosid ning internetti on vaja vaid üks kord, et kõik alla laadi
 - **Arvuti** (Mac, Windows või Linux) või **Android-telefon** (Android 7 või uuem).
   iPhone'is või iPadis [paigalda brauserist](#-paigalda-brauserist).
 - **Internetiühendus üks kord**, et Varu alla laadida. Hiljem pole seda vaja.
-- **Mälupulga jaoks:** sobib **16 GB** pulk. Kõik mahub ka 8 GB pulgale, kuid raamatu uuendamisel on korraks vaja ruumi nii vanale kui ka uuele koopiale.
+- **Mälupulga jaoks:** sobib **16 GB** pulk. Kõik mahub ka 8 GB pulgale (Soome puhul siis, kui valid tänavate täpsuse kodu ümber, mitte kogu riigile), kuid raamatu uuendamisel on korraks vaja ruumi nii vanale kui ka uuele koopiale.
 - **Aega:** allalaadimine võtab mõnest minutist (ainult kaart) kuni tunni või rohkemani (kõik raamatud aeglase ühendusega).
 
 | Mida valid | Umbes nii palju laaditakse alla |
 |---|---|
-| Eesti kaart ja kõik kohad | 0,4 GB |
+| Sinu riigi kaart ja kõik kohad | Eesti 0,4 GB, Läti 0,6 GB, Leedu 0,7 GB, Soome 2,0 GB |
 | Varu Windowsile, Macile ja Linuxile (läheb igale pulgale) | 0,5 GB |
-| Vikipeedia | 3,1 GB |
+| Sinu riigi keeles Vikipeedia | eesti 3,1 GB, läti 1,9 GB, leedu 2,6 GB, soome (piltideta) 2,8 GB |
 | WikiMed, meditsiinientsüklopeedia (inglise keeles) | 2,0 GB |
 | Post Disaster Resource Library (inglise keeles) | 0,6 GB |
 
@@ -161,7 +161,7 @@ paigaldamata. Hoia üks sahtlis, teine autos või kingi üks vanematele.
 <table>
   <tr>
     <td width="50%" valign="top"><img src="docs/images/et/wizard-1.jpg" alt="1. samm: kuhu Varu panna"><br><b>1. Kuhu Varu panna.</b> Vali oma mälupulk. Kui see pole vormingus, mida loeb iga arvuti, pakub Varu selle kustutamist ja vormindamist. Enne küsib ta alati luba, sest kustutamine eemaldab pulgalt kõik.</td>
-    <td width="50%" valign="top"><img src="docs/images/et/wizard-2.jpg" alt="2. samm: sinu kodu"><br><b>2. Sinu kodu.</b> Kirjuta oma linna või küla nimi ja vajuta <b>Otsi</b>. Seejärel vali, kui kaugele kodust soovid tänavate täpsust: 10, 25, 50 või 100 km või kogu riik.</td>
+    <td width="50%" valign="top"><img src="docs/images/et/wizard-2.jpg" alt="2. samm: sinu kodu"><br><b>2. Sinu kodu.</b> Vali oma riik, siis kirjuta oma linna või küla nimi ja vajuta <b>Otsi</b>. Seejärel vali, kui kaugele kodust soovid tänavate täpsust: 10, 25, 50 või 100 km või kogu riik.</td>
   </tr>
   <tr>
     <td valign="top"><img src="docs/images/et/wizard-3.jpg" alt="3. samm: kohad ja raamatud"><br><b>3. Kohad ja raamatud.</b> Kõik kohad on valitud, sest need on väikesed. Märgi raamatukogu raamatud, mida soovid; iga raamat on suur.</td>
@@ -189,7 +189,7 @@ kogemata ära ei kustutaks.
 3. Kui *Play Protect* hoiatab tundmatu äpi eest, puuduta **Rohkem üksikasju →
    Installi ikkagi**. Varu ei ole veel Play poes.
 4. Ava **Varu**. Käivitub sama paigaldusviisard. Vali **See telefon** (või
-   mälukaart, kui telefonis see on), oma kodu ja mida soovid, siis **Paigalda**.
+   mälukaart, kui telefonis see on), oma riik, kodu ja mida soovid, siis **Paigalda**.
 5. Hoia allalaadimise ajal telefon WiFi-võrgus. Varu küsib luba teavitusi näidata:
    luba see, et edenemist seal näha. Vahepeal võid telefoni lukustada või teisi
    rakendusi kasutada, allalaadimine jätkub. Pärast seda töötab Varu ka lennukirežiimis.
@@ -204,7 +204,12 @@ iPhone'ile ja iPadile, millele App Store'is Varut pole, ja kõigile, kes ei
 taha midagi paigaldada. Varu töötab brauseris ja hoiab oma andmeid seal.
 
 Enne paigaldamist ringi vaatamiseks ava **[Varu veebis](https://renereose.github.io/varu/live/)**:
-sama Varu otse veebilehelt, ilma midagi salvestamata. See vajab kogu aeg
+sama Varu otse veebilehelt, ilma midagi salvestamata. See avab Eesti; igal
+riigil on oma aadress:
+[Eesti](https://renereose.github.io/varu/live/ee/),
+[Läti](https://renereose.github.io/varu/live/lv/),
+[Leedu](https://renereose.github.io/varu/live/lt/),
+[Soome](https://renereose.github.io/varu/live/fi/). See vajab kogu aeg
 internetti; paigalda see, et see töötaks ka ilma.
 
 1. Ava **[renereose.github.io/varu](https://renereose.github.io/varu/)**.
@@ -213,9 +218,10 @@ internetti; paigalda see, et see töötaks ka ilma.
      avakuvarakenduse andmeid brauserist eraldi.
    - **Chrome või Edge** (arvuti või Android): jätka lehel.
      **Paigalda rakendusena** lisab ikooni.
-2. Vali, mida kaasa võtta. **Rakendus ja hädaolukorra juhend** (umbes 26 MB)
-   on alati kaasas; tänavakaart, aadressiotsing ja teejuhised teevad kokku
-   umbes 0,4 GB.
+2. Vali oma riik, siis see, mida kaasa võtta. **Rakendus ja hädaolukorra
+   juhend** (umbes 26 MB) on alati kaasas; tänavakaart, aadressiotsing ja
+   teejuhised teevad kokku umbes 0,4 GB Eesti, 0,6 GB Läti, 0,7 GB Leedu ja
+   2,0 GB Soome puhul.
 3. Puuduta **Paigalda** ja püsi WiFi-s. Leht näitab kiirust ja järelejäänud aega.
 4. Puuduta **Ava Varu**. Edaspidi töötab see ka ilma internetita.
 
@@ -235,13 +241,19 @@ uus ega ole veel päris iPhone'is proovitud.
 Varu avaneb avalehega. Arvutis viib ülemine riba **Kaardile**,
 **Raamatukokku** ja **Hädaolukorra juhendisse**, telefonis on need all
 vahekaartidena. Paneelil **Hädaolukorras** on **Helista 112**, **Lähim
-varjumiskoht** (kaart koos teekonnaga lähimasse avalikku varjumiskohta) ja
+varjumiskoht** (kaart koos teekonnaga lähimasse avalikku varjumiskohta;
+Eestis ja Leedus) ja
 **Mida teha kohe** (hädaolukorra juhend). Allpool on näha, mis selles seadmes
 on, ja kaardiandmete kuupäev, et teaksid, kui värsked need on. Otsingukast
 otsib kõigist raamatukogu raamatutest.
 
 Keelevaliku kõrval saab valida heleda või tumeda teema või jätta selle
 seadme seadistuse järgi. Varu jätab mõlemad selles seadmes meelde.
+
+Kaardi, hädaolukorra juhendi ja raamatukogu lehed on inglise keeles ja riigi
+enda keeles: eesti, läti, leedu või soome keeles. Paigaldusviisard ning
+Androidi ja arvutiäpi ekraanid on ainult eesti ja inglise keeles. Läti-,
+leedu- ja soomekeelset teksti pole emakeelena kõnelejad veel üle vaadanud.
 
 ### Hädaolukorra juhend
 
@@ -251,13 +263,21 @@ valitud olukord avaneb selle kõrval; telefonis on need kaartidena ja 112 on
 
 - **Kui juhtub**: lühikesed sammud elektri-, vee-, kütte- ja sidekatkestuse,
   sireeni ja ohuteate, varjumise, evakueerimise, tulekahju, vingugaasi, tormi,
-  üleujutuse, metsas eksimise ja 112 helistamise korral. Igalt kaardilt saab
+  üleujutuse, metsas eksimise ja 112 helistamise korral (Eestis ja Soomes on
+  need kõik; Läti juhendis pole vingugaasi kaarti, Leedu juhendis pole kütte,
+  tulekahju, vingugaasi ega metsas eksimise kaarte). Igalt kaardilt saab
   lähima koha kaardile ja raamatukogu artiklitesse ning iga kaart nimetab
-  ametliku allika, millel see põhineb (kriis.ee, Päästeamet, Siseministeerium,
-  Terviseamet ja Häirekeskus).
+  ametliku allika, millel see põhineb. Igal riigil on oma juhend, mis on
+  kirjutatud selle riigi ametlike juhiste põhjal: Eestis kriis.ee,
+  Päästeamet, Siseministeerium, Terviseamet ja Häirekeskus; Lätis
+  kaitseministeerium ja riiklik tuletõrje- ja päästeteenistus (VUGD); Leedus
+  tuletõrje- ja päästeamet (PAGD) ja kaitseministeerium (KAM); Soomes
+  Suomi.fi, häirekeskus (Hätäkeskuslaitos) ja päästeteenistused.
 - **Raadio**: millise sageduse peale keerata patarei- või autoraadio, kui
-  elekter või side kaob. Vikerraadio (eesti keeles) ja Raadio 4 (vene keeles),
-  iga saatja sagedus ERR-i enda andmetest. Prinditakse koos sinu plaaniga.
+  elekter või side kaob, iga saatja sagedusega. Eestis Vikerraadio (eesti
+  keeles) ja Raadio 4 (vene keeles) ERR-i enda andmetest, Lätis Latvijas
+  Radio 1 LVRTC nimekirjast, Leedus LRT Radijas LRT nimekirjast ja Soomes Yle
+  Radio Suomi Traficomi lubade registrist. Prinditakse koos sinu plaaniga.
 - **Kodune varu**: kontrollnimekiri, et nädal aega ise hakkama saada.
   Linnukesed jäävad sellesse seadmesse.
 - **Minu plaan**: kontaktid, kokkusaamiskohad, kus on dokumendid ja ravimid.
@@ -270,13 +290,18 @@ valitud olukord avaneb selle kõrval; telefonis on need kaartidena ja 112 on
 
 - **Kaardikihid** (arvutis küljel, telefonis all) näitab, mida kaardil kuvada
   saab: varjumiskohad, haiglad, joogivesi ja muu. Lülita kiht sisse, et see
-  nähtavale tuua, ja puuduta täppi, et näha koha nime ja aadressi.
+  nähtavale tuua, ja puuduta täppi, et näha koha nime ja aadressi. Avalikud
+  varjumiskohad on Eesti (Päästeameti nimekiri) ja Leedu (tuletõrje- ja
+  päästeameti varjumiskohad ja kollektiivse kaitse ehitised) kaardil. Läti ja
+  Soome ei avalda varjumiskohtade avatud nimekirja, nii et nende kaardil neid pole.
 - **Leia lähim** (otsingukasti all) leiab lähima varjumiskoha, haigla,
   joogivee või apteegi **mööda teid**, mitte linnulennult, nii et jõgi või meri
   ei saada sind pikka ringi tegema. Iga sisse lülitatud kiht saab sinna ka
   oma nupu.
 - **◎ nupp** (paremal) näitab, kus sa oled. Telefon kasutab GPS-i, mis töötab
   ilma internetita. Enamikus arvutites GPS-i pole.
+- Soome kaart on teistest veidi vähem detailne (see lõpeb ühe
+  suurendusastme võrra varem), et fail jääks alla 2 GB.
 
 ### Otsing
 
@@ -288,7 +313,9 @@ varjumiskoht (**Tartu Ülikooli Kliinikum**).
 
 - Tähed õ, ä, ö ja ü võib kirjutada ilma täppideta: **otepaa** leiab Otepää.
 - Puuduta tulemust ja kaart liigub sinna. Selle nööpnõela juures on **Tee siia** ja **Alusta siit**.
-- Mälupulgal on kõik Eesti aadressid, ka väljaspool sinu kodukanti.
+- Otsida saab kogu riigist, ka väljaspool sinu kodukanti. Eesti
+  aadressid on Maa- ja Ruumiameti aadressiregistrist; Läti, Leedu ja Soome
+  omad OpenStreetMapi aadressidest ja kohanimedest, kus mõni võib puududa.
 
 <br clear="right">
 
@@ -481,8 +508,8 @@ kui hakkab, kirjutame siia lähemalt.
 - Varu andmed on **hetkeseis**: avalehel on näha nende kuupäev. Kohad
   võivad olla suletud või kolinud. Kontrolli kohapeal.
 - **Järgi ametiasutuste juhiseid.** Kui need on kättesaadavad, on nende
-  juhised esikohal: raadios (ERR) ja interneti olemasolul aadressil
-  [kriis.ee](https://www.kriis.ee).
+  juhised esikohal: raadios (jaamad on hädaolukorra juhendi osas **Raadio**)
+  ja Eestis interneti olemasolul aadressil [kriis.ee](https://www.kriis.ee).
 - Hoia mälupulka kohas, mida kogu pere teab, ja näita neile, kuidas seda
   avada ([vaata eespool](#-mälupulga-avamine-teises-arvutis)).
 
@@ -557,9 +584,11 @@ pärit koopia ei saa äppi asendada.
 | Mis | Kust | Litsents |
 |---|---|---|
 | Kaart, kohad, teed | © [OpenStreetMapi](https://www.openstreetmap.org/copyright) kaastöötajad, aluskaart [Protomaps](https://protomaps.com) | ODbL |
-| Avalikud varjumiskohad | Päästeamet, Maa- ja Ruumiameti kaudu | Maa- ja Ruumiameti avaandmed |
-| Aadressid, tänavad, asulad | Maa- ja Ruumiamet, [aadressiandmete süsteem (ADS)](https://geoportaal.maaamet.ee/est/ruumiandmed/aadressiandmed-p112.html) | avaandmed |
-| Vikipeedia, WikiMed | Vikipeedia, pakendanud [Kiwix](https://kiwix.org) | CC BY-SA |
+| Avalikud varjumiskohad (Eesti) | Päästeamet, Maa- ja Ruumiameti kaudu | Maa- ja Ruumiameti avaandmed |
+| Varjumiskohad ja kollektiivse kaitse ehitised (Leedu) | PAGD (Leedu tuletõrje- ja päästeamet) ja Valstybės duomenų agentūra, [open.geodata.gov.lt](https://open.geodata.gov.lt) kaudu | CC BY 4.0 |
+| Aadressid, tänavad, asulad (Eesti) | Maa- ja Ruumiamet, [aadressiandmete süsteem (ADS)](https://geoportaal.maaamet.ee/est/ruumiandmed/aadressiandmed-p112.html) | avaandmed |
+| Aadressid, tänavad, asulad (Läti, Leedu, Soome) | © [OpenStreetMapi](https://www.openstreetmap.org/copyright) kaastöötajad | ODbL |
+| Vikipeedia iga riigi keeles, WikiMed | Vikipeedia, pakendanud [Kiwix](https://kiwix.org) | CC BY-SA |
 | Post Disaster Resource Library | [Kiwix](https://library.kiwix.org) | iga dokumendi enda oma |
 | Varu ise | see repositoorium | [MIT](LICENSE) |
 
