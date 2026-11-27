@@ -3,31 +3,58 @@
 #
 #   sh web/publish.sh build/web-site v0.1.12
 #
-# The gh-pages branch is replaced by a single commit holding just the
-# site, so old maps do not pile up in the repository. Turns Pages on for
-# that branch the first time. GitHub then serves it at
-# https://<owner>.github.io/<repo>/.
+# The data sites beside it (build/web-site-data-1, -2, …) go first, each
+# to its own repository (varu-data-1, …, created when missing), so the
+# main site never names a part that is not up yet. Each gh-pages branch is
+# replaced by a single commit holding just its site, so old maps do not
+# pile up. Pages is turned on for that branch the first time; GitHub then
+# serves a repository's site at https://<owner>.github.io/<repo>/.
 set -eu
 site=${1:?usage: sh web/publish.sh <site> <version>}
 version=${2:?usage: sh web/publish.sh <site> <version>}
 repo=$(cd "$(dirname "$0")/.." && pwd)
 [ -f "$site/index.html" ] && [ -f "$site/sw.js" ] || { echo "publish: $site is not a built site" >&2; exit 1; }
-remote=$(git -C "$repo" remote get-url origin)
+origin=$(git -C "$repo" remote get-url origin)
 name=$(git -C "$repo" config user.name)
 email=$(git -C "$repo" config user.email)
 slug=$(cd "$repo" && gh repo view --json nameWithOwner -q .nameWithOwner)
+owner=${slug%%/*}
 
-tmp=$(mktemp -d)
-trap 'rm -rf "$tmp"' EXIT
-cp -R "$site"/. "$tmp"/
-cd "$tmp"
-git init -q -b gh-pages
-git add -A
-git -c user.name="$name" -c user.email="$email" commit -q -m "Web app $version"
-git push -q -f "$remote" gh-pages
+# push <folder> <owner/repo> <remote>: one commit on gh-pages (its id in
+# $sha), then Pages on.
+push() {
+  tmp=$(mktemp -d)
+  cp -R "$1"/. "$tmp"/
+  sha=$(cd "$tmp" && git init -q -b gh-pages && git add -A &&
+    git -c user.name="$name" -c user.email="$email" commit -q -m "Web app $version" &&
+    git push -q -f "$3" gh-pages && git rev-parse HEAD)
+  rm -rf "$tmp"
+  # Pushing gh-pages may turn Pages on by itself; otherwise ask for it.
+  gh api "repos/$2/pages" >/dev/null 2>&1 ||
+    gh api -X POST "repos/$2/pages" -f "source[branch]=gh-pages" -f "source[path]=/" >/dev/null 2>&1 ||
+    gh api "repos/$2/pages" >/dev/null
+}
 
-# Pushing gh-pages may turn Pages on by itself; otherwise ask for it.
-gh api "repos/$slug/pages" >/dev/null 2>&1 ||
-  gh api -X POST "repos/$slug/pages" -f "source[branch]=gh-pages" -f "source[path]=/" >/dev/null 2>&1 ||
-  gh api "repos/$slug/pages" >/dev/null
+# built <owner/repo>: waits until Pages has published commit $sha.
+built() {
+  for _ in $(seq 120); do
+    [ "$(gh api "repos/$1/pages/builds/latest" -q '.commit + " " + .status' 2>/dev/null)" = "$sha built" ] && return
+    sleep 10
+  done
+  echo "publish: Pages has not finished building $1" >&2
+  exit 1
+}
+
+n=1
+while [ -d "$site-data-$n" ]; do
+  data="$owner/varu-data-$n"
+  gh repo view "$data" >/dev/null 2>&1 ||
+    gh repo create "$data" --public -d "Map and road data for Varu's web app (https://github.com/$slug)" >/dev/null
+  push "$site-data-$n" "$data" "$(printf '%s' "$origin" | sed "s|/[^/]*\$|/varu-data-$n.git|")"
+  built "$data"
+  echo "Published data site $n: https://$owner.github.io/varu-data-$n/"
+  n=$((n + 1))
+done
+
+push "$site" "$slug" "$origin"
 echo "Published the web app: $(gh api "repos/$slug/pages" -q .html_url)"
