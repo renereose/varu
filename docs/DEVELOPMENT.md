@@ -255,16 +255,31 @@ added to the home screen.
   switches over by rewriting `.state`, so Varu keeps working throughout and
   an interrupted download carries on. Files no longer named are removed the
   next time the app opens.
-- Step 1 offers each country in `regions.json`: the one a link asks for
-  (`?region=lv`), else the one installed, else the browser's language's.
-  The browser keeps one country: installing another replaces it, the old
-  files going at the next status like an update's leftovers.
+- Step 1 offers each country in `regions.json`, one or more: those a link
+  asks for (`?region=lv`, `?regions=lv,ee`), else those installed, else
+  the browser's language's. Home is the first ticked in the list's order.
+  Installing other countries replaces those saved, the old files going at
+  the next status like an update's leftovers.
+- With more than one country, `.state` adds `regions` (home first) and
+  lists each country's files under `<region>/` (`lv/maps/lv.pmtiles`).
+  They are saved under their own path and hash all the same, so adding or
+  dropping a country, or going back to one, downloads only what is new.
+  Only home brings the app, `varu.wasm` and `version` (the same in every
+  country); the others bring their manifest, `app/guides.json`, layers and
+  maps. When the launcher starts, `sw.js` makes one drive of them as the
+  desktop installer would: the home country's app, every country's
+  `maps/`, its guide as `app/guides/<region>.json`, each place layer with
+  the features of all (an object on a border once), and a manifest that
+  lists the countries, their languages and every road network and places
+  file. Only the manifest and the layers are made in memory; the rest is
+  read from the saved files. The map gets a file per country
+  (`map.files`), which `map.js` draws as a source each, home on top.
 - In step 2 people may leave out the street map (with its layers), address
   search and directions; `.state` remembers it, so updates respect it. The
   launcher's `/manifest.json` leaves out parts whose files are missing, so
   the pages hide them. Small files download eight at a time.
 - `update.js` runs in the app's pages: when Varu opens with internet it
-  compares `files.json` with what is saved. Up to 50 MB (new app code, a
+  compares each saved country's `files.json` with what is saved. Up to 50 MB (new app code, a
   new road network) updates on its own with a small banner; a new map asks
   first, as the phone may be on mobile data. There are no push
   notifications: those would need a server.

@@ -1,7 +1,8 @@
 // The web app's service worker. Under app/ it answers every request with
 // the launcher itself (varu.wasm, launcher/wasm.go), reading the drive the
 // install page saved in the browser's private storage (OPFS, folder
-// "drive"). Everything else here is the install page, kept for offline.
+// "drive"); several countries saved there make one drive (oneDrive).
+// Everything else here is the install page, kept for offline.
 //
 // Registered for live/ instead (live/index.html), it is the online Varu:
 // the same launcher reading the site's own data/ over the network, a piece
@@ -137,13 +138,120 @@ async function savedFiles() {
   const dir = await root.getDirectoryHandle("drive");
   // The version in use (download.js): path -> hash, saved as "path~hash".
   // An install from before that ("done") still has files named by path.
+  // Several countries list theirs as "<region>/path", saved by path.
   const state = JSON.parse(await (await (await dir.getFileHandle(".state")).getFile()).text());
   const named = state.files ? (path, hash) => `${encodeURIComponent(path)}~${hash}` : (path) => encodeURIComponent(path);
+  const many = state.regions?.length > 1;
   const files = new Map();
   for (const [path, hash] of Object.entries(state.files ?? (state.partial ? {} : state.done))) {
-    files.set(`/drive/${path}`, await (await dir.getFileHandle(named(path, hash))).getFile());
+    files.set(`/drive/${path}`, await (await dir.getFileHandle(named(many ? path.slice(path.indexOf("/") + 1) : path, hash))).getFile());
   }
+  return many ? oneDrive(files, state.regions) : files;
+}
+
+// Several countries' files (/drive/<region>/…), home first, as one drive
+// like the desktop installer makes (installer/install.go): the home
+// country's app, varu.wasm and version, each country's maps under maps/
+// and guide as app/guides/<region>.json, each place layer with the
+// features of all of them, and a manifest that lists them all. Only the
+// manifest and the layers are made here; the rest is read where it is.
+async function oneDrive(saved, regions) {
+  const files = new Map();
+  const layers = new Map(); // pois/<layer>.geojson -> each country's file
+  for (const [key, file] of saved) {
+    const [region, ...rest] = key.slice("/drive/".length).split("/");
+    const path = rest.join("/");
+    if (path === "app/guides.json") files.set(`/drive/app/guides/${region}.json`, file);
+    if (path.startsWith("pois/")) layers.set(path, [...(layers.get(path) ?? []), file]);
+    else if (path !== "manifest.json" && (region === regions[0] || !path.startsWith("app/")) && !files.has(`/drive/${path}`)) {
+      files.set(`/drive/${path}`, file);
+    }
+  }
+  const readJSON = async (file) => JSON.parse(await file.text());
+  // An object on a border is in both countries' layers, with the same id: once is enough.
+  const counts = new Map(); // layer id -> features
+  for (const [path, parts] of layers) {
+    const [first, ...more] = await Promise.all(parts.map(readJSON));
+    const id = (f) => (f.id === undefined ? "" : JSON.stringify(f.id));
+    const features = [...(first.features ?? [])];
+    const seen = new Set(features.map(id));
+    for (const f of more.flatMap((layer) => layer.features ?? [])) {
+      if (id(f) === "" || !seen.has(id(f))) features.push(f);
+      seen.add(id(f));
+    }
+    counts.set(path.slice("pois/".length, -".geojson".length), features.length);
+    files.set(`/drive/${path}`, more.length ? new Blob([JSON.stringify({ type: first.type, features })]) : parts[0]);
+  }
+  const manifests = await Promise.all(regions.map((region) => readJSON(saved.get(`/drive/${region}/manifest.json`))));
+  const manifest = joinManifests(manifests, (path) => files.has(`/drive/${path}`), counts);
+  files.set("/drive/manifest.json", new Blob([JSON.stringify(manifest, null, 2)]));
   return files;
+}
+
+// The home country's manifest (the first), extended as the installer's
+// writeManifest and manyCountries do: the countries, their languages, a
+// name for them all, one map over them (here a file each, map.files), a
+// road network and places file each, every place layer with its labels in
+// every language and its features counted, and the library of them all.
+function joinManifests(manifests, has, counts) {
+  const manifest = structuredClone(manifests[0]);
+  const nameOf = (m) => (typeof m.name === "string" ? { en: m.name } : m.name ?? {});
+  const short = (m, lang) => {
+    const name = nameOf(m)[lang] || nameOf(m).en || "";
+    const at = name.indexOf("– ");
+    return at < 0 ? name : name.slice(at + 2);
+  };
+  const languages = [...new Set(manifests.flatMap((m) => m.languages ?? []).filter((l) => l !== "en")), "en"];
+  manifest.languages = languages;
+  manifest.name = Object.fromEntries(languages.map((lang) => [lang, `Varu – ${manifests.map((m) => short(m, lang)).join(", ")}`]));
+
+  let [west, south, east, north] = [180, 90, -180, -90];
+  manifest.regions = manifests.map((m) => {
+    const bounds = m.map?.bounds;
+    if (bounds?.length === 4) [west, south, east, north] = [Math.min(west, bounds[0]), Math.min(south, bounds[1]), Math.max(east, bounds[2]), Math.max(north, bounds[3])];
+    const entry = { id: m.region, name: nameOf(m), country_code: m.country_code, bounds };
+    if (has(`app/guides/${m.region}.json`)) entry.guides = `guides/${m.region}.json`;
+    return entry;
+  });
+
+  // The map: each country's file, the home country's first and in "file".
+  // It opens over home, as on its own.
+  const maps = manifests.map((m) => m.map?.file).filter((file) => file && has(file));
+  if (maps.length) {
+    manifest.map = { ...(manifest.map ?? manifests.find((m) => m.map?.file === maps[0]).map) };
+    if (!maps.includes(manifest.map.file)) manifest.map.file = maps[0];
+    manifest.map.files = maps;
+    if (west < east) manifest.map.bounds = [west, south, east, north];
+  }
+
+  for (const key of ["routing", "places"]) {
+    const files = manifests.map((m) => m[key]?.file).filter((file) => file && has(file));
+    if (!files.length) continue;
+    const part = { ...(manifest[key] ?? {}) };
+    if (!files.includes(part.file)) part.file = files[0]; // the home country's is missing: older readers get another
+    part.files = files;
+    manifest[key] = part;
+  }
+
+  const pois = manifest.pois ?? [];
+  const byID = new Map(pois.map((layer) => [String(layer.id), layer]));
+  for (const p of manifests.flatMap((m) => m.pois ?? [])) {
+    let layer = byID.get(p.id);
+    if (!layer) {
+      layer = { id: p.id, file: `pois/${p.id}.geojson`, label: {}, color: p.color, default: p.default };
+      byID.set(p.id, layer);
+      pois.push(layer);
+    }
+    layer.label ??= {};
+    for (const [lang, text] of Object.entries(p.label ?? {})) layer.label[lang] ??= text;
+  }
+  manifest.pois = pois.filter((layer) => counts.has(layer.id)).map((layer) => ({ ...layer, count: counts.get(layer.id) }));
+  manifest.pois_offered = [...new Set(manifests.flatMap((m) => (m.pois ?? []).map((p) => p.id)))];
+
+  const books = new Map();
+  for (const book of manifests.flatMap((m) => m.library ?? [])) if (has(book.file) && !books.has(book.name)) books.set(book.name, book);
+  manifest.library = [...books.values()];
+  return manifest;
 }
 
 // The site's data/ as files that fetch what is read. A small file comes

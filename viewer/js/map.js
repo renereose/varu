@@ -68,6 +68,24 @@ function startMap(mapInfo) {
   };
   let layers = basemapLayers(SOURCE, namedFlavor(flavor), { lang });
 
+  // Several countries' maps, a file each (the web app keeps them so): a
+  // source each, the others drawn first and the home country's (file) over
+  // them, so its tiles win where the countries' areas overlap. All the
+  // labels come above all the maps, the home country's placed first.
+  const others = (mapInfo.files ?? []).filter((file) => file !== mapInfo.file);
+  if (others.length) {
+    const stacks = [...others.map((file, i) => {
+      const source = `${SOURCE}-${i + 1}`;
+      sources[source] = { type: "vector", url: `pmtiles://${base}${file}` };
+      return source;
+    }), SOURCE];
+    const named = (source, list) => (source === SOURCE ? list : list.map((layer) => ({ ...layer, id: `${source}-${layer.id}` })));
+    const ground = stacks.flatMap((source) => named(source, basemapLayers(source, namedFlavor(flavor))))
+      .filter((layer) => layer.type !== "background");
+    const labels = stacks.flatMap((source) => named(source, basemapLayers(source, namedFlavor(flavor), { lang, labelsOnly: true })));
+    layers = [...layers.filter((layer) => layer.type === "background"), ...ground, ...labels];
+  }
+
   // A map cut around home has street detail only near home; elsewhere it
   // stops at OVERVIEW_ZOOM. Draw that overview, stretched, underneath, so
   // zooming in outside the radius shows roads instead of a blank map.

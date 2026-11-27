@@ -1,7 +1,7 @@
 // The web app's install wizard, in the installer's steps and look
-// (installer/wizard.html): country, what is included, then install.
-// download.js saves the region in the browser's private storage, and
-// sw.js serves it under app/.
+// (installer/wizard.html): countries, what is included, then install.
+// download.js saves them in the browser's private storage, and sw.js
+// serves them under app/, several countries as one drive.
 "use strict";
 
 const STRINGS = {
@@ -30,7 +30,8 @@ const STRINGS = {
     toDark: "Switch to dark",
     toLight: "Switch to light",
     countryTitle: "Your country",
-    countryHint: "The whole country is saved: the street map, places and directions everywhere in it.",
+    countryHint: "The whole country is saved: the street map, places and directions everywhere in it. Tick more than one to take the neighbours along.",
+    homeNote: "{region} is home, the first ticked in this list: Varu opens on its map and guide.",
     includeTitle: "What to include",
     includeHint: "Choose what to save in this browser. All of it works without the internet.",
     partApp: "The app and the emergency guide",
@@ -53,6 +54,7 @@ const STRINGS = {
     reviewTitle: "Ready to install",
     reviewHint: "Check the details, then install.",
     rowCountry: "Country",
+    rowCountries: "Countries",
     rowWhere: "Saved in",
     rowSize: "Download",
     rowFree: "Space this browser offers",
@@ -65,7 +67,7 @@ const STRINGS = {
     noSpace: "There may not be room: this browser offers about {free}, and Varu needs {size}.",
     keepNote: "Keep this page open and the screen on while it downloads. If it stops, open this page again and it carries on.",
     updateNote: "A newer version is ready. Only what changed is downloaded.",
-    replaceNote: "This browser keeps one country at a time: {region} replaces {installed}, saved here now.",
+    replaceNote: "This changes what is saved in this browser: {region} instead of {installed}.",
     back: "Back",
     next: "Next",
     install: "Install",
@@ -76,6 +78,7 @@ const STRINGS = {
     failed: "The download stopped: {error}. Install again to carry on where it stopped.",
     doneTitle: "Varu is ready",
     doneText: "{region} is saved on this device. Open Varu any time, also without the internet.",
+    doneTextMany: "{region} are saved on this device. Open Varu any time, also without the internet.",
     doneMade: "{region}, made on {date}. Open Varu any time, also without the internet.",
     newer: "A newer version is available.",
     notPersisted: "This browser may delete saved sites when the device runs low on space. Adding Varu to the home screen makes that less likely. Check now and then that it still opens.",
@@ -110,7 +113,8 @@ const STRINGS = {
     toDark: "Lülita tumedaks",
     toLight: "Lülita heledaks",
     countryTitle: "Sinu riik",
-    countryHint: "Salvestatakse kogu riik: tänavakaart, kohad ja teejuhised kõikjal selles.",
+    countryHint: "Salvestatakse kogu riik: tänavakaart, kohad ja teejuhised kõikjal selles. Märgi mitu, et võtta kaasa ka naabrid.",
+    homeNote: "Koduriik on {region}, selles nimekirjas esimene märgitud: Varu avaneb selle kaardi ja juhendiga.",
     includeTitle: "Mida kaasa võtta",
     includeHint: "Vali, mida sellesse brauserisse salvestada. Kõik see töötab ilma internetita.",
     partApp: "Rakendus ja hädaolukorra juhend",
@@ -133,6 +137,7 @@ const STRINGS = {
     reviewTitle: "Valmis paigaldama",
     reviewHint: "Kontrolli andmeid ja paigalda.",
     rowCountry: "Riik",
+    rowCountries: "Riigid",
     rowWhere: "Salvestatakse",
     rowSize: "Allalaadimine",
     rowFree: "Brauseri pakutav ruum",
@@ -145,7 +150,7 @@ const STRINGS = {
     noSpace: "Ruumi ei pruugi jätkuda: brauser pakub umbes {free}, Varu vajab {size}.",
     keepNote: "Hoia see leht allalaadimise ajal avatuna ja ekraan sees. Kui see katkeb, ava leht uuesti ja see jätkab.",
     updateNote: "Uuem versioon on valmis. Alla laaditakse ainult see, mis muutus.",
-    replaceNote: "See brauser hoiab üht riiki korraga: {region} asendab siin praegu salvestatud riigi ({installed}).",
+    replaceNote: "See muudab brauserisse salvestatut: {region} praeguse ({installed}) asemel.",
     back: "Tagasi",
     next: "Edasi",
     install: "Paigalda",
@@ -156,6 +161,7 @@ const STRINGS = {
     failed: "Allalaadimine katkes: {error}. Paigalda uuesti, et jätkata sealt, kus see pooleli jäi.",
     doneTitle: "Varu on valmis",
     doneText: "{region} on selles seadmes. Ava Varu igal ajal, ka ilma internetita.",
+    doneTextMany: "{region} on selles seadmes. Ava Varu igal ajal, ka ilma internetita.",
     doneMade: "{region}, koostatud {date}. Ava Varu igal ajal, ka ilma internetita.",
     newer: "Saadaval on uuem versioon.",
     notPersisted: "See brauser võib salvestatud saidid kustutada, kui seadmes saab ruum otsa. Varu lisamine avakuvale muudab selle vähem tõenäoliseks. Kontrolli aeg-ajalt, et see ikka avaneb.",
@@ -260,9 +266,8 @@ function drawIcons() {
 const s = {
   step: 1,
   regions: null, // data/regions.json: the countries, the first the default
-  region: null, // the one chosen
-  list: null, // its data/<region>/files.json
-  lists: {}, // region -> files.json, once fetched
+  chosen: [], // the ones chosen, in that list's order: the first is home
+  lists: {}, // region -> its data/<region>/files.json, once fetched
   installed: null, // the saved drive's state, when an install finished
   free: null, // bytes this browser offers, if it says
   prompt: null, // the browser's own "install app" prompt
@@ -273,16 +278,22 @@ const regionName = (id) => {
   const region = s.regions?.find((r) => r.id === id);
   return region ? region.name[lang] ?? region.name.en : "";
 };
-const name = () => regionName(s.region);
+// "Estonia and Latvia".
+const names = (ids) => new Intl.ListFormat(lang, { type: "conjunction" }).format(ids.map(regionName).filter(Boolean));
+const name = () => names(s.chosen);
 // What is left out, with what needs a part that is left out.
 const without = () => new Set([...s.without, ...CHOICES.filter((c) => c.needs && s.without.has(c.needs)).map((c) => c.id)]);
 const picked = () => PARTS.filter((part) => !without().has(part.choice));
-const bytes = (parts) => (s.list ? s.list.files.filter((f) => parts.some((part) => part.has(f.path))).reduce((n, f) => n + f.size, 0) : 0);
+// What a country brings: beside home, only its own data and guide, as
+// the app, varu.wasm and version are the same in all (download.js).
+const shared = (p) => p !== "app/guides.json" && (p.startsWith("app/") || p === "varu.wasm" || p === "version");
+const filesOf = (id) => (s.lists[id]?.files ?? []).filter((f) => id === s.chosen[0] || !shared(f.path));
+const bytes = (parts, ids = s.chosen) => ids.flatMap(filesOf).filter((f) => parts.some((part) => part.has(f.path))).reduce((n, f) => n + f.size, 0);
 const total = () => bytes(picked());
 const partSize = (part) => bytes([part]);
-// The saved region is the latest (s.installed.update is against its own list).
-const current = () => s.installed && s.lists[s.installed.region] && s.installed.update === 0;
-const replacing = () => s.installed && s.installed.region !== s.region;
+// The saved countries are the latest (s.installed.update is against their own lists).
+const current = () => s.installed && s.installed.regions.every((id) => s.lists[id]) && s.installed.update === 0;
+const replacing = () => s.installed && s.installed.regions.join() !== s.chosen.join();
 
 // ---------- drawing ----------
 
@@ -302,19 +313,21 @@ function draw() {
   }));
   showTheme();
   drawDone();
-  if (!s.list) return;
+  if (!s.chosen.length) return;
 
-  // Step 1: the country. The chosen one's size is what is included.
+  // Step 1: the countries. A chosen one's size is what it adds.
   $("regions").replaceChildren(...s.regions.map((region) => {
-    const on = region.id === s.region;
-    const radio = el("input", { type: "radio", name: "region", value: region.id, checked: on });
-    radio.addEventListener("change", () => choose(region.id));
+    const on = s.chosen.includes(region.id);
+    const box = el("input", { type: "checkbox", value: region.id, checked: on });
+    box.addEventListener("change", () => choose(region.id, box.checked));
     return el("li", { className: `card${on ? " on" : ""}` },
-      el("label", { className: "choice" }, radio,
+      el("label", { className: "choice" }, box,
         el("span", { className: "grow" }, el("strong", { textContent: regionName(region.id) })),
-        el("span", { className: "size", textContent: size(on ? total() : region.size) })));
+        el("span", { className: "size", textContent: size(on ? bytes(picked(), [region.id]) : region.size) })));
   }));
-  $("try-live").href = `live/${s.region}/`;
+  $("home-note").hidden = s.chosen.length < 2;
+  $("home-note").textContent = t("homeNote", { region: regionName(s.chosen[0]) });
+  $("try-live").href = `live/${s.chosen[0]}/`;
 
   // Step 2: what comes with it.
   $("contents").replaceChildren(
@@ -340,7 +353,7 @@ function draw() {
   // Step 3: the review.
   const row = (iconName, label, value) => el("div", {}, icon(iconName), el("dt", { textContent: t(label) }), el("dd", { textContent: value }));
   $("review").replaceChildren(
-    row("map", "rowCountry", name()),
+    row("map", s.chosen.length > 1 ? "rowCountries" : "rowCountry", name()),
     row(ios ? "smartphone" : "monitor", "rowWhere", t("where")),
     row("download", "rowSize", size(total())),
     row("info", "rowFree", s.free === null ? t("unknown") : size(s.free)));
@@ -349,7 +362,7 @@ function draw() {
   $("space").textContent = t("noSpace", { free: size(s.free ?? 0), size: size(total()) });
   $("update-note").hidden = !s.installed || replacing();
   $("replace-box").hidden = !replacing();
-  if (replacing()) $("replace").textContent = t("replaceNote", { region: name(), installed: regionName(s.installed.region) || "Varu" });
+  if (replacing()) $("replace").textContent = t("replaceNote", { region: name(), installed: names(s.installed.regions) || "Varu" });
 
   // "Your Varu", beside the steps on a wide screen.
   const fact = (iconName, label, value) => el("div", {}, icon(iconName), el("span", {}, el("dt", { textContent: t(label) }), el("dd", { textContent: value })));
@@ -358,7 +371,7 @@ function draw() {
   $("summary").replaceChildren(
     el("h2", { textContent: t("yourVaru") }),
     el("dl", { className: "facts" },
-      fact("map", "rowCountry", name()),
+      fact("map", s.chosen.length > 1 ? "rowCountries" : "rowCountry", name()),
       fact(ios ? "smartphone" : "monitor", "rowWhere", t("where")),
       fact("wifi-off", "works", t("offlineWorks"))),
     el("hr"),
@@ -388,12 +401,12 @@ function drawSteps() {
 
 function drawDone() {
   if (!s.installed) return;
-  const region = regionName(s.installed.region) || "Varu";
+  const region = names(s.installed.regions) || "Varu";
   $("done-title").textContent = t("doneTitle");
   $("done-text").textContent = s.installed.built
     ? t("doneMade", { region, date: date(s.installed.built) })
-    : t("doneText", { region });
-  $("newer").hidden = $("update").hidden = !s.lists[s.installed.region] || current();
+    : t(s.installed.regions.length > 1 ? "doneTextMany" : "doneText", { region });
+  $("newer").hidden = $("update").hidden = !s.installed.regions.every((id) => s.lists[id]) || current();
 }
 
 // Shows one screen: "setup" (the steps), "progress", "done", "notice", "ios-first".
@@ -430,8 +443,9 @@ matchMedia("(prefers-color-scheme: dark)").addEventListener("change", showTheme)
 // ---------- storage ----------
 
 // What download.js, which keeps the saved files, says about them:
-// { installed, region, built, update (bytes a newer list would fetch) }.
-function readInstalled(list = null) {
+// { installed, region (home), regions, built, update (bytes the lists,
+// home first, would fetch) }.
+function readInstalled(lists = null) {
   return new Promise((resolve) => {
     const worker = new Worker("download.js");
     const done = (data) => {
@@ -441,7 +455,7 @@ function readInstalled(list = null) {
     };
     worker.onmessage = ({ data }) => done(data);
     worker.onerror = () => done(null);
-    worker.postMessage({ status: true, list });
+    worker.postMessage({ status: true, lists });
   });
 }
 
@@ -450,15 +464,22 @@ const fetchJSON = (url) => fetch(url, { cache: "no-store" }).then((r) => (r.ok ?
 // A country's files.json, fetched the first time.
 const listOf = async (id) => (s.lists[id] ??= await fetchJSON(`data/${id}/files.json`));
 
-// Chooses a country. Stays with the one before if its list does not come.
-async function choose(id) {
-  const list = await listOf(id);
-  if (list) {
-    s.region = id;
-    s.list = list;
+// Ticks a country, or unticks it unless it is the only one. A country
+// whose list does not come stays unticked.
+async function choose(id, on = true) {
+  if (!on) {
+    if (s.chosen.length > 1) s.chosen = s.chosen.filter((c) => c !== id);
+  } else if (await listOf(id)) {
+    s.chosen = s.regions.map((r) => r.id).filter((c) => c === id || s.chosen.includes(c));
   }
   draw();
-  return list;
+}
+
+// Chooses these countries, those whose lists come; else stays as before.
+async function chooseAll(ids) {
+  const got = (await Promise.all(ids.map(async (id) => (await listOf(id)) && id))).filter(Boolean);
+  if (got.length) s.chosen = s.regions.map((r) => r.id).filter((id) => got.includes(id));
+  draw();
 }
 
 async function readFree() {
@@ -510,12 +531,13 @@ async function install() {
     if (document.visibilityState === "visible" && lock?.released) lock = await navigator.wakeLock.request("screen").catch(() => null);
   };
   document.addEventListener("visibilitychange", relock);
-  // In the order of PARTS, so the list fills from the top.
-  const order = (f) => PARTS.findIndex((p) => p.has(f.path));
-  const list = { ...s.list, files: [...s.list.files].sort((a, b) => order(a) - order(b)) };
   s.samples = [];
   const worker = new Worker("download.js");
-  worker.postMessage({ base: new URL(`data/${s.region}/`, location.href).href, list, without: [...without()] });
+  // It fetches in the order of PARTS, so the list fills from the top.
+  worker.postMessage({
+    regions: s.chosen.map((id) => ({ base: new URL(`data/${id}/`, location.href).href, list: s.lists[id] })),
+    without: [...without()],
+  });
   let latest = null; // progress comes in per chunk; draw it once a frame
   worker.onmessage = async ({ data }) => {
     if ("done" in data) {
@@ -535,7 +557,7 @@ async function install() {
       return;
     }
     (await navigator.serviceWorker.ready).active?.postMessage("reload");
-    s.installed = await readInstalled(s.list);
+    s.installed = await readInstalled(s.chosen.map((id) => s.lists[id]));
     $("not-persisted").hidden = persisted !== false;
     draw();
     screen("done");
@@ -565,21 +587,24 @@ async function main() {
     location.replace("app/");
     return;
   }
-  // The country: the one a link asks for (?region=, as from Varu online),
-  // else the one saved here, else the browser's language's, else the first.
+  // The countries: those a link asks for (?region=, as from Varu online,
+  // or ?regions=lv,ee), else those saved here, else the browser's
+  // language's, else the first. Home is the first of them in the list.
   s.regions = (await fetchJSON("data/regions.json"))?.regions ?? null;
   const ids = s.regions?.map((r) => r.id) ?? [];
-  const asked = new URLSearchParams(location.search).get("region");
+  const query = new URLSearchParams(location.search);
+  const asked = (query.get("regions") ?? query.get("region") ?? "").split(",").filter((id) => ids.includes(id));
+  const saved = (s.installed?.regions ?? []).filter((id) => ids.includes(id));
   const own = spoken.map((code) => s.regions?.find((r) => r.languages?.[0] === code)?.id);
-  const first = [asked, s.installed?.region, ...own, ids[0]].find((id) => ids.includes(id));
-  if (first) await choose(first);
-  const mine = s.installed && ids.includes(s.installed.region) && await listOf(s.installed.region);
-  if (mine) s.installed = await readInstalled(mine);
+  const first = asked.length ? asked : saved.length ? saved : [[...own, ids[0]].find((id) => ids.includes(id))].filter(Boolean);
+  if (first.length) await chooseAll(first);
+  const mine = s.installed && saved.length === s.installed.regions.length && await Promise.all(saved.map(listOf));
+  if (mine && mine.every(Boolean)) s.installed = await readInstalled(mine);
   s.without = new Set(s.installed?.without ?? []);
   s.free = await readFree();
   draw();
-  // Installed: what is saved, unless a link asked for another country.
-  if (s.installed && !(asked && asked === s.region && replacing())) {
+  // Installed: what is saved, unless a link asked for other countries.
+  if (s.installed && !(asked.length && asked.every((id) => s.chosen.includes(id)) && replacing())) {
     $("not-persisted").hidden = (await navigator.storage.persisted?.()) !== false;
     screen("done");
     return;
@@ -588,7 +613,7 @@ async function main() {
     screen("ios-first");
     return;
   }
-  if (!s.list) {
+  if (!s.chosen.length) {
     $("retry").hidden = false;
     notice("offlineTitle", "offline");
     return;
@@ -599,9 +624,9 @@ async function main() {
 $("next").addEventListener("click", () => { s.step++; drawSteps(); window.scrollTo(0, 0); });
 $("back").addEventListener("click", () => { s.step--; drawSteps(); window.scrollTo(0, 0); });
 $("install").addEventListener("click", install);
-// From what is saved: that country, whichever was chosen last.
+// From what is saved: those countries, whichever were chosen last.
 const again = async (step) => {
-  if (s.installed.region) await choose(s.installed.region);
+  if (s.installed.regions.length) await chooseAll(s.installed.regions);
   s.step = step;
   draw();
   screen("setup");

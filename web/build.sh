@@ -46,10 +46,10 @@ wasm="$site/varu.wasm.tmp"
 (cd "$here/../launcher" && GOOS=js GOARCH=wasm go build -trimpath -buildvcs=false -ldflags "-s -w -buildid=" -o "$wasm" .)
 printf '%s\n' "$version" > "$site/version.tmp"
 
-python3 - "$site" "$wasm" "$site/version.tmp" "$@" <<'EOF'
-import hashlib, json, os, sys
+python3 - "$site" "$wasm" "$site/version.tmp" "$here/../regions" "$@" <<'EOF'
+import glob, hashlib, json, os, sys, tomllib
 
-site, wasm, version, *drives = sys.argv[1:]
+site, wasm, version, configs, *drives = sys.argv[1:]
 PART = 48 * 1024 * 1024
 MAIN, DATA = 900_000_000, 950_000_000 # bytes per site; GitHub Pages allows 1 GB
 
@@ -57,17 +57,30 @@ def walk(top):
     for base, _, names in os.walk(top):
         yield from (os.path.join(base, n) for n in names)
 
+# Each country's ISO code, from its region file: the web app lists it in a
+# manifest with several countries, as the installer does (sw.js).
+codes = {}
+for config in glob.glob(os.path.join(configs, "*.toml")):
+    with open(config, "rb") as f:
+        data = tomllib.load(f)
+    codes[data.get("id")] = data.get("country_code")
+
 # Every drive's files first, so the parts can be placed before writing.
 regions = []
 for drive in drives:
     manifest = json.load(open(os.path.join(drive, "manifest.json")))
+    sources = {}
+    if "country_code" not in manifest and codes.get(manifest["region"]):
+        manifest["country_code"] = codes[manifest["region"]]
+        sources["manifest.json"] = os.path.join(site, f"manifest-{manifest['region']}.tmp")
+        json.dump(manifest, open(sources["manifest.json"], "w"), ensure_ascii=False, indent=2)
     wanted = ["manifest.json"]
     for top in ("app", "pois"):
         wanted += [os.path.relpath(p, drive) for p in walk(os.path.join(drive, top)) if not os.path.basename(p).startswith(".")]
     for key in ("map", "routing", "places"):
         if manifest.get(key, {}).get("file"):
             wanted.append(manifest[key]["file"])
-    files = [{"path": r.replace(os.sep, "/"), "src": os.path.join(drive, r)} for r in sorted(wanted)]
+    files = [{"path": r.replace(os.sep, "/"), "src": sources.get(r, os.path.join(drive, r))} for r in sorted(wanted)]
     files += [{"path": "varu.wasm", "src": wasm}, {"path": "version", "src": version}]
     for f in files:
         f["size"] = os.path.getsize(f["src"])
@@ -137,6 +150,8 @@ for r in regions:
 json.dump({"regions": listed}, open(os.path.join(site, "data", "regions.json"), "w"), ensure_ascii=False, indent=1)
 os.remove(wasm)
 os.remove(version)
+for tmp in glob.glob(os.path.join(site, "manifest-*.tmp")):
+    os.remove(tmp)
 
 for n, path in enumerate([site] + [f"{site}-data-{n}" for n in range(1, len(used))]):
     print(f"web: {sum(os.path.getsize(p) for p in walk(path)) / 1e6:.0f} MB in {path}{'' if n else ' (the main site)'}")

@@ -88,12 +88,12 @@
     if (before.migrated) navigator.serviceWorker.controller.postMessage("reload");
     const last = Number(stored("varu.updateChecked")) || 0;
     if (!before.installed || (!before.pending && Date.now() - last < QUIET_MS)) return worker.terminate();
-    const manifest = await fetch("manifest.json").then((r) => r.json()).catch(() => null);
-    const list = manifest && await fetch(`${scope}data/${manifest.region}/files.json`, { cache: "no-store" })
-      .then((r) => (r.ok ? r.json() : null)).catch(() => null);
-    if (!list) return worker.terminate();
+    // Every country saved, home first.
+    const lists = await Promise.all(before.regions.map((id) => fetch(`${scope}data/${id}/files.json`, { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null)).catch(() => null)));
+    if (!lists.length || lists.includes(null)) return worker.terminate();
     store("varu.updateChecked", String(Date.now()));
-    const { update, pending } = await ask({ status: true, list });
+    const { update, pending } = await ask({ status: true, lists });
     if (!update) return worker.terminate();
     if (update > AUTO && !pending) {
       const go = await new Promise((resolve) => show(t("available", { size: size(update) }),
@@ -131,7 +131,7 @@
       show(t("done"), [[t("reload"), true, () => location.reload()]]);
       setTimeout(hide, 10000);
     };
-    worker.postMessage({ base: new URL(`${scope}data/${manifest.region}/`, location.href).href, list });
+    worker.postMessage({ regions: lists.map((list) => ({ base: new URL(`${scope}data/${list.region}/`, location.href).href, list })) });
   }
 
   // Varu online (live/<region>/): no updates to check, only the way to
