@@ -30,12 +30,12 @@ Kui kaob vool või mobiilside, lakkavad töötamast ka harjumuspärased äpid:
 veebikaardid, otsing, uudised. **Varu** hoiab kõige vajalikuma sinu enda
 seadmetes, nii et see töötab täiesti ilma internetita:
 
-- 🗺️ **Sinu riigi kaart**: Eesti, Läti, Leedu või Soome. Kodu ümber tänavate täpsusega, ülejäänud riik reisimiseks.
+- 🗺️ **Sinu riigi või mitme riigi kaart**: Eesti, Läti, Leedu, Soome. Kodu ümber tänavate täpsusega, iga riik tervikuna reisimiseks.
 - 🛡️ **Avalikud varjumiskohad**: kõik Eesti Päästeameti 303 varjumiskohta ja Leedu ametlikud varjumiskohad, lisaks haiglad, apteegid, joogivesi, tanklad, toidupoed, politsei ja muu.
-- 🔎 **Otsing**: linnad, külad, tänavad ja majaaadressid üle kogu riigi.
-- 🧭 **Teejuhised**: jalgsi või autoga, ka „vii mind lähimasse varjumiskohta, mööda teid”.
+- 🔎 **Otsing**: linnad, külad, tänavad ja majaaadressid kõigis valitud riikides.
+- 🧭 **Teejuhised**: jalgsi või autoga, ka üle piiri ja „vii mind lähimasse varjumiskohta, mööda teid”.
 - 📍 **Juhised teel** telefonis: järgmine pööre, tänava nimi ja kui palju on jäänud.
-- 📚 **Raamatukogu**: sinu riigi keeles Vikipeedia, meditsiinientsüklopeedia ja katastroofijärgse toimetuleku käsiraamatud, kõik otsitavad.
+- 📚 **Raamatukogu**: sinu riigi keeles Vikipeedia (iga valitud riigi oma), meditsiinientsüklopeedia ja katastroofijärgse toimetuleku käsiraamatud, kõik otsitavad.
 
 Varu on tasuta ja avatud lähtekoodiga. See ei jälgi sind, sel pole reklaame
 ega kasutajakontosid ning internetti on vaja vaid üks kord, et kõik alla laadida.
@@ -72,7 +72,7 @@ ega kasutajakontosid ning internetti on vaja vaid üks kord, et kõik alla laadi
 - **Arvuti** (Mac, Windows või Linux) või **Android-telefon** (Android 7 või uuem).
   iPhone'is või iPadis [paigalda brauserist](#-paigalda-brauserist).
 - **Internetiühendus üks kord**, et Varu alla laadida. Hiljem pole seda vaja.
-- **Mälupulga jaoks:** sobib **16 GB** pulk. Kõik mahub ka 8 GB pulgale (Soome puhul siis, kui valid tänavate täpsuse kodu ümber, mitte kogu riigile), kuid raamatu uuendamisel on korraks vaja ruumi nii vanale kui ka uuele koopiale.
+- **Mälupulga jaoks:** sobib **16 GB** pulk. Ühe riigi jaoks mahub kõik ka 8 GB pulgale (Soome puhul siis, kui valid tänavate täpsuse kodu ümber, mitte kogu riigile), kuid raamatu uuendamisel on korraks vaja ruumi nii vanale kui ka uuele koopiale. Mitu riiki vajavad rohkem: vaata tabeli alt.
 - **Aega:** allalaadimine võtab mõnest minutist (ainult kaart) kuni tunni või rohkemani (kõik raamatud aeglase ühendusega).
 
 | Mida valid | Umbes nii palju laaditakse alla |
@@ -82,6 +82,12 @@ ega kasutajakontosid ning internetti on vaja vaid üks kord, et kõik alla laadi
 | Sinu riigi keeles Vikipeedia | eesti 3,1 GB, läti 1,9 GB, leedu 2,6 GB, soome (piltideta) 2,8 GB |
 | WikiMed, meditsiinientsüklopeedia (inglise keeles) | 2,0 GB |
 | Post Disaster Resource Library (inglise keeles) | 0,6 GB |
+
+Mitme riigi puhul on Varul üks kaart kõigist: kodu ümber tänavate tasemel,
+ülejäänud iga riik linnade tasemeni. Kui kodu on Tartus ja tänavate täpsus
+selle ümber, on kaart ainult Eestiga umbes 80 MB, Eesti ja Lätiga 160 MB ja
+kõigi neljaga 0,8 GB, sest ainuüksi Soome linnade tasemel kaart on umbes
+0,55 GB. Teedevõrk ja aadressiotsing hõlmavad alati iga riiki tervikuna.
 
 > 💡 iPhone'iga saab kasutada ka täit Varut koos raamatukoguga WiFi kaudu,
 > kui arvuti või Android-telefon [seda jagab](#jagamine-teiste-telefonidega),
@@ -161,7 +167,7 @@ paigaldamata. Hoia üks sahtlis, teine autos või kingi üks vanematele.
 <table>
   <tr>
     <td width="50%" valign="top"><img src="docs/images/et/wizard-1.jpg" alt="1. samm: kuhu Varu panna"><br><b>1. Kuhu Varu panna.</b> Vali oma mälupulk. Kui see pole vormingus, mida loeb iga arvuti, pakub Varu selle kustutamist ja vormindamist. Enne küsib ta alati luba, sest kustutamine eemaldab pulgalt kõik.</td>
-    <td width="50%" valign="top"><img src="docs/images/et/wizard-2.jpg" alt="2. samm: sinu kodu"><br><b>2. Sinu kodu.</b> Vali oma riik, siis kirjuta oma linna või küla nimi ja vajuta <b>Otsi</b>. Seejärel vali, kui kaugele kodust soovid tänavate täpsust: 10, 25, 50 või 100 km või kogu riik.</td>
+    <td width="50%" valign="top"><img src="docs/images/et/wizard-2.jpg" alt="2. samm: sinu kodu"><br><b>2. Sinu kodu.</b> Märgi oma riik või mitu riiki. Siis kirjuta oma linna või küla nimi, vajuta <b>Otsi</b> ja vali, kui kaugele kodust soovid tänavate täpsust: 10, 25, 50 või 100 km või kogu riik. Riik, kus on sinu kodu, on koduriik: selle juhend on esimesena.</td>
   </tr>
   <tr>
     <td valign="top"><img src="docs/images/et/wizard-3.jpg" alt="3. samm: kohad ja raamatud"><br><b>3. Kohad ja raamatud.</b> Kõik kohad on valitud, sest need on väikesed. Märgi raamatukogu raamatud, mida soovid; iga raamat on suur.</td>
@@ -189,7 +195,7 @@ kogemata ära ei kustutaks.
 3. Kui *Play Protect* hoiatab tundmatu äpi eest, puuduta **Rohkem üksikasju →
    Installi ikkagi**. Varu ei ole veel Play poes.
 4. Ava **Varu**. Käivitub sama paigaldusviisard. Vali **See telefon** (või
-   mälukaart, kui telefonis see on), oma riik, kodu ja mida soovid, siis **Paigalda**.
+   mälukaart, kui telefonis see on), oma riik või mitu, kodu ja mida soovid, siis **Paigalda**.
 5. Hoia allalaadimise ajal telefon WiFi-võrgus. Varu küsib luba teavitusi näidata:
    luba see, et edenemist seal näha. Vahepeal võid telefoni lukustada või teisi
    rakendusi kasutada, allalaadimine jätkub. Pärast seda töötab Varu ka lennukirežiimis.
@@ -209,8 +215,9 @@ riigil on oma aadress:
 [Eesti](https://renereose.github.io/varu/live/ee/),
 [Läti](https://renereose.github.io/varu/live/lv/),
 [Leedu](https://renereose.github.io/varu/live/lt/),
-[Soome](https://renereose.github.io/varu/live/fi/). See vajab kogu aeg
-internetti; paigalda see, et see töötaks ka ilma.
+[Soome](https://renereose.github.io/varu/live/fi/). Varu veebis näitab
+korraga üht riiki. See vajab kogu aeg internetti; paigalda see, et see
+töötaks ka ilma.
 
 1. Ava **[renereose.github.io/varu](https://renereose.github.io/varu/)**.
    - **iPhone või iPad:** puuduta Safaris kõigepealt **Jaga → Lisa
@@ -218,19 +225,24 @@ internetti; paigalda see, et see töötaks ka ilma.
      avakuvarakenduse andmeid brauserist eraldi.
    - **Chrome või Edge** (arvuti või Android): jätka lehel.
      **Paigalda rakendusena** lisab ikooni.
-2. Vali oma riik, siis see, mida kaasa võtta. **Rakendus ja hädaolukorra
-   juhend** (umbes 26 MB) on alati kaasas; tänavakaart, aadressiotsing ja
-   teejuhised teevad kokku umbes 0,4 GB Eesti, 0,6 GB Läti, 0,7 GB Leedu ja
-   2,0 GB Soome puhul.
+2. Märgi oma riik või mitu (esimene märgitud on koduriik: Varu avaneb selle
+   kaardi ja juhendiga), siis see, mida kaasa võtta. **Rakendus ja
+   hädaolukorra juhend** (umbes 26 MB) on alati kaasas; tänavakaart,
+   aadressiotsing ja teejuhised teevad kokku umbes 0,4 GB Eesti, 0,6 GB Läti,
+   0,7 GB Leedu ja 2,0 GB Soome puhul. Iga riik salvestatakse tervikuna.
 3. Puuduta **Paigalda** ja püsi WiFi-s. Leht näitab kiirust ja järelejäänud aega.
 4. Puuduta **Ava Varu**. Edaspidi töötab see ka ilma internetita.
 
 Kui avad Varu internetiühendusega, kontrollib see uuendusi: väikesed
-laaditakse alla ise, suuremate puhul küsitakse enne.
+laaditakse alla ise, suuremate puhul küsitakse enne. Et hiljem riik lisada,
+ava paigaldusleht uuesti ja märgi ka see: alla laaditakse ainult uus riik.
 
 Veebirakenduses on kaart, otsing, teejuhised ja hädaolukorra juhend, aga mitte
 raamatukogu, ja see ei saa Varut teistele telefonidele jagada. Veebirakendus on
-uus ega ole veel päris iPhone'is proovitud.
+uus ega ole veel päris iPhone'is proovitud. Mitu riiki võtavad telefonis kokku
+palju ruumi (Eesti ja Läti umbes 0,95 GB, kõik neli umbes 3,7 GB) ja Soome
+teedevõrk on suur (0,27 GB fail, mälus rohkem), nii et Soome koos teiste
+riikidega võib vanema telefoni brauserile liiga palju olla.
 
 ---
 
@@ -250,10 +262,11 @@ otsib kõigist raamatukogu raamatutest.
 Keelevaliku kõrval saab valida heleda või tumeda teema või jätta selle
 seadme seadistuse järgi. Varu jätab mõlemad selles seadmes meelde.
 
-Kaardi, hädaolukorra juhendi ja raamatukogu lehed on inglise keeles ja riigi
-enda keeles: eesti, läti, leedu või soome keeles. Paigaldusviisard ning
-Androidi ja arvutiäpi ekraanid on ainult eesti ja inglise keeles. Läti-,
-leedu- ja soomekeelset teksti pole emakeelena kõnelejad veel üle vaadanud.
+Kaardi, hädaolukorra juhendi ja raamatukogu lehed on inglise keeles ja iga
+seadmes oleva riigi keeles: eesti, läti, leedu või soome keeles.
+Paigaldusviisard ning Androidi ja arvutiäpi ekraanid on ainult eesti ja
+inglise keeles. Läti-, leedu- ja soomekeelset teksti pole emakeelena
+kõnelejad veel üle vaadanud.
 
 ### Hädaolukorra juhend
 
@@ -284,6 +297,9 @@ valitud olukord avaneb selle kõrval; telefonis on need kaartidena ja 112 on
   Jääb ainult sellesse seadmesse: vajuta **Prindi minu plaan** ja hoia ka
   paberkoopiat. Väljaprindil on ka raadiosagedused ja varude nimekiri.
 
+Kui seadmes on mitu riiki, on igal oma juhend: juhendi lehel valib lüliti
+**Riik**, millise riigi juhendit näed.
+
 ### Kaart
 
 <p align="center"><img src="docs/images/et/map.jpg" width="720" alt="Kaart ja kaardikihtide nimekiri"></p>
@@ -313,9 +329,10 @@ varjumiskoht (**Tartu Ülikooli Kliinikum**).
 
 - Tähed õ, ä, ö ja ü võib kirjutada ilma täppideta: **otepaa** leiab Otepää.
 - Puuduta tulemust ja kaart liigub sinna. Selle nööpnõela juures on **Tee siia** ja **Alusta siit**.
-- Otsida saab kogu riigist, ka väljaspool sinu kodukanti. Eesti
-  aadressid on Maa- ja Ruumiameti aadressiregistrist; Läti, Leedu ja Soome
-  omad OpenStreetMapi aadressidest ja kohanimedest, kus mõni võib puududa.
+- Otsida saab igast seadmes olevast riigist tervikuna, ka väljaspool sinu
+  kodukanti. Eesti aadressid on Maa- ja Ruumiameti aadressiregistrist; Läti,
+  Leedu ja Soome omad OpenStreetMapi aadressidest ja kohanimedest, kus mõni
+  võib puududa.
 
 <br clear="right">
 
@@ -324,6 +341,10 @@ varjumiskoht (**Tartu Ülikooli Kliinikum**).
 - **Telefonis:** vajuta kaardil kohale ja hoia sõrme all. **Arvutis:** tee sellel paremklõps.
   Seejärel vali **Tee siia** või **Alusta siit**, et alustada mujalt.
 - Vali **Jalgsi** või **Autoga**. Paneel näitab vahemaad ja aega.
+- Teekond ületab piiri seal, kus riikide teed kokku saavad: Eesti–Läti,
+  Läti–Leedu ja Tallinna–Helsingi praam. Kõik riigid, millest teekond läbi
+  läheb, peavad seadmes olemas olema (Eestist Leetu on vaja ka Lätit); muidu
+  ütleb Varu, et neid kohti ühendavat teed pole.
 - **Alusta** käivitab **juhised teel**: üleval näed järgmist pööret ja
   tänava nime, kaart pöörab koos sinuga ning valesti keerates leiab Varu uue
   tee. **Lõpeta** lõpetab.
@@ -547,7 +568,8 @@ Finderis <kbd>⌘</kbd><kbd>⇧</kbd><kbd>.</kbd>, Windowsi Exploreris vali
 <details>
 <summary><b>„Ruumi pole piisavalt”.</b></summary>
 
-Vali vähem raamatuid või väiksem ala kodu ümber või kasuta suuremat pulka.
+Vali vähem raamatuid, vähem riike või väiksem ala kodu ümber või kasuta
+suuremat pulka.
 Kui pulgal on teisi faile, võib viisard selle sinu loal tühjaks teha.
 
 </details>

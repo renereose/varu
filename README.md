@@ -30,12 +30,12 @@ When the power or the mobile network goes down, the apps you rely on stop
 working: online maps, search, the news. **Varu** keeps the essentials on your
 own devices, so they work with no internet at all:
 
-- 🗺️ **A map of your country**: Estonia, Latvia, Lithuania or Finland. Street level around your home, the whole country for travel.
+- 🗺️ **A map of your country, or of several**: Estonia, Latvia, Lithuania, Finland. Street level around your home, the whole of each country for travel.
 - 🛡️ **Public shelters**: all 303 of Estonia's Rescue Board shelters and Lithuania's official shelters, plus hospitals, pharmacies, drinking water, fuel, food stores, police and more.
-- 🔎 **Search**: towns, villages, streets and house addresses across the country.
-- 🧭 **Directions**: walking or driving, and "take me to the nearest shelter, by road".
+- 🔎 **Search**: towns, villages, streets and house addresses across every country you chose.
+- 🧭 **Directions**: walking or driving, across borders too, and "take me to the nearest shelter, by road".
 - 📍 **Live directions** on a phone: the next turn, the street name, how far is left.
-- 📚 **A library**: your country's Wikipedia, a medical encyclopedia and a post-disaster handbook collection, searchable.
+- 📚 **A library**: your country's Wikipedia (each chosen country's), a medical encyclopedia and a post-disaster handbook collection, searchable.
 
 Varu is free and open source. It doesn't track you, has no ads or accounts,
 and needs the internet only once, to download everything.
@@ -72,7 +72,7 @@ and needs the internet only once, to download everything.
 - **A computer** (Mac, Windows or Linux) or **an Android phone** (Android 7 or newer).
   On an iPhone or iPad, [install from the browser](#-install-from-the-browser).
 - **An internet connection, once**, to download Varu. After that, none.
-- **For a USB stick:** **16 GB** is a good size. Everything fits on 8 GB (for Finland, with street detail around your home rather than the whole country), but updating a library book briefly needs room for the old and the new copy.
+- **For a USB stick:** **16 GB** is a good size. Everything for one country fits on 8 GB (for Finland, with street detail around your home rather than the whole country), but updating a library book briefly needs room for the old and the new copy. Several countries need more: see below the table.
 - **Time:** downloading takes from a few minutes (map only) to an hour or more (all library books on a slow connection).
 
 | What you choose | Download, roughly |
@@ -82,6 +82,13 @@ and needs the internet only once, to download everything.
 | Your country's Wikipedia | Estonian (Vikipeedia) 3.1 GB, Latvian 1.9 GB, Lithuanian 2.6 GB, Finnish (without pictures) 2.8 GB |
 | WikiMed medical encyclopedia (English) | 2.0 GB |
 | Post Disaster Resource Library (English) | 0.6 GB |
+
+With several countries, the drive has one map of them all: street level
+around your home, the rest of each country down to town level. With a home
+in Tartu and street detail around it, that map is about 80 MB for
+Estonia alone, 160 MB for Estonia and Latvia and 0.8 GB for all four, since
+Finland's town-level map alone is about 0.55 GB. Road networks and address
+search always cover each whole country.
 
 > 💡 An iPhone can also use the full Varu, library included, over Wi-Fi
 > when a computer or Android phone [shares it](#sharing-with-other-phones),
@@ -160,7 +167,7 @@ your parents.
 <table>
   <tr>
     <td width="50%" valign="top"><img src="docs/images/en/wizard-1.jpg" alt="Step 1: where Varu goes"><br><b>1. Where Varu goes.</b> Choose your stick. If it isn't in a format every computer can read, Varu offers to erase and format it. It always asks first, because erasing deletes everything on it.</td>
-    <td width="50%" valign="top"><img src="docs/images/en/wizard-2.jpg" alt="Step 2: your home"><br><b>2. Your home.</b> Choose your country, then type your town or village and press <b>Find</b>. Then choose how far around it you want street-level detail: 10, 25, 50 or 100 km, or the whole country.</td>
+    <td width="50%" valign="top"><img src="docs/images/en/wizard-2.jpg" alt="Step 2: your home"><br><b>2. Your home.</b> Tick your country, or several. Then type your town or village and press <b>Find</b>, and choose how far around it you want street-level detail: 10, 25, 50 or 100 km, or the whole country. The country your home is in is the home country: its guide comes first.</td>
   </tr>
   <tr>
     <td valign="top"><img src="docs/images/en/wizard-3.jpg" alt="Step 3: places and books"><br><b>3. Places and books.</b> All places are ticked: they're small. Tick the library books you want; each one is large.</td>
@@ -189,7 +196,7 @@ nobody deletes them by accident.
 3. If *Play Protect* warns about an unknown app, tap **More details →
    Install anyway**. Varu isn't in the Play Store yet.
 4. Open **Varu**. The same setup wizard starts. Choose **This phone** (or
-   the memory card, if your phone has one), your country, your home and what you want, then **Install**.
+   the memory card, if your phone has one), your country or several, your home and what you want, then **Install**.
 5. Stay on Wi-Fi while it downloads. Varu asks to show notifications: allow
    it to see the progress there. You can lock the phone or use other apps
    meanwhile; the download carries on. Afterwards Varu works in flight mode too.
@@ -209,8 +216,9 @@ Estonia; each country has its own address:
 [Estonia](https://renereose.github.io/varu/live/ee/),
 [Latvia](https://renereose.github.io/varu/live/lv/),
 [Lithuania](https://renereose.github.io/varu/live/lt/),
-[Finland](https://renereose.github.io/varu/live/fi/). It needs the
-internet the whole time; install it to keep it working without.
+[Finland](https://renereose.github.io/varu/live/fi/). Varu online shows one
+country at a time. It needs the internet the whole time; install it to keep
+it working without.
 
 1. Open **[renereose.github.io/varu](https://renereose.github.io/varu/)**.
    - **iPhone or iPad:** in Safari, first tap **Share → Add to Home Screen**,
@@ -218,19 +226,24 @@ internet the whole time; install it to keep it working without.
      Home Screen app's storage separate from the browser's.
    - **Chrome or Edge** (computer or Android): continue on the page.
      **Install as an app** adds an icon.
-2. Choose your country, then what to include. **The app and the emergency
+2. Tick your country, or several (the first ticked is home: Varu opens on
+   its map and guide), then what to include. **The app and the emergency
    guide** (about 26 MB) is always there; the street map, address search and
    directions add up to about 0.4 GB in all for Estonia, 0.6 GB for Latvia,
-   0.7 GB for Lithuania and 2.0 GB for Finland.
+   0.7 GB for Lithuania and 2.0 GB for Finland. Each country is saved whole.
 3. Tap **Install** and stay on Wi-Fi. The page shows the speed and the time left.
 4. Tap **Open Varu**. From then on it works with no internet.
 
 When you open Varu while online, it checks for updates: small ones download
-by themselves, bigger ones ask first.
+by themselves, bigger ones ask first. To add a country later, open the
+install page again and tick it as well: only the new country downloads.
 
 The web app has the map, search, directions and the emergency guide, but not
 the library, and it can't share Varu with other phones. It's new and not yet
-tested on a real iPhone.
+tested on a real iPhone. Several countries add up in the phone's storage
+(Estonia and Latvia about 0.95 GB, all four about 3.7 GB), and Finland's road
+network is large (a 0.27 GB file, more once loaded), so Finland together with
+other countries may be too much for an older phone's browser.
 
 ---
 
@@ -250,11 +263,11 @@ every book in the library.
 Next to the language switch, the theme switch picks light, dark or the
 device's own setting. Varu remembers both on that device.
 
-The map, emergency guide and library pages are in English and the country's
-own language: Estonian, Latvian, Lithuanian or Finnish. The setup wizard and
-the Android and desktop app screens are in Estonian and English only. The
-Latvian, Lithuanian and Finnish text has not yet been checked by native
-speakers.
+The map, emergency guide and library pages are in English and the language
+of each country on the device: Estonian, Latvian, Lithuanian or Finnish. The
+setup wizard and the Android and desktop app screens are in Estonian and
+English only. The Latvian, Lithuanian and Finnish text has not yet been
+checked by native speakers.
 
 ### The emergency guide
 
@@ -288,6 +301,9 @@ are cards, with 112 in a red banner on top.
   Kept only on that device: press **Print my plan** and keep a paper copy as
   well. The printout has the radio frequencies and the supplies list too.
 
+With several countries on the device, each has its own guide: the
+**Country** switch on the guide page picks whose guide you see.
+
 ### The map
 
 <p align="center"><img src="docs/images/en/map.jpg" width="720" alt="The map with its layer list"></p>
@@ -317,10 +333,10 @@ a hospital or shelter (**Tartu Ülikooli Kliinikum**).
 
 - Letters like õ, ä, ö and ü can be typed without their marks: **otepaa** finds Otepää.
 - Tap a result and the map goes there. Its pin offers **Route here** and **Start here**.
-- The whole country can be searched, even outside your home area.
-  Estonia's addresses come from the Land Board's address register; Latvia's,
-  Lithuania's and Finland's from the addresses and place names in
-  OpenStreetMap, which may miss some.
+- Every country on the device can be searched in full, even outside your
+  home area. Estonia's addresses come from the Land Board's address
+  register; Latvia's, Lithuania's and Finland's from the addresses and place
+  names in OpenStreetMap, which may miss some.
 
 <br clear="right">
 
@@ -329,6 +345,10 @@ a hospital or shelter (**Tartu Ülikooli Kliinikum**).
 - **On a phone:** press and hold a spot on the map. **On a computer:** right-click it.
   Then choose **Route here**, or **Start here** to begin somewhere else.
 - Choose **Walk** or **Drive**. The panel shows the distance and time.
+- Routes cross borders where the countries' roads meet: Estonia–Latvia,
+  Latvia–Lithuania and the Tallinn–Helsinki ferry. Every country the route
+  passes through must be on the device (Estonia to Lithuania needs Latvia
+  too); otherwise Varu says no road links the two places.
 - **Start** begins **live directions**: the next turn and its street are
   shown at the top, the map turns with you, and if you take a wrong turn
   Varu finds a new route. **End** stops it.
@@ -552,8 +572,8 @@ Don't delete hidden files from the stick. To see them anyway: on a Mac press
 <details>
 <summary><b>"Not enough space".</b></summary>
 
-Choose fewer library books or a smaller area around your home, or use a
-bigger stick. If the stick holds other files, the wizard can erase it for
+Choose fewer library books, fewer countries or a smaller area around your
+home, or use a bigger stick. If the stick holds other files, the wizard can erase it for
 you, after asking.
 
 </details>
