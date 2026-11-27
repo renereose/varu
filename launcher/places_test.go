@@ -26,6 +26,7 @@ const placesFile = "varu-places\t1\n" +
 	"a\t3\t26.70000\t58.37000\t1\tÕie tn 1\n" +
 	"a\t3\t26.70000\t58.37000\t1\tAia tn 225\n" +
 	"a\t3\t26.70000\t58.37000\t1\tKastani tn 22\n" +
+	"a\t3\t26.70000\t58.37000\t1\tGedimino pr. 9\n" +
 	"p\t0\t26.72000\t58.38000\t5000\tTartu linn\n" +
 	"p\t0\t26.90000\t58.40000\t50\tTartu vald\n"
 
@@ -67,6 +68,7 @@ func TestPlaceSearch(t *testing.T) {
 		{"tartu", &[2]float64{26.9, 58.4}, "Tartu vald | ,Tartu linn | "},                               // right there
 		{"tartu", &[2]float64{24.5, 58.38}, "Tartu linn | ,Tartu vald | "},                              // about as far: the bigger
 		{"kastani", nil, "Kastani tn 22 | Tartu linn, Tartu maakond"},
+		{"gedimino prospektas 9", nil, "Gedimino pr. 9 | Tartu linn, Tartu maakond"},
 		{"  ", nil, ""},
 	} {
 		if got := strings.Join(find(c.q, c.near), ","); got != c.want {

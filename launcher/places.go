@@ -170,7 +170,11 @@ func fold(s string) string {
 	return out
 }
 
-var streetTypes = map[string]string{"tn": "tanav", "mnt": "maantee", "pst": "puiestee"}
+// Short forms in Estonian and Lithuanian addresses, so the word in full finds them too.
+var streetTypes = map[string]string{
+	"tn": "tanav", "mnt": "maantee", "pst": "puiestee",
+	"g": "gatve", "pr": "prospektas", "al": "aleja", "pl": "plentas", "skg": "skersgatvis",
+}
 
 // Latin letters with accents only; names in other scripts match as written.
 var unaccent = func() map[rune]rune {
