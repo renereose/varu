@@ -3,6 +3,7 @@ package main
 import (
 	"encoding/json"
 	"io"
+	"math"
 	"net"
 	"net/http"
 	"net/http/httptest"
@@ -407,5 +408,66 @@ func TestPickAddrs(t *testing.T) {
 	}
 	if got := strings.Join(pickAddrs(nil, "10.0.0.5"), " "); got != "10.0.0.5" {
 		t.Errorf("route only: %s", got)
+	}
+}
+
+// Countries whose networks share a junction route across the border, through
+// a middle country if need be; without one the ends stay in different countries.
+func TestRouteAcrossBorders(t *testing.T) {
+	root := newDrive(t)
+	road := func(name string, nodes map[int64][2]float64) {
+		g, err := router.Build([]router.Way{{ID: 1, Nodes: []int64{1, 2}, Tags: map[string]string{"highway": "primary"}}},
+			nodes, router.Meta{})
+		if err != nil {
+			t.Fatal(err)
+		}
+		f, err := os.Create(filepath.Join(root, "maps", name))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err := g.WriteTo(f); err != nil {
+			t.Fatal(err)
+		}
+		f.Close()
+	}
+	// Estonia's road ends where Latvia's begins, and Latvia's where Lithuania's does.
+	road("ee.graph", map[int64][2]float64{1: {57.95, 26.0}, 2: {57.90, 26.0}})
+	road("lv.graph", map[int64][2]float64{1: {57.90, 26.0}, 2: {56.50, 26.0}})
+	road("lt.graph", map[int64][2]float64{1: {56.50, 26.0}, 2: {56.49, 26.0}})
+	road("fi.graph", map[int64][2]float64{1: {60.17, 24.9}, 2: {60.18, 24.9}})
+	const manifest = `{"routing":{"file":"maps/ee.graph","files":["maps/ee.graph","maps/lv.graph","maps/lt.graph","maps/fi.graph"]},"regions":[` +
+		`{"id":"ee","bounds":[21.3,57.45,28.3,59.9]},{"id":"lv","bounds":[20.9,55.6,28.3,58.1]},` +
+		`{"id":"lt","bounds":[20.9,53.85,26.9,56.5]},{"id":"fi","bounds":[19,59.7,31.6,70.1]}]}`
+	if err := os.WriteFile(filepath.Join(root, "manifest.json"), []byte(manifest), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	h := NewHandler(Config{Root: root})
+	for _, c := range []struct {
+		query    string
+		status   int
+		distance float64
+	}{
+		{"from=57.945,26&to=57.905,26&mode=car", 200, 4448},
+		{"from=57.945,26&to=56.4905,26&mode=car", 200, 161732},
+		{"from=56.4905,26&to=57.945,26&mode=car", 200, 161732},
+		{"from=57.945,26&to=60.175,24.9&mode=car", 422, 0},
+	} {
+		res, body := get(t, h, "/api/route?"+c.query, nil)
+		var f struct {
+			Properties struct {
+				Distance float64 `json:"distance_m"`
+				Steps    []any   `json:"steps"`
+			} `json:"properties"`
+		}
+		if res.StatusCode != c.status || json.Unmarshal([]byte(body), &f) != nil {
+			t.Errorf("%s: %d %s; want %d", c.query, res.StatusCode, body, c.status)
+			continue
+		}
+		if c.status == 200 && (math.Abs(f.Properties.Distance-c.distance) > 100 || len(f.Properties.Steps) != 2) {
+			t.Errorf("%s: %.0f m, %d steps; want %.0f m and 2 steps\n%s", c.query, f.Properties.Distance, len(f.Properties.Steps), c.distance, body)
+		}
+		if c.status == 422 && !strings.Contains(body, `{"error":"otherCountry"}`) {
+			t.Errorf("%s: %s, want otherCountry", c.query, body)
+		}
 	}
 }

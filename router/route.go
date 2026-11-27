@@ -350,8 +350,16 @@ func (g *Graph) relax(v uint32, d float64, via uint32, est func(uint32) float64)
 	g.push(item{f: float32(d + est(v)), g: float32(d), v: v})
 }
 
-func (g *Graph) push(it item) {
-	h := append(g.heap, it)
+func (g *Graph) push(it item) { g.heap = heapPush(g.heap, it) }
+
+func (g *Graph) pop() item {
+	it, h := heapPop(g.heap)
+	g.heap = h
+	return it
+}
+
+func heapPush(h []item, it item) []item {
+	h = append(h, it)
 	for i := len(h) - 1; i > 0; {
 		p := (i - 1) / 2
 		if h[p].f <= h[i].f {
@@ -360,11 +368,10 @@ func (g *Graph) push(it item) {
 		h[p], h[i] = h[i], h[p]
 		i = p
 	}
-	g.heap = h
+	return h
 }
 
-func (g *Graph) pop() item {
-	h := g.heap
+func heapPop(h []item) (item, []item) {
 	top := h[0]
 	last := len(h) - 1
 	h[0] = h[last]
@@ -383,6 +390,5 @@ func (g *Graph) pop() item {
 		h[i], h[small] = h[small], h[i]
 		i = small
 	}
-	g.heap = h
-	return top
+	return top, h
 }

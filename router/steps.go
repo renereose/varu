@@ -23,6 +23,8 @@ type leg struct {
 	v     uint32
 	at    int
 	along float64
+	g     *Graph // the graph seg is in; nil for the graph steps is called on
+	join  bool   // entered from another graph at v
 }
 
 // Turns gentler than this are "straight"; the rest grow slight, plain,
@@ -43,16 +45,30 @@ const (
 // named road, and one per roundabout.
 // No "keep left/right" at forks and no lane advice.
 func (g *Graph) steps(legs []leg, line []Point, total float64, m Mode) []Step {
-	name := func(l leg) string { return g.names[g.sname[l.seg]] }
-	round := func(l leg) bool { return g.sflags[l.seg]&roundabout != 0 }
+	of := func(l leg) *Graph {
+		if l.g != nil {
+			return l.g
+		}
+		return g
+	}
+	name := func(l leg) string { return of(l).names[of(l).sname[l.seg]] }
+	round := func(l leg) bool { return of(l).sflags[l.seg]&roundabout != 0 }
 	out := []Step{{Type: "depart", Name: name(legs[0])}}
 	road := name(legs[0]) // the road the directions last named
 	for i := 1; i < len(legs); i++ {
 		l, prev := legs[i], legs[i-1]
+		if l.join {
+			// Into another graph at a junction both hold: the same road
+			// goes on; only its name may change.
+			if n := name(l); n != "" {
+				road = n
+			}
+			continue
+		}
 		if round(l) && !round(prev) {
 			exit, j := 1, i+1
-			for ; j < len(legs) && round(legs[j]); j++ {
-				if g.choices(legs[j].v, legs[j-1].seg, m, true) > 0 {
+			for ; j < len(legs) && !legs[j].join && round(legs[j]); j++ {
+				if of(legs[j]).choices(legs[j].v, legs[j-1].seg, m, true) > 0 {
 					exit++
 				}
 			}
@@ -65,7 +81,7 @@ func (g *Graph) steps(legs []leg, line []Point, total float64, m Mode) []Step {
 			i = j // leaving the roundabout needs no step of its own
 			continue
 		}
-		if g.choices(l.v, prev.seg, m, false) < 2 {
+		if of(l).choices(l.v, prev.seg, m, false) < 2 {
 			continue // the road only bends
 		}
 		in, leave := bearing(line, l.at, -1), bearing(line, l.at, 1)

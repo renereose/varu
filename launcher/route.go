@@ -3,6 +3,7 @@ package main
 import (
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io/fs"
 	"math"
 	"net/http"
@@ -18,13 +19,27 @@ import (
 // routes answers GET /api/route?from=lat,lon&to=lat,lon&mode=foot|car with
 // a GeoJSON Feature, using the road network the manifest lists. A drive with
 // several countries lists one network each ("files"); a route uses the one
-// that both ends lie in. Networks are loaded when first needed and kept.
+// that both ends lie in, or, when they lie in different countries, the
+// chain of networks between them, joined at the junctions neighbouring
+// networks share. Networks are loaded when first needed and kept.
 type routes struct {
 	root  string
 	mu    sync.Mutex
 	files []*roadFile
 	read  bool
+
+	joinMu sync.Mutex
+	pairs  map[[2]int][]router.Link // junctions shared by files i < j, A in i and B in j
+	joins  map[string]*router.Join  // by the chain's file numbers
 }
+
+// finder is what answers a route: one network or a join of several.
+type finder interface {
+	Route(from, to router.Point, m router.Mode) (router.Route, error)
+}
+
+// maxChain is the most countries a route may cross (start and end included).
+const maxChain = 4
 
 // roadFile is one country's road network.
 type roadFile struct {
@@ -112,31 +127,81 @@ func (rt *routes) load(f *roadFile) (*router.Graph, error) {
 	return g, nil
 }
 
-// graph picks the network for a route: of those whose country holds both
-// ends, the one the two ends are closest to a road in. Ends in different
-// countries' networks are errOtherCountry; routes across a border are not
-// made.
-func (rt *routes) graph(from, to router.Point, mode router.Mode) (*router.Graph, error) {
+// graph picks what answers a route. Ends in one country's network use that
+// network. Ends in different countries use the chain of networks between
+// them; when no chain shares junctions, the best single network holding
+// both ends, else errOtherCountry.
+func (rt *routes) graph(from, to router.Point, mode router.Mode) (finder, error) {
 	files, err := rt.list()
 	if err != nil {
 		return nil, err
 	}
-	var both []*roadFile
-	var anyFrom, anyTo bool
+	var inFrom, inTo, both []*roadFile
 	for _, f := range files {
-		inFrom, inTo := f.covers(from), f.covers(to)
-		anyFrom, anyTo = anyFrom || inFrom, anyTo || inTo
-		if inFrom && inTo {
+		c1, c2 := f.covers(from), f.covers(to)
+		if c1 {
+			inFrom = append(inFrom, f)
+		}
+		if c2 {
+			inTo = append(inTo, f)
+		}
+		if c1 && c2 {
 			both = append(both, f)
 		}
 	}
-	if len(both) == 0 {
-		switch {
-		case !anyFrom:
-			return nil, router.ErrStartTooFar
-		case !anyTo:
-			return nil, router.ErrEndTooFar
+	switch {
+	case len(inFrom) == 0:
+		return nil, router.ErrStartTooFar
+	case len(inTo) == 0:
+		return nil, router.ErrEndTooFar
+	}
+	if len(both) == 1 && len(inFrom) == 1 && len(inTo) == 1 {
+		return rt.load(both[0])
+	}
+	sf, err := rt.nearest(inFrom, from, mode, router.ErrStartTooFar)
+	if err != nil {
+		return nil, err
+	}
+	ef, err := rt.nearest(inTo, to, mode, router.ErrEndTooFar)
+	if err != nil {
+		return nil, err
+	}
+	if sf == ef {
+		return rt.load(sf)
+	}
+	if j, err := rt.join(files, sf, ef); j != nil || err != nil {
+		return j, err
+	}
+	return rt.within(both, from, to, mode)
+}
+
+// nearest picks, of the networks covering p, the one p is closest to a road
+// in; tooFar is the error when none has a road near enough.
+func (rt *routes) nearest(cands []*roadFile, p router.Point, mode router.Mode, tooFar error) (*roadFile, error) {
+	if len(cands) == 1 {
+		return cands[0], nil
+	}
+	var best *roadFile
+	bestOff := math.Inf(1)
+	for _, f := range cands {
+		g, err := rt.load(f)
+		if err != nil {
+			return nil, err
 		}
+		if off, ok := g.SnapDistance(p, mode); ok && off < bestOff {
+			best, bestOff = f, off
+		}
+	}
+	if best == nil {
+		return nil, tooFar
+	}
+	return best, nil
+}
+
+// within picks, of the networks covering both ends, the one the two ends
+// are closest to a road in.
+func (rt *routes) within(both []*roadFile, from, to router.Point, mode router.Mode) (finder, error) {
+	if len(both) == 0 {
 		return nil, errOtherCountry
 	}
 	if len(both) == 1 {
@@ -166,6 +231,146 @@ func (rt *routes) graph(from, to router.Point, mode router.Mode) (*router.Graph,
 		return nil, router.ErrEndTooFar
 	}
 	return nil, errOtherCountry
+}
+
+// touch says whether two countries' areas come near enough for their
+// networks to share junctions.
+func (f *roadFile) touch(g *roadFile) bool {
+	a, b := f.bounds, g.bounds
+	if len(a) != 4 || len(b) != 4 {
+		return true
+	}
+	return a[0]-snapSlack <= b[2]+snapSlack && b[0]-snapSlack <= a[2]+snapSlack &&
+		a[1]-snapSlack <= b[3]+snapSlack && b[1]-snapSlack <= a[3]+snapSlack
+}
+
+// chains lists the ways of going from file a to file b through countries
+// that touch, fewest countries first.
+func chains(files []*roadFile, a, b int) [][]int {
+	var out [][]int
+	var walk func(path []int, limit int)
+	walk = func(path []int, limit int) {
+		at := path[len(path)-1]
+		if at == b {
+			if len(path) == limit {
+				out = append(out, append([]int(nil), path...))
+			}
+			return
+		}
+		if len(path) == limit {
+			return
+		}
+	next:
+		for k, f := range files {
+			if !files[at].touch(f) {
+				continue
+			}
+			for _, p := range path {
+				if p == k {
+					continue next
+				}
+			}
+			walk(append(path, k), limit)
+		}
+	}
+	for limit := 2; limit <= maxChain; limit++ {
+		walk([]int{a}, limit)
+	}
+	return out
+}
+
+// shared finds, once, the junctions files i and j have in common.
+func (rt *routes) shared(files []*roadFile, i, j int) ([]router.Link, error) {
+	key := [2]int{i, j}
+	if i > j {
+		key = [2]int{j, i}
+	}
+	if l, ok := rt.pairs[key]; ok {
+		return orient(l, i == key[0]), nil
+	}
+	gi, err := rt.load(files[key[0]])
+	if err != nil {
+		return nil, err
+	}
+	gj, err := rt.load(files[key[1]])
+	if err != nil {
+		return nil, err
+	}
+	l := router.Shared(gi, gj)
+	if rt.pairs == nil {
+		rt.pairs = map[[2]int][]router.Link{}
+	}
+	rt.pairs[key] = l
+	return orient(l, i == key[0]), nil
+}
+
+// orient gives links with A in the pair's first file, or swapped.
+func orient(l []router.Link, asIs bool) []router.Link {
+	if asIs {
+		return l
+	}
+	out := make([]router.Link, len(l))
+	for k, x := range l {
+		out[k] = router.Link{A: x.B, B: x.A}
+	}
+	return out
+}
+
+// join finds the shortest chain of networks from sf to ef in which each
+// neighbouring pair shares junctions, and the join across it; nil when there
+// is none.
+func (rt *routes) join(files []*roadFile, sf, ef *roadFile) (finder, error) {
+	rt.joinMu.Lock()
+	defer rt.joinMu.Unlock()
+	var a, b int
+	for k, f := range files {
+		if f == sf {
+			a = k
+		}
+		if f == ef {
+			b = k
+		}
+	}
+	for _, chain := range chains(files, a, b) {
+		key := fmt.Sprint(chain)
+		if j, ok := rt.joins[key]; ok {
+			return j, nil
+		}
+		var gs []*router.Graph
+		var links [][]router.Link
+		linked := true
+		for n, k := range chain {
+			g, err := rt.load(files[k])
+			if err != nil {
+				return nil, err
+			}
+			gs = append(gs, g)
+			if n == 0 {
+				continue
+			}
+			l, err := rt.shared(files, chain[n-1], k)
+			if err != nil {
+				return nil, err
+			}
+			if linked = len(l) > 0; !linked {
+				break
+			}
+			links = append(links, l)
+		}
+		if !linked {
+			continue
+		}
+		j, err := router.NewJoin(gs, links)
+		if err != nil {
+			return nil, err
+		}
+		if rt.joins == nil {
+			rt.joins = map[string]*router.Join{}
+		}
+		rt.joins[key] = j
+		return j, nil
+	}
+	return nil, nil
 }
 
 func (rt *routes) ServeHTTP(w http.ResponseWriter, r *http.Request) {
