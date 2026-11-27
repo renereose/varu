@@ -121,7 +121,7 @@ if (radio) {
     .replace("{stations}", new Intl.ListFormat(lang, { type: "conjunction" }).format(stations.map((s) => s.name)));
   $("radio-intro").textContent = text.intro ?? "";
   const mhz = (f) => f.toLocaleString(lang, { minimumFractionDigits: 1 });
-  const byName = (a, b) => a.localeCompare(b, "et");
+  const byName = (a, b) => a.localeCompare(b, lang);
   $("radio-stations").replaceChildren(...stations.map((station) => {
     // Transmitters by county, so people find theirs; areas as the source names them.
     // On a phone the transmitter goes under its county, in the <small>.
@@ -131,14 +131,14 @@ if (radio) {
           el("td", { className: "site", textContent: site }), el("td", { textContent: mhz(f) })))
       : (station.areas ?? []).map(([area, f]) => el("tr", {}, el("td", { textContent: area }), el("td", { textContent: mhz(f) })));
     const head = station.sites
-      ? [t(lang, "radioCounty"), t(lang, "radioSite"), "MHz"]
+      ? [t(lang, "radioRegion"), t(lang, "radioSite"), "MHz"]
       : [t(lang, "radioArea"), "MHz"];
     return el("div", { className: "radio-station" },
       el("h3", {}, station.name, el("span", { textContent: pick(lang, station.lang) })),
       el("table", { className: "radio-table" },
         el("thead", {}, el("tr", {}, ...head.map((h, i) => el("th", { scope: "col", textContent: h, className: i === 1 && station.sites ? "site" : "" })))),
         el("tbody", {}, ...rows)),
-      el("p", { className: "as-of", textContent: t(lang, "radioAsOf").replace("{date}",
+      el("p", { className: "as-of", textContent: t(lang, "radioAsOf").replace("{source}", station.source ?? station.name).replace("{date}",
         new Date(`${station.as_of}-01T12:00`).toLocaleDateString(lang, { year: "numeric", month: "long" })) }));
   }));
   $("radio-sources").append(...sourceLinks(radio.sources));

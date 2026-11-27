@@ -215,7 +215,7 @@ greyed-out Library card.
 | Map tiles | [Protomaps](https://protomaps.com) daily build of OpenStreetMap, cut to the region with `pmtiles extract` | `maps` |
 | Road network | The [Geofabrik](https://download.geofabrik.de) OpenStreetMap extract (`[routing]` in the region file, about 125 MB to download), turned into `maps/<id>.graph` by `router/cmd/varu-graph` | `routing` |
 | Places | OpenStreetMap via the Overpass API, one query per layer, or an official list published as GeoJSON (`geojson =` in the region file) | `pois` |
-| Addresses for search | The Estonian address register's (ADS) monthly extract of valid addresses (`[places]` in the region file, about 30 MB to download), turned into `maps/<id>.places` by `builder/places.py`; streets, settlements and municipalities are derived from the addresses | `places` |
+| Addresses for search | Estonia: the address register's (ADS) monthly extract of valid addresses (`[places] ads =` in the region file, about 30 MB to download). Other countries: the addresses and named places in the `[routing]` OpenStreetMap extract (`[places] osm = true`), listed by `router/cmd/varu-addresses`. Either is turned into `maps/<id>.places` by `builder/places.py`; streets, settlements and municipalities are derived from the addresses | `places` |
 | Wikipedia and reference works | ZIM archives from the [Kiwix catalogue](https://library.kiwix.org) | `library` |
 | Documents | URLs listed in the region file | `documents` |
 | Map renderer, fonts, icons | MapLibre GL JS, PMTiles, Protomaps basemaps, pinned and checksummed in `sources.toml` | `app` |
@@ -280,8 +280,12 @@ Python's doesn't.
 
 ## Adding a region
 
-Copy `regions/ee.toml`, then change the id, country code, bounding box, place
-layers, library list and documents. Run it with `--dry-run` first, then
+Copy `regions/ee.toml` (or `regions/lv.toml`, which uses OpenStreetMap for
+address search), then change the id, country code, bounding box, place
+layers, library list and documents. A new country also needs an emergency
+guide in `regions/guides/` (or none: leave `guides` out) and a source for
+address search. Large countries may need a lower `maxzoom`: Finland's map is
+1.7 GB at 14 and 3.1 GB at 15, and a release file may not pass 2 GB. Run it with `--dry-run` first, then
 `--only maps,pois` to check the map before the long downloads.
 
 Interface text lives in `viewer/js/common.js`. To add a language, add a block
@@ -301,9 +305,12 @@ Two content files sit next to the pages and ship with the app:
   `go test -run TestTopics ./launcher` checks the file; with
   `VARU_ZIM_DIR=~/.cache/varu/zim` it also checks every article exists in the
   books there, which `release.sh` does after indexing them.
-- `viewer/guides.json`: the emergency guide's steps, radio frequencies and
-  home-supplies list, written for Varu from the official sources each entry
-  names. Keep steps in plain words and re-check the sources when they change.
+- `regions/guides/<name>.json`: a country's emergency guide (steps, radio
+  frequencies, home-supplies list), written for Varu from the official sources
+  each entry names. A region file picks one with `guides = "ee"`, and the
+  builder copies it to `app/guides.json`; a region without one shows "no
+  emergency guides" there. Keep steps in plain words and re-check the sources
+  when they change.
 
 ## Licensing
 

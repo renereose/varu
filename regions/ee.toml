@@ -1,10 +1,12 @@
 # Estonia – the first region and the test case for the build.
-# Copy this file to add a country; nothing else in the repository is
-# Estonia-specific.
+# Copy this file to add a country. A new country also needs an emergency
+# guide in regions/guides/ (named by `guides` below), a source for address
+# search ([places]) and its interface strings in viewer/js/common.js.
 
 id = "ee"
 country_code = "EE"          # ISO 3166-1 alpha-2, used to select the area in OpenStreetMap
 languages = ["et", "en"]     # interface languages offered, first one is the default
+guides = "ee"                # emergency guide: regions/guides/ee.json (leave out for none)
 
 # --- Credits shown on the start page ------------------------------------------------
 attribution = [

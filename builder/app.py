@@ -15,6 +15,8 @@ def step_app(ctx: Context) -> None:
     app = ctx.out / "app"
     if ctx.dry_run:
         ctx.log(f"would copy viewer/ to {app}")
+        if ctx.region.guides:
+            ctx.log(f"would copy regions/guides/{ctx.region.guides}.json to {app / 'guides.json'}")
         for package in ctx.sources["npm"]:
             ctx.log(f"would vendor {package['name']} {package['version']}")
         ctx.log(f"would fetch map fonts and icons at {ctx.sources['assets']['commit'][:10]}")
@@ -23,6 +25,12 @@ def step_app(ctx: Context) -> None:
     ctx.log("copying viewer")
     shutil.copytree(ctx.repo / "viewer", app, dirs_exist_ok=True,
                     ignore=shutil.ignore_patterns(".*", "vendor", "assets"))
+    # The emergency guide is the region's own; without one the viewer says so.
+    guides = app / "guides.json"
+    if ctx.region.guides:
+        shutil.copyfile(ctx.repo / "regions" / "guides" / f"{ctx.region.guides}.json", guides)
+    else:
+        guides.unlink(missing_ok=True)
 
     licenses = ctx.out / "licenses"
     licenses.mkdir(parents=True, exist_ok=True)

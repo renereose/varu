@@ -30,12 +30,16 @@ from builder.data import (  # noqa: E402
 )
 from builder.fetch import FetchError, download, sri_matches  # noqa: E402
 from builder.manifest import build_manifest  # noqa: E402
-from builder.places import build_places, lest97_to_wgs84, write_places  # noqa: E402
+from builder.places import build_osm_places, build_places, lest97_to_wgs84, write_places  # noqa: E402
 from builder.release import package  # noqa: E402
 
 
 def sri(data: bytes) -> str:
     return "sha512-" + base64.b64encode(hashlib.sha512(data).digest()).decode()
+
+
+def shipped_regions():
+    return [load_region(path.stem, REPO) for path in sorted((REPO / "regions").glob("*.toml"))]
 
 
 class ConfigTests(unittest.TestCase):
@@ -56,10 +60,32 @@ class ConfigTests(unittest.TestCase):
             self.assertIn(package["version"], package["url"])
 
     def test_every_label_has_every_interface_language(self):
-        region = load_region("ee", REPO)
-        for poi in region.pois:
-            for code in region.languages:
-                self.assertIn(code, poi.label, f"{poi.id} has no '{code}' label")
+        for region in shipped_regions():
+            for poi in region.pois:
+                for code in region.languages:
+                    self.assertIn(code, poi.label, f"{region.id}: {poi.id} has no '{code}' label")
+
+    def test_shipped_regions_cover_a_known_city(self):
+        cities = {"ee": (24.75, 59.44), "ee-sample": (22.487, 58.252), "lv": (24.105, 56.949),
+                  "lt": (25.28, 54.687), "fi": (24.94, 60.17)}
+        self.assertEqual(sorted(cities), sorted(r.id for r in shipped_regions()))
+        for region in shipped_regions():
+            west, south, east, north = region.map.bbox
+            lon, lat = cities[region.id]
+            self.assertTrue(west < lon < east and south < lat < north, region.id)
+        west, south, east, north = load_region("fi", REPO).map.bbox
+        self.assertTrue(west < 25.72 < east and south < 66.5 < north)  # Rovaniemi
+
+    def test_places_and_guides(self):
+        for region in shipped_regions():
+            if region.places_osm:
+                self.assertTrue(region.osm_extract, region.id)
+            if region.guides:
+                self.assertTrue((REPO / "regions" / "guides" / f"{region.guides}.json").is_file(), region.id)
+        self.assertTrue(load_region("lv", REPO).places_osm)
+        self.assertIsNotNone(load_region("ee", REPO).places_ads)
+        self.assertEqual(load_region("ee", REPO).guides, "ee")
+        self.assertIsNone(load_region("fi", REPO).guides)
 
     def test_rejects_bad_input(self):
         good = {"id": "xx", "country_code": "XX", "map": {"bbox": [1, 2, 3, 4]}}
@@ -76,6 +102,12 @@ class ConfigTests(unittest.TestCase):
             {**good, "documents": [{"url": "file:///etc/passwd", "file": "a.pdf"}]},
             {**good, "routing": {"osm_extract": "http://example.org/xx.osm.pbf"}},
             {**good, "routing": {}},
+            {**good, "places": {"osm": True}},  # needs [routing]
+            {**good, "places": {}},
+            {**good, "places": {"ads": "https://example.org/x", "osm": True}},
+            {**good, "places": {"osm": False}, "routing": {"osm_extract": "https://example.org/xx.osm.pbf"}},
+            {**good, "guides": "nowhere"},
+            {**good, "guides": "../ee"},
         ]
         for case in bad_cases:
             with self.assertRaises(ConfigError, msg=str(case)):
@@ -92,8 +124,14 @@ class ConfigTests(unittest.TestCase):
             parse_region(data)
 
     def test_shipped_regions_have_attribution(self):
-        for name in ("ee", "ee-sample"):
-            self.assertTrue(load_region(name, REPO).attribution, name)
+        for region in shipped_regions():
+            self.assertTrue(region.attribution, region.id)
+
+    def test_places_from_openstreetmap(self):
+        region = parse_region({"id": "xx", "country_code": "XX", "guides": "ee",
+                               "routing": {"osm_extract": "https://example.org/xx.osm.pbf"}, "places": {"osm": True}})
+        self.assertTrue(region.places_osm)
+        self.assertEqual(region.guides, "ee")
 
 
 class OverpassTests(unittest.TestCase):
@@ -398,6 +436,39 @@ class PlacesTests(unittest.TestCase):
             self.assertEqual(lines[-1].split("\t")[-1], "Tartu maakond, Elva linn, Tartu-Valga 449,8-451,8 km")
 
 
+    def test_build_from_openstreetmap(self):
+        lines = [
+            "a\t24.100\t56.950\t3\t\tBrīvības iela\t\tRīga\t\n",
+            "a\t24.110\t56.950\t5\t\tBrīvības iela\t\tRīga\t\n",
+            "a\t24.120\t56.950\t9\t\tBrīvības iela\t\tRīga\t\n",
+            "a\t25.000\t57.000\t\tKalnāji\t\t\t\tCēsu novads\n",       # a farmstead: housename only
+            "a\t25.001\t57.001\t2\t\t\tMežmala\tMežmala\tCēsu novads\n",  # addr:place, city names itself
+            "a\t24.101\t56.951\t7\t\tBrīvības iela\t\t\t\n",           # no area: the nearest settlement
+            "a\t24.0\t56.0\t7\t\t\t\t\t\n",                              # no name at all
+            "p\t24.105\t56.949\tcity\tRīga\t605000\n",
+            "p\t24.150\t56.960\tsuburb\tĀgenskalns\t\n",
+            "p\t25.010\t57.010\tvillage\tVecpiebalga\t\n",
+            "p\t25.001\t57.001\thamlet\tMežmala\t\n",                    # the name of a derived area, but in another context
+        ]
+        contexts, records = build_osm_places(lines)
+        names = [(kind, name, contexts[ctx], count) for kind, ctx, _, _, count, name in records]
+        self.assertEqual(names, [
+            ("p", "Cēsu novads", "", 2),
+            ("p", "Mežmala", "Cēsu novads", 1),
+            ("p", "Rīga", "", 605000),  # the node replaces the area the addresses gave, with its population
+            ("p", "Āgenskalns", "Rīga", 1),
+            ("p", "Vecpiebalga", "", 1),
+            ("p", "Mežmala", "", 1),  # another place of that name
+            ("s", "Brīvības iela", "Rīga", 4),
+            ("a", "Brīvības iela 3", "Rīga", 1),
+            ("a", "Brīvības iela 5", "Rīga", 1),
+            ("a", "Brīvības iela 9", "Rīga", 1),
+            ("a", "Kalnāji", "Cēsu novads", 1),
+            ("a", "Mežmala 2", "Mežmala, Cēsu novads", 1),
+            ("a", "Brīvības iela 7", "Rīga", 1),  # no area of its own: the nearest settlement
+        ])
+
+
 class CliTests(unittest.TestCase):
     def run_cli(self, *argv: str) -> tuple[int, str]:
         buffer = io.StringIO()
@@ -416,6 +487,18 @@ class CliTests(unittest.TestCase):
             self.assertIn("--bbox=21.3,57.45,28.3,59.9 --maxzoom=15", text)
             self.assertIn("wikipedia_et_all", text)
             self.assertIn("would download https://download.geofabrik.de/europe/estonia-latest.osm.pbf", text)
+
+    def test_dry_run_of_the_openstreetmap_regions(self):
+        for region, extract, bbox in (("lv", "latvia", "20.9,55.6,28.3,58.1"), ("lt", "lithuania", "20.9,53.85,26.9,56.5"),
+                                      ("fi", "finland", "19,59.7,31.6,70.1")):
+            with tempfile.TemporaryDirectory() as tmp:
+                code, text = self.run_cli("--region", region, "--out", str(Path(tmp) / "drive"), "--dry-run",
+                                          "--cache", str(Path(tmp) / "cache"), "--planet-build", "20261120")
+                self.assertEqual(code, 0, text)
+                self.assertIn(f"--bbox={bbox} --maxzoom={14 if region == 'fi' else 15}", text)
+                self.assertIn(f"would download https://download.geofabrik.de/europe/{extract}-latest.osm.pbf", text)
+                self.assertIn(f"would read addresses and place names from https://download.geofabrik.de/europe/{extract}-latest.osm.pbf", text)
+                self.assertNotIn("guides.json", text)
 
     def test_only_and_skip(self):
         with tempfile.TemporaryDirectory() as tmp:

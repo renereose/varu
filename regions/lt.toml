@@ -1,0 +1,114 @@
+# Lithuania. Modelled on ee.toml, which explains each setting.
+
+id = "lt"
+country_code = "LT"
+languages = ["lt", "en"]
+
+# --- Credits shown on the start page ------------------------------------------------
+attribution = [
+  "Map data © OpenStreetMap contributors (ODbL). Basemap by Protomaps.",
+  "Library content from Wikipedia and other projects, under their own licences (mostly CC BY-SA).",
+]
+
+[name]
+en = "Varu – Lithuania"
+lt = "Varu – Lietuva"
+
+# --- Map ----------------------------------------------------------------------
+[map]
+# west, south, east, north. A little generous so border areas are included.
+bbox = [20.9, 53.85, 26.9, 56.5]
+maxzoom = 15                 # 15 = full street level; each level less roughly halves the size
+center = [23.9, 55.2]
+zoom = 6.5
+
+# --- Directions ------------------------------------------------------------------
+[routing]
+osm_extract = "https://download.geofabrik.de/europe/lithuania-latest.osm.pbf"
+
+# --- Search ----------------------------------------------------------------------
+# Towns, villages, streets and house addresses for the map's search box, read
+# from the OpenStreetMap extract above (OpenStreetMap contributors, ODbL).
+[places]
+osm = true
+
+# --- Places shown as map layers --------------------------------------------------
+# Each layer is one or more OpenStreetMap tags ("key=value"); an object matching
+# any of them is included.
+
+[[pois]]
+id = "hospital"
+tags = ["amenity=hospital"]
+color = "#c62828"
+default = true
+label = { en = "Hospitals", lt = "Ligoninės" }
+
+[[pois]]
+id = "pharmacy"
+tags = ["amenity=pharmacy"]
+color = "#2e7d32"
+label = { en = "Pharmacies", lt = "Vaistinės" }
+
+[[pois]]
+id = "water"
+tags = ["amenity=drinking_water", "amenity=water_point", "man_made=water_well", "man_made=water_tap"]
+color = "#1565c0"
+default = true
+label = { en = "Drinking water", lt = "Geriamasis vanduo" }
+
+[[pois]]
+id = "spring"
+tags = ["natural=spring"]
+color = "#00838f"
+label = { en = "Springs (boil before drinking)", lt = "Šaltiniai (prieš geriant užvirinkite)" }
+
+[[pois]]
+id = "clinic"
+tags = ["amenity=clinic", "amenity=doctors"]
+color = "#d84315"
+label = { en = "Clinics and family doctors", lt = "Klinikos ir šeimos gydytojai" }
+
+[[pois]]
+id = "fuel"
+tags = ["amenity=fuel"]
+color = "#ef6c00"
+label = { en = "Fuel stations", lt = "Degalinės" }
+
+[[pois]]
+id = "food"
+tags = ["shop=supermarket", "shop=convenience"]
+color = "#6a1b9a"
+label = { en = "Grocery stores", lt = "Maisto parduotuvės" }
+
+[[pois]]
+id = "police"
+tags = ["amenity=police"]
+color = "#283593"
+label = { en = "Police", lt = "Policija" }
+
+[[pois]]
+id = "rescue"
+tags = ["amenity=fire_station"]
+color = "#ad1457"
+label = { en = "Rescue stations", lt = "Gaisrinės" }
+
+[[pois]]
+id = "border"
+tags = ["barrier=border_control"]
+color = "#37474f"
+label = { en = "Border crossings", lt = "Pasienio kontrolės punktai" }
+
+# --- Library ----------------------------------------------------------------------
+# ZIM archives, looked up by name in the Kiwix catalogue (browse it at
+# https://library.kiwix.org). An unknown name is reported and skipped, not fatal.
+
+[[library]]
+name = "wikipedia_lt_all"
+flavour = "maxi"
+
+[[library]]
+name = "wikipedia_en_medicine"
+flavour = "maxi"
+
+[[library]]
+name = "zimgit-post-disaster_en"

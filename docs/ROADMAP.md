@@ -34,7 +34,7 @@ A first build on a normal internet connection will settle these:
       checked against the books in every release.
 - [x] "In an emergency": steps for 13 situations, a home-supplies checklist
       and a family plan, written for Varu from official Estonian guidance with
-      the sources named (viewer/guides.json). Needs a native speaker's review.
+      the sources named (regions/guides/ee.json). Needs a native speaker's review.
 - [ ] Gaps in the library: Vikipeedia has little practical how-to on treating
       water at home, keeping warm in a blackout, evacuation and fire safety,
       and many first-aid articles are stubs. An Estonian first-aid manual or

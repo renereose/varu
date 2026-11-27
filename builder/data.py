@@ -186,6 +186,23 @@ def fetch_pois(endpoint: str, country_code: str, poi: PoiSpec, languages: tuple[
 _EXTRACT = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*\.osm\.pbf$")
 
 
+def fetch_osm_extract(ctx: Context) -> tuple[Path, str]:
+    """The region's dated OpenStreetMap extract in the cache, older ones removed; and its link."""
+    try:
+        url = final_url(ctx.region.osm_extract)  # the dated file, so the source is exact
+        name = urllib.parse.unquote(url.rsplit("/", 1)[-1])
+        if not _EXTRACT.match(name):
+            raise StepError(f"unexpected download link {url}")
+        cache = ctx.cache / "osm" / ctx.region.id
+        extract = download(url, cache / name, log=ctx.log)
+    except FetchError as err:
+        raise StepError(str(err)) from err
+    for old in cache.glob("*.osm.pbf"):
+        if old != extract:
+            old.unlink()
+    return extract, url
+
+
 def step_routing(ctx: Context, *, refresh: bool = False) -> None:
     """maps/<id>.graph: the road network Varu's own router finds routes on."""
     if ctx.region.osm_extract is None:
@@ -200,18 +217,7 @@ def step_routing(ctx: Context, *, refresh: bool = False) -> None:
         return
 
     go = go_command()
-    try:
-        url = final_url(ctx.region.osm_extract)  # the dated file, so the source is exact
-        name = urllib.parse.unquote(url.rsplit("/", 1)[-1])
-        if not _EXTRACT.match(name):
-            raise StepError(f"unexpected download link {url}")
-        cache = ctx.cache / "osm" / ctx.region.id
-        extract = download(url, cache / name, log=ctx.log)
-    except FetchError as err:
-        raise StepError(str(err)) from err
-    for old in cache.glob("*.osm.pbf"):
-        if old != extract:
-            old.unlink()
+    extract, url = fetch_osm_extract(ctx)
 
     partial = target.with_name(f"{ctx.region.id}.partial.graph")
     target.parent.mkdir(parents=True, exist_ok=True)
