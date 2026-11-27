@@ -86,7 +86,7 @@ class ConfigTests(unittest.TestCase):
         self.assertTrue(load_region("lv", REPO).places_osm)
         self.assertIsNotNone(load_region("ee", REPO).places_ads)
         self.assertEqual(load_region("ee", REPO).guides, "ee")
-        self.assertIsNone(load_region("fi", REPO).guides)
+        self.assertEqual(load_region("fi", REPO).guides, "fi")
 
     def test_rejects_bad_input(self):
         good = {"id": "xx", "country_code": "XX", "map": {"bbox": [1, 2, 3, 4]}}
@@ -518,7 +518,7 @@ class CliTests(unittest.TestCase):
                 self.assertIn(f"--bbox={bbox} --maxzoom={14 if region == 'fi' else 15}", text)
                 self.assertIn(f"would download https://download.geofabrik.de/europe/{extract}-latest.osm.pbf", text)
                 self.assertIn(f"would read addresses and place names from https://download.geofabrik.de/europe/{extract}-latest.osm.pbf", text)
-                self.assertNotIn("guides.json", text)
+                self.assertIn(f"would copy regions/guides/{region}.json", text)
 
     def test_only_and_skip(self):
         with tempfile.TemporaryDirectory() as tmp:

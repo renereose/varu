@@ -1,0 +1,1117 @@
+{
+  "situations": [
+    {
+      "id": "power",
+      "fi": {
+        "title": "Sähkökatko",
+        "steps": [
+          "Sammuta sähkölaitteet, erityisesti lämmittimet ja liesi. Jätä yksi lamppu päälle, niin huomaat, kun sähköt palaavat.",
+          "Sähköyhtiölle ei tarvitse soittaa. Seuraa verkkoyhtiösi tiedotteita ja Sähkökatkokartta.fi-sivua.",
+          "Älä soita 112:een kysyäksesi sähkökatkosta. Ilmoita vaurioituneesta sähkölinjasta hätäkeskukseen äläkä koske siihen.",
+          "Jos hanasta vielä tulee vettä, laske sitä puhtaisiin astioihin.",
+          "Älä vedä vessaa äläkä kaada vettä viemäriin – viemärit voivat tulvia.",
+          "Syö ensin herkimmin pilaantuvat ruoat. Avaa pakastinta vain tarvittaessa.",
+          "Kuuntele radiota: viranomaiset tiedottavat radiossa, jos muut yhteydet eivät toimi.",
+          "Kun sähköt palaavat, älä kytke kaikkia laitteita päälle kerralla ja juoksuta hanoja hetki."
+        ]
+      },
+      "en": {
+        "title": "Power cut",
+        "steps": [
+          "Switch off your appliances, especially heaters and the cooker. Leave one lamp on so you'll know when the power is back.",
+          "There's no need to call the electricity company. Follow your network company's updates and Sähkökatkokartta.fi.",
+          "Don't call 112 to ask about the power cut. Report a damaged power line to the emergency centre and don't touch it.",
+          "If water still runs from the tap, fill clean containers.",
+          "Don't flush the toilet or pour water down the drain – the sewers may flood.",
+          "Eat the most perishable food first. Open the freezer only when you must.",
+          "Listen to the radio: the authorities inform people on the radio if other channels fail.",
+          "When the power returns, don't switch everything on at once, and run the taps for a while."
+        ]
+      },
+      "topics": [
+        "power",
+        "communication"
+      ],
+      "sources": [
+        {
+          "title": "Suomi.fi – Sähkökatko",
+          "url": "https://www.suomi.fi/guides/preparedness/how-to-prepare-for-incidents-and-crises/power-cut"
+        },
+        {
+          "title": "Hätäkeskuslaitos – Varautuminen sähköpulaan",
+          "url": "https://112.fi/en/preparing-for-electricity-shortages"
+        }
+      ],
+      "radio": true
+    },
+    {
+      "id": "water",
+      "fi": {
+        "title": "Vesikatko",
+        "steps": [
+          "Seuraa vesilaitoksen ja kunnan tiedotteita.",
+          "Juo varaamaasi vettä: noin 2 litraa henkeä kohden päivässä.",
+          "Pidä itsesi puhtaana kosteuspyyhkeillä ja käsidesillä.",
+          "Jos vedenjakelupiste avataan, hae vettä puhtaisiin kannellisiin astioihin.",
+          "Jos vessaa ei voi vetää, toimi paikallisen jätehuollon ohjeiden mukaan; kannellinen ämpäri ja kestävä pussi auttavat.",
+          "Älä käytä vettä, jonka väri, haju tai maku on outo, ja ilmoita siitä vesilaitokselle.",
+          "Jos vesi on keitettävä, juo sitä vain keitettynä. Jos käyttö on kielletty, teippaa hana ja merkitse se varoituksella.",
+          "Kun vettä saa taas käyttää, juoksuta hanoja, kunnes vesi on kirkasta."
+        ]
+      },
+      "en": {
+        "title": "No tap water",
+        "steps": [
+          "Follow your water utility's and municipality's updates.",
+          "Drink your stored water: about 2 litres per person per day.",
+          "Keep clean with wet wipes and hand sanitiser.",
+          "If a temporary water point is set up, fetch water in clean containers with lids.",
+          "If you can't flush, follow your local waste service's instructions; a lidded bucket with a strong bag helps.",
+          "Don't use water that looks, smells or tastes strange, and report it to the water utility.",
+          "If there's a boil notice, drink the water only after boiling it. If use is banned, tape over the tap and put a warning label on it.",
+          "When you may use the water again, run the taps until it runs clear."
+        ]
+      },
+      "map": "water",
+      "topics": [
+        "water",
+        "hygiene"
+      ],
+      "sources": [
+        {
+          "title": "Suomi.fi – Vesikatko ja veden saastuminen",
+          "url": "https://www.suomi.fi/guides/preparedness/how-to-prepare-for-incidents-and-crises/water-outage-and-water-contamination"
+        },
+        {
+          "title": "Suomi.fi – Muistilista varautumiseen",
+          "url": "https://www.suomi.fi/oppaat/varautuminen/muistilista"
+        }
+      ]
+    },
+    {
+      "id": "heat",
+      "fi": {
+        "title": "Lämmityskatko",
+        "steps": [
+          "Jos kotonasi on sähköstä riippumaton lämmönlähde, käytä sitä.",
+          "Valitse huone, joka pysyy lämpimänä pisimpään – usein rakennuksen keskiosa. Kokoa kaikki sinne ja pidä ovi kiinni.",
+          "Peitä ikkunat kaihtimilla, verhoilla tai muilla peitteillä.",
+          "Pysy lämpimänä vaatteiden, peittojen ja makuupussin avulla.",
+          "Noin 20 asteen pakkasella sisälämpötila laskee alle +10 asteen noin 1–4 vuorokaudessa rakennuksesta riippuen.",
+          "Lähde tarvittaessa lämpimämpään paikkaan. Autossa voi myös lämmitellä.",
+          "Älä sulje tulisijan peltiä liian aikaisin – siitä syntyy häkää."
+        ]
+      },
+      "en": {
+        "title": "No heating",
+        "steps": [
+          "If your home has a heat source that works without electricity, use it.",
+          "Pick the room that stays warm longest – often the middle of the building. Gather everyone there and keep the door closed.",
+          "Cover the windows with blinds, curtains or other coverings.",
+          "Keep warm with clothes, blankets and a sleeping bag.",
+          "At about −20 °C outside, the indoor temperature falls below +10 °C in about 1 to 4 days, depending on the building.",
+          "If needed, go somewhere warmer. You can also warm up in the car.",
+          "Don't close the fireplace damper too early – it causes carbon monoxide."
+        ]
+      },
+      "topics": [
+        "heat",
+        "hazards"
+      ],
+      "sources": [
+        {
+          "title": "Suomi.fi – Sähkökatko",
+          "url": "https://www.suomi.fi/guides/preparedness/how-to-prepare-for-incidents-and-crises/power-cut"
+        },
+        {
+          "title": "Pelastustoimi – Häkä-, lämpö- ja kaasuvaroittimet",
+          "url": "https://pelastustoimi.fi/en/home-everyday-life/accident-prevention/alarms-and-detectors/carbon-monoxide-heat-and-gas-detectors"
+        }
+      ]
+    },
+    {
+      "id": "communication",
+      "fi": {
+        "title": "Puhelin- ja nettikatko",
+        "steps": [
+          "Hätäpuhelu onnistuu lähes aina, vaikka oman operaattorisi verkko ei toimisi.",
+          "Jos 112 ei yhdistä, käynnistä puhelin uudelleen, ohita PIN-koodi ja soita 112. Kokeile tarvittaessa korkeammalta paikalta.",
+          "Tarkista häiriötiedot operaattorin sivuilta tai asiakaspalvelusta ja ilmoita viasta, jos siitä ei ole tiedotettu.",
+          "Kuuntele Ylen radiokanavia paristo- tai autoradiosta – viranomaiset tiedottavat niillä, jos muut kanavat eivät toimi.",
+          "Kysy tietoa ja apua lähistöllä asuvilta.",
+          "Jos et tavoita läheisiäsi, mene sovittuun tapaamispaikkaan."
+        ]
+      },
+      "en": {
+        "title": "Phone and internet down",
+        "steps": [
+          "An emergency call nearly always goes through, even when your operator's network is down.",
+          "If 112 won't connect, restart the phone, skip the PIN and dial 112. If needed, try again from higher ground.",
+          "Check your operator's website or customer service for news of the fault, and report it if it hasn't been announced.",
+          "Listen to Yle's radio channels on a battery or car radio – the authorities inform people there if other channels fail.",
+          "Ask people living nearby for information and help.",
+          "If you can't reach your family, go to your agreed meeting place."
+        ]
+      },
+      "topics": [
+        "communication"
+      ],
+      "sources": [
+        {
+          "title": "Suomi.fi – Tietoliikenteen ja viestintäyhteyksien häiriöt",
+          "url": "https://www.suomi.fi/guides/preparedness/how-to-prepare-for-incidents-and-crises/disruptions-in-communications-infrastructure"
+        },
+        {
+          "title": "Hätäkeskuslaitos – Varautuminen sähköpulaan",
+          "url": "https://112.fi/en/preparing-for-electricity-shortages"
+        }
+      ],
+      "radio": true
+    },
+    {
+      "id": "warning",
+      "fi": {
+        "title": "Yleinen vaaramerkki ja vaaratiedote",
+        "steps": [
+          "Yleinen vaaramerkki on minuutin pituinen nouseva ja laskeva ääni (7 sekuntia kumpikin) tai kaiutinkuulutus.",
+          "Mene sisälle ja sulje ovet ja ikkunat.",
+          "Sulje ilmanvaihto ja tuuletusaukot, jos viranomaiset käskevät tai huomaat ulkona savua tai kaasua.",
+          "Avaa radio ja toimi vaaratiedotteen ohjeiden mukaan. Tiedote näkyy myös 112 Suomi -sovelluksessa ja Teksti-TV:n sivulla 112.",
+          "Vältä puhelimen käyttöä. Älä soita 112:een kysyäksesi, onko vaara todellinen.",
+          "Pysy sisällä äläkä poistu alueelta, kunnes vaara on ohi.",
+          "Vaara ohi -merkki on minuutin pituinen tasainen ääni.",
+          "Kokeilumerkki on 7 sekunnin tasainen ääni kuukauden ensimmäisenä arkimaanantaina klo 12. Se ei vaadi toimia."
+        ]
+      },
+      "en": {
+        "title": "Siren or public warning",
+        "steps": [
+          "The public warning signal is a one-minute rising and falling tone (7 seconds each way) or a loudspeaker announcement.",
+          "Go indoors and close the doors and windows.",
+          "Shut off the ventilation and air vents if the authorities tell you to or you notice smoke or gas outside.",
+          "Turn on the radio and follow the emergency warning. It also appears in the 112 Suomi app and on teletext page 112.",
+          "Avoid using the phone. Don't call 112 to ask whether the danger is real.",
+          "Stay inside and don't leave the area until the danger is over.",
+          "The all-clear is a steady one-minute tone.",
+          "The test signal is a steady 7-second tone at noon on the first working Monday of each month. It needs no action."
+        ]
+      },
+      "topics": [
+        "civil-protection"
+      ],
+      "sources": [
+        {
+          "title": "Pelastustoimi – Yleinen vaaramerkki",
+          "url": "https://pelastustoimi.fi/koti-ja-arki/hatatilanne/vaaramerkki"
+        },
+        {
+          "title": "Suomi.fi – Vaaratiedotteet, yleinen vaaramerkki ja ennakkovaroitukset",
+          "url": "https://www.suomi.fi/citizen/safety-and-security/emergencies-and-security/guide/what-to-do-in-an-emergency/emergency-warnings-the-public-warning-signal-and-early-warnings"
+        },
+        {
+          "title": "Hätäkeskuslaitos – Vaaratiedotteet",
+          "url": "https://112.fi/en/emergency-warnings"
+        }
+      ],
+      "radio": true
+    },
+    {
+      "id": "shelter",
+      "fi": {
+        "title": "Suojautuminen",
+        "steps": [
+          "Kun kehotetaan suojautumaan sisälle, mene heti sisälle ja pysäytä ilmanvaihto.",
+          "Sulje ovet, ikkunat ja tuuletusaukot ja tiivistä ne esimerkiksi teipillä.",
+          "Pysy rakennuksen keskiosassa seinien suojassa, kaukana ikkunoista ja ovista.",
+          "Jos olet autossa, jätä se niin, ettei se estä hälytysajoneuvoja, ja mene sisälle.",
+          "Jos näet maastossa droonin, siirry mahdollisuuksien mukaan alemmas, esimerkiksi ojaan tai notkoon.",
+          "Väestönsuojat otetaan käyttöön vain pelastusviranomaisen määräyksestä. Niiden tunnus on sininen tasasivuinen kolmio oranssilla pohjalla.",
+          "Oman väestönsuojasi löydät taloyhtiön pelastussuunnitelmasta tai kunnalta – valtakunnallista karttaa ei ole. Jos et ehdi suojaan muutamassa minuutissa, suojaudu sisälle.",
+          "Ota mukaan henkilöllisyystodistus, lääkkeet, puhelin, vähän käteistä ja juotavaa. Lemmikit jäävät kotiin; alkoholi, aseet ja lämpöä tuottavat laitteet ovat kiellettyjä."
+        ]
+      },
+      "en": {
+        "title": "Taking shelter",
+        "steps": [
+          "When told to shelter indoors, go inside at once and switch off the ventilation.",
+          "Close doors, windows and vents and seal them, for example with tape.",
+          "Stay in the middle of the building behind walls, away from windows and doors.",
+          "If you're in a car, leave it where it won't block emergency vehicles and go indoors.",
+          "If you see a drone while out in the open, move lower if you can, into a ditch or hollow.",
+          "Civil defence shelters open only on the rescue authority's order. Their sign is a blue equilateral triangle on an orange background.",
+          "Your shelter is listed in your building's emergency plan or by your municipality – there is no national map. If you can't reach one within a few minutes, shelter indoors.",
+          "Take ID, your medicines, phone, some cash and drinks. Pets stay at home; alcohol, weapons and heat-producing devices are not allowed."
+        ]
+      },
+      "topics": [
+        "shelter",
+        "civil-protection"
+      ],
+      "sources": [
+        {
+          "title": "Suomi.fi – Yleisohjeet varautumiseen, kotivaraan ja eri tilanteissa toimimiseen",
+          "url": "https://www.suomi.fi/guides/preparedness/how-to-prepare-for-incidents-and-crises/general-instructions-on-preparedness-home-emergency-supplies-and-on-what-to-do-in-different-situations"
+        },
+        {
+          "title": "Suomi.fi – Sotilaallinen konflikti ja väestönsuojelu",
+          "url": "https://www.suomi.fi/guides/preparedness/how-to-prepare-for-incidents-and-crises/military-conflicts-and-civil-defence"
+        },
+        {
+          "title": "Pelastustoimi – Vastauksia kysymyksiin väestönsuojista",
+          "url": "https://pelastustoimi.fi/en/rescue-services/preparedness/civil-defence/answers-to-questions-about-civil-defence-shelters"
+        },
+        {
+          "title": "Pelastustoimi – Alarm signal",
+          "url": "https://pelastustoimi.fi/en/home-everyday-life/emergencies/alarm-signal"
+        }
+      ],
+      "radio": true
+    },
+    {
+      "id": "evacuation",
+      "fi": {
+        "title": "Evakuointi",
+        "steps": [
+          "Pysy rauhallisena ja noudata viranomaisten ohjeita.",
+          "Ota mukaan vain välttämättömät tavarat.",
+          "Ota lemmikkisi mukaan.",
+          "Järjestä kulku ja majoitus itse, jos voit – esimerkiksi mökille tai sukulaisten luo.",
+          "Muuten mene viranomaisten osoittamaan vastaanotto- ja rekisteröintikeskukseen."
+        ]
+      },
+      "en": {
+        "title": "Evacuation",
+        "steps": [
+          "Stay calm and follow the authorities' instructions.",
+          "Take only the things you really need.",
+          "Take your pet with you.",
+          "Arrange your own transport and somewhere to stay if you can – a cottage or relatives, for example.",
+          "Otherwise go to the reception and registration centre the authorities direct you to."
+        ]
+      },
+      "topics": [
+        "civil-protection"
+      ],
+      "sources": [
+        {
+          "title": "Suomi.fi – Sotilaallinen konflikti ja väestönsuojelu",
+          "url": "https://www.suomi.fi/guides/preparedness/how-to-prepare-for-incidents-and-crises/military-conflicts-and-civil-defence"
+        }
+      ]
+    },
+    {
+      "id": "fire",
+      "fi": {
+        "title": "Tulipalo kotona",
+        "steps": [
+          "Sammuta palo vain, jos se on turvallista: vedellä, sammutuspeitteellä tai sammuttimella. Rasvapalon kattilassa voi tukahduttaa kannella.",
+          "Jos se on mahdollista ja turvallista, katkaise virta pääkytkimestä.",
+          "Auta muut ulos ja poistu itse. Käytä portaita, älä hissiä.",
+          "Sulje ovet perässäsi. Savussa liiku konttaamalla.",
+          "Soita 112 heti, kun olet turvassa, ja opasta palokunta paikalle.",
+          "Jos porraskäytävässä on savua, pysy omassa asunnossasi ja pidä ovi kiinni.",
+          "Tiivistä oven raot märillä pyyhkeillä.",
+          "Odota pelastajia parvekkeella tai avoimen ikkunan luona ja anna merkkiä huutamalla, vilkuttamalla tai puhelimen näytöllä tai taskulampulla."
+        ]
+      },
+      "en": {
+        "title": "Fire at home",
+        "steps": [
+          "Put out the fire only if it's safe: with water, a fire blanket or an extinguisher. Smother a pan fire with its lid.",
+          "If you can do it safely, cut the power at the main switch.",
+          "Help others out and get out yourself. Use the stairs, not the lift.",
+          "Close the doors behind you. In smoke, crawl on all fours.",
+          "Call 112 as soon as you are safe, and show the fire brigade the way.",
+          "If the stairwell is smoky, stay in your own flat with the door closed.",
+          "Seal the gaps around the door with wet towels.",
+          "Wait for rescuers on the balcony or at an open window, and signal by shouting, waving or with a phone screen or torch."
+        ]
+      },
+      "topics": [
+        "hazards",
+        "first-aid"
+      ],
+      "sources": [
+        {
+          "title": "Suomi.fi – Tulipalo asunnossa",
+          "url": "https://www.suomi.fi/citizen/safety-and-security/emergencies-and-security/guide/what-to-do-in-an-emergency/fire-in-an-apartment"
+        }
+      ]
+    },
+    {
+      "id": "co",
+      "fi": {
+        "title": "Häkä",
+        "steps": [
+          "Häkä on hajutonta, mautonta ja väritöntä – et huomaa sitä aisteillasi.",
+          "Sitä syntyy epätäydellisessä palamisessa: tulisijoissa, kaasulaitteissa ja pakokaasuissa.",
+          "Vie myrkytyksen saanut raittiiseen ilmaan.",
+          "Soita Myrkytystietokeskukseen 0800 147 111 (maksuton, ympäri vuorokauden). Vakavissa oireissa soita 112.",
+          "Älä sulje tulisijan peltiä liian aikaisin.",
+          "Muista, että pakokaasut ja hiiligrillit tuottavat paljon häkää.",
+          "Huolehdi riittävästä ilmanvaihdosta ja nuohoa savupiippu kerran vuodessa.",
+          "Hanki häkävaroitin huoneeseen, jossa poltetaan polttoainetta. Se ei korvaa palovaroitinta."
+        ]
+      },
+      "en": {
+        "title": "Carbon monoxide",
+        "steps": [
+          "Carbon monoxide has no smell, taste or colour – your senses can't detect it.",
+          "It comes from incomplete burning: fireplaces, gas appliances and exhaust fumes.",
+          "Move anyone who is poisoned into fresh air.",
+          "Call the Poison Information Centre on 0800 147 111 (free, 24/7). If symptoms are severe, call 112.",
+          "Don't close the fireplace damper too early.",
+          "Remember that exhaust fumes and charcoal barbecues give off a lot of carbon monoxide.",
+          "Keep rooms well ventilated and have the chimney swept once a year.",
+          "Fit a carbon monoxide alarm in the room where fuel is burned. It does not replace a smoke alarm."
+        ]
+      },
+      "topics": [
+        "hazards",
+        "heat"
+      ],
+      "sources": [
+        {
+          "title": "Pelastustoimi – Häkä-, lämpö- ja kaasuvaroittimet",
+          "url": "https://pelastustoimi.fi/en/home-everyday-life/accident-prevention/alarms-and-detectors/carbon-monoxide-heat-and-gas-detectors"
+        },
+        {
+          "title": "Suomen Punainen Risti – Myrkytys",
+          "url": "https://www.redcross.fi/first-aid/first-aid-instructions/poisoning/"
+        },
+        {
+          "title": "HUS – Myrkytystietokeskus",
+          "url": "https://www.hus.fi/en/patient/hospitals-and-other-units/poison-information-center"
+        }
+      ]
+    },
+    {
+      "id": "storm",
+      "fi": {
+        "title": "Myrsky",
+        "steps": [
+          "Seuraa Ilmatieteen laitoksen varoituksia – niitä annetaan jopa 5 päivää etukäteen.",
+          "Sido ulkona olevat esineet, jos se on turvallista, ja siirrä irtotavarat paikkaan, jossa tuuli ei liikuta niitä.",
+          "Katkaise virta laitteista, joihin pääset käsiksi.",
+          "Pysy sisällä. Älä mene ulos korjaamaan vahinkoja.",
+          "Seuraa alueesi pelastuslaitoksen tiedotteita.",
+          "Jos puu on kaatunut sähkölinjalle, ota yhteyttä sähköyhtiöön; jos tilanne on vaarallinen, soita 112.",
+          "Soita 112 vain, jos myrsky aiheuttaa hengenvaaran tai välittömän loukkaantumisvaaran, esimerkiksi kaatuneen puun vuoksi."
+        ]
+      },
+      "en": {
+        "title": "Storm",
+        "steps": [
+          "Follow the Finnish Meteorological Institute's warnings – they come up to 5 days ahead.",
+          "Tie down outdoor objects if it's safe, and move loose things where the wind can't shift them.",
+          "Switch off the power to appliances you can reach.",
+          "Stay indoors. Don't go outside to repair damage.",
+          "Follow your local rescue department's updates.",
+          "If a tree has fallen on a power line, contact the electricity company; if it's dangerous, call 112.",
+          "Call 112 only if the storm puts lives at risk or threatens immediate injury, for example from a fallen tree."
+        ]
+      },
+      "topics": [
+        "hazards",
+        "power"
+      ],
+      "sources": [
+        {
+          "title": "Suomi.fi – Myrskyt ja tulvat",
+          "url": "https://www.suomi.fi/guides/preparedness/how-to-prepare-for-incidents-and-crises/storms-and-floods"
+        },
+        {
+          "title": "Hätäkeskuslaitos – Poikkeustilanteet",
+          "url": "https://112.fi/en/exceptional-circumstances"
+        }
+      ]
+    },
+    {
+      "id": "flood",
+      "fi": {
+        "title": "Tulva",
+        "steps": [
+          "Seuraa tulvavaroituksia Vesi.fi-palvelusta.",
+          "Lataa puhelin ja varaa juomavettä – hanavesi voi saastua tulvan aikana.",
+          "Siirrä auto ja tavarat paikkaan, jonne vesi ei ulotu.",
+          "Peitä alakerran lattiakaivot muovilla ja painolla.",
+          "Siirry pois alueelta tai rakennuksen yläkertaan.",
+          "Älä mene tulvaveteen – matalakin vesi voi kaataa ja aiheuttaa hukkumisvaaran.",
+          "Soita 112 vain, jos tulva uhkaa ihmisiä tai rakennuksia."
+        ]
+      },
+      "en": {
+        "title": "Flood",
+        "steps": [
+          "Follow flood warnings on Vesi.fi.",
+          "Charge your phone and store drinking water – tap water may become contaminated in a flood.",
+          "Move your car and belongings somewhere the water can't reach.",
+          "Cover the floor drains downstairs with plastic and a weight.",
+          "Leave the area or move to the upper floors of the building.",
+          "Don't go into flood water – even shallow water can knock you over and drown you.",
+          "Call 112 only if the flood threatens people or buildings."
+        ]
+      },
+      "topics": [
+        "hazards",
+        "water"
+      ],
+      "sources": [
+        {
+          "title": "Suomi.fi – Myrskyt ja tulvat",
+          "url": "https://www.suomi.fi/guides/preparedness/how-to-prepare-for-incidents-and-crises/storms-and-floods"
+        }
+      ]
+    },
+    {
+      "id": "lost",
+      "fi": {
+        "title": "Eksyminen metsään",
+        "steps": [
+          "Pysähdy heti, kun olet epävarma. Pysy rauhallisena ja ryhmän kanssa yhdessä.",
+          "Pidä tauko ja syö jotain.",
+          "Merkitse kartalle viimeinen varma sijaintisi ja muistele, mihin suuntiin olet kulkenut.",
+          "Jos et vieläkään tiedä sijaintiasi, kulje ennalta valittuun pelastautumissuuntaan kohti suurta maamerkkiä: tunturia, jokea tai tietä.",
+          "Soita 112, mieluiten 112 Suomi -sovelluksella – se välittää sijaintisi.",
+          "Pidä puhelin päällä puhelun jälkeen, sillä sinulle voidaan soittaa takaisin.",
+          "Jos jäät odottamaan, pysy kuivana ja lämpimänä. Tee itsesi näkyväksi jollakin suurella ja värikkäällä tai merkkitulella.",
+          "Kun kuulet helikopterin tai lentokoneen, mene aukealle paikalle."
+        ]
+      },
+      "en": {
+        "title": "Lost in the woods",
+        "steps": [
+          "Stop as soon as you are unsure. Stay calm and keep your group together.",
+          "Take a break and eat something.",
+          "Mark your last certain position on the map and think back over the directions you've walked.",
+          "If you still don't know where you are, head in your pre-chosen escape direction towards a big landmark: a fell, river or road.",
+          "Call 112, preferably with the 112 Suomi app – it sends your location.",
+          "Keep your phone on after the call, as they may call you back.",
+          "If you wait for help, keep dry and warm. Make yourself visible with something large and colourful, or a signal fire.",
+          "If you hear a helicopter or plane, go to open ground."
+        ]
+      },
+      "topics": [
+        "navigation"
+      ],
+      "sources": [
+        {
+          "title": "Metsähallitus, Luontoon.fi – Eksyminen",
+          "url": "https://www.luontoon.fi/fi/lajit/retkeily-ja-ulkoilu/vinkit/turvallisuus/eksyminen"
+        },
+        {
+          "title": "Suomen Punainen Risti – Eksyminen",
+          "url": "https://www.redcross.fi/get-help-and-support/preparedness-instructions/getting-lost/"
+        }
+      ]
+    },
+    {
+      "id": "call-112",
+      "fi": {
+        "title": "Avun hälyttäminen (112)",
+        "steps": [
+          "Soita 112 – se on maksuton, ei vaadi suuntanumeroa ja toimii myös ulkomaisella liittymällä.",
+          "Soita itse, jos pystyt: jos pyydät toista soittamaan, apu voi viivästyä.",
+          "Vastaa hätäkeskuspäivystäjän kysymyksiin lyhyesti ja noudata ohjeita.",
+          "Älä lopeta puhelua ennen kuin saat siihen luvan.",
+          "112 Suomi -sovellus välittää sijaintisi hätäkeskukseen automaattisesti.",
+          "Jos et ole varma, onko kyse hätätilanteesta, soita silti.",
+          "Älä soita 112:een yleisistä kysymyksistä tai esimerkiksi sähkökatkoista. Kiireettömissä terveysasioissa soita 116117.",
+          "Hätätekstiviesti on tarkoitettu kuulo- ja puhevammaisille; se vaatii suomalaisen liittymän ja toimivan verkon."
+        ]
+      },
+      "en": {
+        "title": "Calling for help (112)",
+        "steps": [
+          "Call 112 – it's free, needs no area code and works with a foreign SIM too.",
+          "Make the call yourself if you can: asking someone else to call can delay help.",
+          "Answer the operator's questions briefly and follow their instructions.",
+          "Don't end the call until you are told you can.",
+          "The 112 Suomi app sends your location to the emergency centre automatically.",
+          "If you're not sure it's an emergency, call anyway.",
+          "Don't call 112 with general questions or about things like power cuts. For non-urgent health advice, call 116117.",
+          "Texting 112 is for people with hearing or speech impairments; it needs a Finnish SIM and a working network."
+        ]
+      },
+      "map": "hospital",
+      "topics": [
+        "first-aid"
+      ],
+      "sources": [
+        {
+          "title": "Hätäkeskuslaitos – Hätänumero 112",
+          "url": "https://112.fi/en/erc-number"
+        },
+        {
+          "title": "Suomi.fi – Soita hätänumeroon 112",
+          "url": "https://www.suomi.fi/citizen/safety-and-security/emergencies-and-security/guide/what-to-do-in-an-emergency/call-112-in-an-emergency"
+        },
+        {
+          "title": "Hätäkeskuslaitos – 112 Suomi -sovellus",
+          "url": "https://112.fi/en/112-suomi-application"
+        },
+        {
+          "title": "Hätäkeskuslaitos – Hätätekstiviesti",
+          "url": "https://112.fi/en/emergency-sms"
+        },
+        {
+          "title": "Päivystysapu 116117",
+          "url": "https://www.116117.fi/en"
+        }
+      ]
+    }
+  ],
+  "supplies": {
+    "days": 3,
+    "fi": {
+      "title": "Kotivara",
+      "intro": "Varaa kotiin tarvikkeita niin, että sinä ja muut taloutesi jäsenet pärjäätte omillanne vähintään 3 vuorokautta (72 tuntia). Pidempikin kotivara on hyvä ajatus. Suosi ruokia, joita käytät muutenkin arjessasi."
+    },
+    "en": {
+      "title": "Home supplies",
+      "intro": "Keep enough at home for you and everyone in your household to cope on your own for at least 3 days (72 hours). Supplies for longer are a good idea too. Choose food you use in everyday life anyway."
+    },
+    "groups": [
+      {
+        "id": "water",
+        "fi": "Vesi",
+        "en": "Water",
+        "items": [
+          {
+            "id": "water-bottled",
+            "fi": "Pullovettä: noin 2 litraa henkeä kohden päivässä",
+            "en": "Bottled water: about 2 litres per person per day"
+          },
+          {
+            "id": "water-containers",
+            "fi": "Puhtaita kannellisia astioita veden säilyttämiseen",
+            "en": "Clean containers with lids for storing water"
+          },
+          {
+            "id": "water-buckets",
+            "fi": "Kannellisia ämpäreitä ja kestäviä pusseja käymäläjätteelle",
+            "en": "Lidded buckets and strong bags for toilet waste"
+          }
+        ]
+      },
+      {
+        "id": "food",
+        "fi": "Ruoka",
+        "en": "Food",
+        "items": [
+          {
+            "id": "food-ready",
+            "fi": "Sellaisenaan syötäviä ja helposti valmistettavia ruokia, joita käytät muutenkin",
+            "en": "Ready-to-eat and easy-to-cook food you use anyway"
+          },
+          {
+            "id": "food-room",
+            "fi": "Huoneenlämmössä säilyviä ruokia",
+            "en": "Food that keeps at room temperature"
+          },
+          {
+            "id": "food-cooking",
+            "fi": "Keino valmistaa ruokaa ilman sähköä sekä polttoaine ja sytytysvälineet",
+            "en": "A way to cook without electricity, with fuel and something to light it"
+          },
+          {
+            "id": "food-pet",
+            "fi": "Ruokaa ja vettä lemmikeille",
+            "en": "Food and water for pets"
+          }
+        ]
+      },
+      {
+        "id": "light",
+        "fi": "Valo, radio ja virta",
+        "en": "Light, radio and power",
+        "items": [
+          {
+            "id": "radio",
+            "fi": "Paristoilla tai muuten ilman verkkovirtaa toimiva radio",
+            "en": "Radio that runs on batteries or otherwise without mains power"
+          },
+          {
+            "id": "torch",
+            "fi": "Paristoilla tai muuten ilman verkkovirtaa toimiva lamppu",
+            "en": "Light that runs on batteries or otherwise without mains power"
+          },
+          {
+            "id": "powerbank",
+            "fi": "Ladattu varavirtalähde",
+            "en": "Charged power bank"
+          }
+        ]
+      },
+      {
+        "id": "medicine",
+        "fi": "Lääkkeet",
+        "en": "Medicines",
+        "items": [
+          {
+            "id": "med-rx",
+            "fi": "Välttämättömiä lääkkeitä hieman pidemmäksi aikaa",
+            "en": "Essential medicines to last a little longer"
+          },
+          {
+            "id": "iodine",
+            "fi": "Joditabletit, jos taloudessa on enintään 40-vuotiaita, raskaana olevia tai imettäviä – ota vain viranomaisen ohjeesta",
+            "en": "Iodine tablets if anyone at home is 40 or younger, pregnant or breastfeeding – take only when the authorities say so"
+          }
+        ]
+      },
+      {
+        "id": "hygiene",
+        "fi": "Hygienia",
+        "en": "Hygiene",
+        "items": [
+          {
+            "id": "hygiene",
+            "fi": "Hygieniatarvikkeita, joilla pysyt puhtaana ilman vettä, kuten kosteuspyyhkeitä ja käsidesiä",
+            "en": "Hygiene supplies to stay clean without water, such as wet wipes and hand sanitiser"
+          }
+        ]
+      },
+      {
+        "id": "other",
+        "fi": "Muuta",
+        "en": "Other",
+        "items": [
+          {
+            "id": "cash",
+            "fi": "Vähän käteistä rahaa",
+            "en": "A small amount of cash"
+          },
+          {
+            "id": "tape",
+            "fi": "Ilmastointiteippiä ikkunoiden ja tuuletusaukkojen tiivistämiseen",
+            "en": "Duct tape for sealing windows and vents"
+          },
+          {
+            "id": "warm",
+            "fi": "Makuupussi tai lämpimiä peittoja",
+            "en": "Sleeping bag or warm blankets"
+          },
+          {
+            "id": "car-fuel",
+            "fi": "Auton tankki melko täynnä",
+            "en": "Car fuel tank kept fairly full"
+          }
+        ]
+      },
+      {
+        "id": "shelter-bag",
+        "fi": "Mukaan väestönsuojaan",
+        "en": "To take to a shelter",
+        "items": [
+          {
+            "id": "sh-always",
+            "fi": "Aina mukana: henkilöllisyystodistus, lääkkeet, puhelin, vähän käteistä ja juotavaa",
+            "en": "Always: ID, medicines, phone, some cash and drinks"
+          },
+          {
+            "id": "sh-food",
+            "fi": "Pidempään oloon: kylmänä syötävää ruokaa ja juomavettä",
+            "en": "For a longer stay: food you can eat cold and drinking water"
+          },
+          {
+            "id": "sh-hygiene",
+            "fi": "Hygieniatarvikkeet",
+            "en": "Toiletries"
+          },
+          {
+            "id": "sh-sleep",
+            "fi": "Makuupussi ja makuualusta",
+            "en": "Sleeping bag and mat"
+          },
+          {
+            "id": "sh-light",
+            "fi": "Taskulamppu ja varavirtalähde",
+            "en": "Torch and power bank"
+          },
+          {
+            "id": "sh-rest",
+            "fi": "Korvatulpat ja silmälaput",
+            "en": "Earplugs and an eye mask"
+          },
+          {
+            "id": "sh-pastime",
+            "fi": "Ajanvietettä",
+            "en": "Something to pass the time"
+          }
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "title": "Suomi.fi – Muistilista varautumiseen",
+        "url": "https://www.suomi.fi/oppaat/varautuminen/muistilista"
+      },
+      {
+        "title": "Suomi.fi – Checklist for preparing for incidents and crises",
+        "url": "https://www.suomi.fi/guides/preparedness/checklist"
+      },
+      {
+        "title": "Suomi.fi – Yleisohjeet varautumiseen, kotivaraan ja eri tilanteissa toimimiseen",
+        "url": "https://www.suomi.fi/guides/preparedness/how-to-prepare-for-incidents-and-crises/general-instructions-on-preparedness-home-emergency-supplies-and-on-what-to-do-in-different-situations"
+      },
+      {
+        "title": "Suomi.fi – Sähkökatko",
+        "url": "https://www.suomi.fi/guides/preparedness/how-to-prepare-for-incidents-and-crises/power-cut"
+      },
+      {
+        "title": "Suomi.fi – Vesikatko ja veden saastuminen",
+        "url": "https://www.suomi.fi/guides/preparedness/how-to-prepare-for-incidents-and-crises/water-outage-and-water-contamination"
+      },
+      {
+        "title": "Suomi.fi – Sotilaallinen konflikti ja väestönsuojelu",
+        "url": "https://www.suomi.fi/guides/preparedness/how-to-prepare-for-incidents-and-crises/military-conflicts-and-civil-defence"
+      }
+    ]
+  },
+  "radio": {
+    "fi": {
+      "title": "Radio",
+      "intro": "Jos muut viestintäkanavat eivät toimi, viranomaiset tiedottavat vakavista häiriöistä Ylen kanavilla. Kuuntele esimerkiksi Yle Radio Suomea paristo- tai autoradiosta. Luettelo on Traficomin lupatiedoista: paikka on kunta, jossa lähetin on, ja osa pienistä lähettimistä kuuluu vain lähiseudulla. Luettelossa ovat luvanvaraiset taajuudet; kaikkien käytöstä ei ole varmuutta. Valitse lähin, ja jos se ei kuulu, kokeile seuraavaa."
+    },
+    "en": {
+      "title": "Radio",
+      "intro": "If other channels fail, the authorities share news of serious incidents on Yle's channels. Listen to Yle Radio Suomi, for example, on a battery or car radio. The list comes from Traficom's licence register: the place is the municipality where the transmitter stands, and some small transmitters only reach nearby. It lists licensed frequencies; not every one is confirmed to be on air. Pick the nearest; if it can't be heard, try the next one."
+    },
+    "stations": [
+      {
+        "name": "Yle Radio Suomi",
+        "source": "Traficom",
+        "lang": {
+          "fi": "suomeksi",
+          "en": "in Finnish"
+        },
+        "as_of": "2026-11",
+        "areas": [
+          [
+            "Enontekiö",
+            96.0
+          ],
+          [
+            "Enontekiö",
+            98.7
+          ],
+          [
+            "Enontekiö",
+            99.6
+          ],
+          [
+            "Espoo",
+            94.0
+          ],
+          [
+            "Eurajoki",
+            94.8
+          ],
+          [
+            "Evijärvi",
+            90.7
+          ],
+          [
+            "Haapavesi",
+            98.4
+          ],
+          [
+            "Hanko",
+            88.4
+          ],
+          [
+            "Hausjärvi",
+            107.8
+          ],
+          [
+            "Hollola",
+            97.9
+          ],
+          [
+            "Hämeenlinna",
+            99.2
+          ],
+          [
+            "Hämeenlinna",
+            107.1
+          ],
+          [
+            "Iisalmi",
+            96.5
+          ],
+          [
+            "Inari",
+            91.5
+          ],
+          [
+            "Inari",
+            97.4
+          ],
+          [
+            "Inari",
+            98.8
+          ],
+          [
+            "Joensuu",
+            97.2
+          ],
+          [
+            "Joensuu",
+            106.9
+          ],
+          [
+            "Jyväskylä",
+            99.3
+          ],
+          [
+            "Kaarina",
+            94.3
+          ],
+          [
+            "Kokkola",
+            87.6
+          ],
+          [
+            "Kolari",
+            98.1
+          ],
+          [
+            "Kouvola",
+            96.9
+          ],
+          [
+            "Kristiinankaupunki",
+            94.2
+          ],
+          [
+            "Kristiinankaupunki",
+            97.2
+          ],
+          [
+            "Kruunupyy",
+            97.6
+          ],
+          [
+            "Kuopio",
+            98.1
+          ],
+          [
+            "Kuusamo",
+            95.1
+          ],
+          [
+            "Lappeenranta",
+            89.1
+          ],
+          [
+            "Lappeenranta",
+            98.5
+          ],
+          [
+            "Lapua",
+            93.1
+          ],
+          [
+            "Lieksa",
+            99.6
+          ],
+          [
+            "Lohja",
+            96.1
+          ],
+          [
+            "Loimaa",
+            99.2
+          ],
+          [
+            "Loviisa",
+            95.0
+          ],
+          [
+            "Loviisa",
+            99.1
+          ],
+          [
+            "Mikkeli",
+            94.6
+          ],
+          [
+            "Mustasaari",
+            94.8
+          ],
+          [
+            "Mänttä-Vilppula",
+            105.3
+          ],
+          [
+            "Oulu",
+            97.3
+          ],
+          [
+            "Parikkala",
+            95.1
+          ],
+          [
+            "Pelkosenniemi",
+            99.9
+          ],
+          [
+            "Pello",
+            99.7
+          ],
+          [
+            "Perho",
+            95.9
+          ],
+          [
+            "Pieksämäki",
+            97.4
+          ],
+          [
+            "Pietarsaari",
+            87.9
+          ],
+          [
+            "Pietarsaari",
+            96.0
+          ],
+          [
+            "Pihtipudas",
+            97.0
+          ],
+          [
+            "Pori",
+            106.9
+          ],
+          [
+            "Porvoo",
+            90.8
+          ],
+          [
+            "Posio",
+            98.6
+          ],
+          [
+            "Raahe",
+            102.5
+          ],
+          [
+            "Raasepori",
+            97.0
+          ],
+          [
+            "Rovaniemi",
+            96.7
+          ],
+          [
+            "Salo",
+            105.8
+          ],
+          [
+            "Savitaipale",
+            97.2
+          ],
+          [
+            "Savonlinna",
+            97.7
+          ],
+          [
+            "Savonlinna",
+            99.1
+          ],
+          [
+            "Sievi",
+            90.3
+          ],
+          [
+            "Sodankylä",
+            94.3
+          ],
+          [
+            "Sotkamo",
+            98.9
+          ],
+          [
+            "Taivalkoski",
+            99.2
+          ],
+          [
+            "Taivalkoski",
+            103.6
+          ],
+          [
+            "Tammela",
+            96.0
+          ],
+          [
+            "Tampere",
+            99.9
+          ],
+          [
+            "Tervola",
+            95.6
+          ],
+          [
+            "Tohmajärvi",
+            98.3
+          ],
+          [
+            "Tornio",
+            103.7
+          ],
+          [
+            "Utsjoki",
+            94.4
+          ],
+          [
+            "Utsjoki",
+            96.8
+          ],
+          [
+            "Utsjoki",
+            97.7
+          ],
+          [
+            "Utsjoki",
+            99.4
+          ],
+          [
+            "Uusikaarlepyy",
+            106.9
+          ],
+          [
+            "Uusikaupunki",
+            107.1
+          ],
+          [
+            "Ylitornio",
+            94.7
+          ],
+          [
+            "Ähtäri",
+            96.6
+          ]
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "title": "Traficom – Radio stations in Finland",
+        "url": "https://www.traficom.fi/en/tv-and-radio/tv-and-radio-consumers/radio-stations-finland"
+      },
+      {
+        "title": "Traficom – Radioasemat (lupatiedot)",
+        "url": "https://eservices.traficom.fi/LicensesServices/Forms/BCLicenses.aspx?langid=en"
+      },
+      {
+        "title": "Suomi.fi – Tietoliikenteen ja viestintäyhteyksien häiriöt",
+        "url": "https://www.suomi.fi/guides/preparedness/how-to-prepare-for-incidents-and-crises/disruptions-in-communications-infrastructure"
+      },
+      {
+        "title": "Suomi.fi – Muistilista varautumiseen",
+        "url": "https://www.suomi.fi/oppaat/varautuminen/muistilista"
+      }
+    ]
+  }
+}

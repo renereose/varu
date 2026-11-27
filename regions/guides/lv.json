@@ -1,0 +1,1061 @@
+{
+  "situations": [
+    {
+      "id": "power",
+      "lv": {
+        "title": "Elektrības padeves pārtraukums",
+        "steps": [
+          "Pārbaudiet, vai elektrības nav tikai jūsu mājoklī, visā ēkā vai apkārtnē – paskatieties uz kaimiņu logiem.",
+          "Ja elektrības nav visā ēkā vai apkārtnē, ziņojiet par bojājumu Sadales tīklam pa tālruni 8404.",
+          "Atvienojiet elektroierīces no rozetēm.",
+          "Nekad netuvojieties zemu nokārušiem vai nokritušiem elektrības vadiem.",
+          "Mobilo tālruni lietojiet tikai ārkārtas gadījumiem; 112 zvaniet tikai tad, ja apdraudēta dzīvība vai veselība.",
+          "Taupiet baterijas un sveces, un esiet uzmanīgi ar svecēm.",
+          "Vispirms apēdiet pārtiku no ledusskapja un atveriet to pēc iespējas retāk; aukstajos mēnešos ātri bojājošos pārtiku turiet ārā apsegtu.",
+          "Kad elektrība atjaunota, pārbaudiet, vai plīts un ierīces ir izslēgtas, neieslēdziet visu uzreiz un pārbaudiet, vai pārtika nav bojāta."
+        ]
+      },
+      "en": {
+        "title": "Power cut",
+        "steps": [
+          "Check whether the power is out only in your home, the whole building or the area – look at the neighbours' windows.",
+          "If the whole building or area is out, report the fault to Sadales tīkls on 8404.",
+          "Unplug your electrical appliances.",
+          "Never go near low-hanging or fallen power lines.",
+          "Use your mobile phone only for emergencies; call 112 only if life or health is at risk.",
+          "Use batteries and candles sparingly, and take care with candles.",
+          "Eat food from the fridge first and open it as rarely as you can; in the cold months keep perishable food outside, covered.",
+          "When the power is back, check that the stove and appliances are off, don't switch everything on at once, and check food for spoilage."
+        ]
+      },
+      "topics": [
+        "power",
+        "communication"
+      ],
+      "sources": [
+        {
+          "title": "VUGD – Elektrības padeve",
+          "url": "https://www.vugd.gov.lv/lv/elektribas-padeve"
+        },
+        {
+          "title": "Sadales tīkls – Kontakti",
+          "url": "https://sadalestikls.lv/lv/kontakti"
+        }
+      ]
+    },
+    {
+      "id": "water",
+      "lv": {
+        "title": "Nav krāna ūdens",
+        "steps": [
+          "Dzeriet no uzkrātā ūdens: pieaugušajam vidēji vajag 3 litrus dienā, karstā laikā 4 litrus.",
+          "Higiēnai rēķiniet vēl 10–12 litrus uz cilvēku dienā.",
+          "Tiklīdz izziņota krīze, piepildiet vannu ar ūdeni.",
+          "Noskaidrojiet tuvākās akas un avotus un to, kā lietot ūdens attīrīšanas tabletes.",
+          "Neaizmirstiet ūdeni mājdzīvniekiem."
+        ]
+      },
+      "en": {
+        "title": "No tap water",
+        "steps": [
+          "Drink from your stored water: an adult needs on average 3 litres a day, 4 litres in hot weather.",
+          "For hygiene, allow another 10–12 litres per person per day.",
+          "As soon as a crisis is announced, fill the bath with water.",
+          "Find out where the nearest wells and springs are, and how to use water purification tablets.",
+          "Don't forget water for your pets."
+        ]
+      },
+      "map": "water",
+      "topics": [
+        "water",
+        "hygiene"
+      ],
+      "sources": [
+        {
+          "title": "VUGD – Ūdens krājumi",
+          "url": "https://www.vugd.gov.lv/lv/udens-krajumi"
+        },
+        {
+          "title": "Aizsardzības ministrija – Kā rīkoties krīzes gadījumā (2024), 8., 10. lpp.",
+          "url": "https://vugd.gov.lv/lv/media/1351/download"
+        }
+      ]
+    },
+    {
+      "id": "heat",
+      "lv": {
+        "title": "Nav apkures",
+        "steps": [
+          "Ja telpās kļūst vēsāks par +15 °C, apsildiet tikai vienu istabu, aizveriet pārējās durvis un aizbāziet spraugas ar paklājiem vai dvieļiem.",
+          "Aizsedziet logus ar bieziem aizkariem vai segām un ieklājiet grīdu ar paklājiem.",
+          "Velciet vairākas vilnas apģērba kārtas, vairākus zeķu pārus, cepuri un cimdus.",
+          "Naktī guliet siltākajā istabā guļammaisā vai zem visām segām kopā ar ģimeni; var arī uztaisīt segu telti virs galda vai uzslēgt telti istabā.",
+          "Ēdiet kaloriju bagātu pārtiku un nelietojiet alkoholu.",
+          "Nepārkurieniet krāsni – kuriniet biežāk, bet mazākām porcijām.",
+          "Neatstājiet sildierīces bez uzraudzības un nežāvējiet uz tām drēbes."
+        ]
+      },
+      "en": {
+        "title": "No heating",
+        "steps": [
+          "If it drops below +15 °C indoors, heat just one room, close the other doors and block the gaps with rugs or towels.",
+          "Cover the windows with heavy curtains or blankets and put rugs on the floor.",
+          "Wear several layers of wool, a few pairs of socks, a hat and gloves.",
+          "At night sleep in the warmest room, in a sleeping bag or under all the blankets, together with your family; a blanket tent over a table or a tent indoors also helps.",
+          "Eat high-calorie food and avoid alcohol.",
+          "Don't overheat the stove – burn smaller loads more often.",
+          "Never leave heaters unattended, and don't dry clothes on them."
+        ]
+      },
+      "topics": [
+        "heat"
+      ],
+      "sources": [
+        {
+          "title": "VUGD – Apkure",
+          "url": "https://www.vugd.gov.lv/lv/apkure"
+        },
+        {
+          "title": "VUGD – Gaisa temperatūrai pazeminoties, VUGD un NMPD aicina pastiprināti rūpēties par savu un līdzcilvēku drošību (30.01.2026)",
+          "url": "https://www.vugd.gov.lv/lv/jaunums/gaisa-temperaturai-pazeminoties-vugd-un-nmpd-aicina-pastiprinati-rupeties-par-savu-un-lidzcilveku-drosibu"
+        }
+      ]
+    },
+    {
+      "id": "communication",
+      "lv": {
+        "title": "Nedarbojas telefoni un internets",
+        "steps": [
+          "Krīzes laikā televīzija un radio turpina darbu – ieslēdziet portatīvo radio ar baterijām.",
+          "Svarīgos numurus ņemiet no sava uz papīra uzrakstītā saraksta.",
+          "Bērnus izņem tas, par kuru vienojāties iepriekš, – arī tad, ja telefoni nedarbojas.",
+          "Maksājiet skaidrā naudā; dažos veikalos karti var pieņemt arī bezsaistē.",
+          "112 zvaniet tikai tad, ja apdraudēta dzīvība vai veselība."
+        ]
+      },
+      "en": {
+        "title": "Phone and internet down",
+        "steps": [
+          "TV and radio keep broadcasting in a crisis – switch on a portable battery radio.",
+          "Use your written list of important phone numbers.",
+          "The person you agreed on in advance collects the children – even if the phones are down.",
+          "Pay in cash; some shops can also take cards offline.",
+          "Call 112 only if life or health is at risk."
+        ]
+      },
+      "topics": [
+        "communication"
+      ],
+      "sources": [
+        {
+          "title": "Aizsardzības ministrija – Kā rīkoties krīzes gadījumā (2024), 4.–5., 10., 16. lpp.",
+          "url": "https://vugd.gov.lv/lv/media/1351/download"
+        },
+        {
+          "title": "VUGD – Pakalpojumu pārtraukumi",
+          "url": "https://www.vugd.gov.lv/lv/pakalpojumu-partraukumi"
+        },
+        {
+          "title": "VUGD – Elektrības padeve",
+          "url": "https://www.vugd.gov.lv/lv/elektribas-padeve"
+        }
+      ],
+      "radio": true
+    },
+    {
+      "id": "warning",
+      "lv": {
+        "title": "Trauksmes sirēna un brīdinājums",
+        "steps": [
+          "Trauksmes sirēna ir viļņveida skaņa: 5 sekundes skaņa, tad pauze, un tā atkārtojas 3 minūtes.",
+          "Uzreiz ieslēdziet televizoru un radio (LTV1, LTV7, Latvijas Radio) vai lasiet lsm.lv un neizslēdziet tos.",
+          "Sekojiet policijas un ugunsdzēsēju transporta skaļruņu paziņojumiem.",
+          "Pastāstiet par brīdinājumu kaimiņiem.",
+          "Nezvaniet glābšanas dienestiem, lai uzzinātu informāciju.",
+          "Ja tālrunī saņemat šūnu apraides brīdinājumu, izlasiet to līdz galam, rīkojieties un pārbaudiet ziņu oficiālos kanālos.",
+          "Dzeltenais gaisa apdraudējuma līmenis: sagatavojieties un atrodiet tuvāko patvertni. Oranžais: rīkojieties nekavējoties un palieciet patvērumā, līdz oficiāli paziņots, ka briesmas ir garām.",
+          "Sirēnas pārbauda divreiz gadā plkst. 10.00–10.10 kopā ar šūnu apraides testu."
+        ]
+      },
+      "en": {
+        "title": "Siren or public warning",
+        "steps": [
+          "The siren is a wavering tone: 5 seconds of sound, then a pause, repeated for 3 minutes.",
+          "Switch on the TV and radio at once (LTV1, LTV7, Latvijas Radio) or read lsm.lv, and keep them on.",
+          "Follow loudspeaker announcements from police and fire vehicles.",
+          "Tell your neighbours about the warning.",
+          "Don't call the emergency services to ask for information.",
+          "If your phone gets a cell broadcast alert, read all of it, act on it and check it on official channels.",
+          "Yellow air-threat level: get ready and find the nearest shelter. Orange: act at once and stay sheltered until the official all-clear.",
+          "Sirens are tested twice a year, 10:00–10:10, together with a cell broadcast test."
+        ]
+      },
+      "topics": [
+        "civil-protection"
+      ],
+      "sources": [
+        {
+          "title": "VUGD – Ieteikumi civilās aizsardzības jomā",
+          "url": "https://www.vugd.gov.lv/lv/ieteikumi-civilas-aizsardzibas-joma"
+        },
+        {
+          "title": "VUGD – Biežāk uzdotie jautājumi par rīcību ārkārtas gadījumos un civilo aizsardzību",
+          "url": "https://www.vugd.gov.lv/lv/biezak-uzdotie-jautajumi-par-ricibu-arkartas-gadijumos-un-civilo-aizsardzibu"
+        },
+        {
+          "title": "VUGD – Biežāk uzdotie jautājumi par šūnu apraides sistēmu",
+          "url": "https://www.vugd.gov.lv/lv/biezak-uzdotie-jautajumi-par-sunu-apraides-sistemu"
+        },
+        {
+          "title": "VUGD – Vispārīgi ieteikumi iedzīvotājiem",
+          "url": "https://www.vugd.gov.lv/lv/visparigi-ieteikumi-iedzivotajiem"
+        },
+        {
+          "title": "LV portāls – 25. novembrī visā Latvijā iedarbinās trauksmes sirēnas (19.11.2026)",
+          "url": "https://lvportals.lv/dienaskartiba/397249-25-novembri-visa-latvija-iedarbinas-trauksmes-sirenas-un-nosutis-sunu-apraides-pazinojumu-2026"
+        },
+        {
+          "title": "Aizsardzības ministrija – Kā rīkoties krīzes gadījumā (2024), 5. lpp.",
+          "url": "https://vugd.gov.lv/lv/media/1351/download"
+        }
+      ],
+      "radio": true
+    },
+    {
+      "id": "shelter",
+      "lv": {
+        "title": "Patvēruma meklēšana",
+        "steps": [
+          "Ja ēkā ir publiska patvertne, dodieties uz to.",
+          "Ja nav, izvēlieties vietu, kur starp jums un ārpusi ir vismaz divas sienas: iekšējo gaiteni, vannas istabu bez loga vai pagrabu.",
+          "Turieties tālāk no logiem un stikla – lauskas var ievainot.",
+          "Ārā meklējiet aizsegu vai zemu vietu, piemēram, grāvi vai tuneli; ja tādas nav, gulieties zemē un aizsargājiet galvu.",
+          "Automašīna nav patvertne.",
+          "Netuvojieties droniem vai to atlūzām un nefotografējiet tos – zvaniet 112.",
+          "Publiskās patvertnes atradīsiet 112.lv kartē un lietotnē „112 Latvija”; lietotnes patvertņu karte darbojas arī bez interneta.",
+          "Palieciet patvērumā, līdz oficiāli paziņots, ka briesmas ir garām."
+        ]
+      },
+      "en": {
+        "title": "Taking shelter",
+        "steps": [
+          "If your building has a public shelter, go there.",
+          "If not, pick a spot with at least two walls between you and the outside: an inner corridor, a windowless bathroom or the basement.",
+          "Keep away from windows and glass – shards can injure you.",
+          "Outdoors, find cover or low ground such as a ditch or underpass; if there is none, lie flat and protect your head.",
+          "A car is not a shelter.",
+          "Don't approach or photograph drones or debris – call 112.",
+          "Find public shelters on the 112.lv map and in the 112 Latvija app; the app's shelter map also works offline.",
+          "Stay sheltered until the official all-clear."
+        ]
+      },
+      "topics": [
+        "shelter",
+        "civil-protection"
+      ],
+      "sources": [
+        {
+          "title": "VUGD – Kur patverties gaisa telpas apdraudējuma laikā",
+          "url": "https://www.vugd.gov.lv/lv/kur-patverties-gaisa-telpas-apdraudejuma-laika-0"
+        },
+        {
+          "title": "VUGD – Patvertnes",
+          "url": "https://www.vugd.gov.lv/lv/patvertnes"
+        },
+        {
+          "title": "VUGD – Vispārīgi ieteikumi iedzīvotājiem",
+          "url": "https://www.vugd.gov.lv/lv/visparigi-ieteikumi-iedzivotajiem"
+        },
+        {
+          "title": "Aizsardzības ministrija – Kā rīkoties krīzes gadījumā (2024), 19. lpp.",
+          "url": "https://vugd.gov.lv/lv/media/1351/download"
+        },
+        {
+          "title": "LV portāls – Lietotnē „112 Latvija” tagad pieejama informācija par tuvākajām patvertnēm (2025)",
+          "url": "https://lvportals.lv/dienaskartiba/376460-lietotne-112-latvija-tagad-pieejama-informacija-par-tuvakajam-patvertnem-2025"
+        }
+      ]
+    },
+    {
+      "id": "evacuation",
+      "lv": {
+        "title": "Evakuācija",
+        "steps": [
+          "Uzmanīgi klausieties paziņojumu un pierakstiet evakuācijas virzienu, galamērķi vai pulcēšanās vietu.",
+          "Paņemiet ārkārtas somu; īsai evakuācijai vismaz personu apliecinošu dokumentu, naudu, kartes, tālruni ar lādētāju, radio ar baterijām un zāles.",
+          "Personas apliecību vai pasi vienmēr turiet pie sevis.",
+          "Ja iespējams, atslēdziet gāzi un elektrību, aizveriet logus un aizslēdziet durvis.",
+          "Brauciet tikai pa dienestu ieteiktajiem maršrutiem, nevis pa nepazīstamiem ceļiem, un rēķinieties ar sastrēgumiem.",
+          "Ja nevarat izmantot savu transportu, dodieties uz tuvāko norādīto pulcēšanās vietu – tās ir pašvaldības civilās aizsardzības plānā.",
+          "Paziņojiet tuviniekiem, ka evakuējaties.",
+          "Ja atsakāties evakuēties, tas jāapliecina rakstiski."
+        ]
+      },
+      "en": {
+        "title": "Evacuation",
+        "steps": [
+          "Listen carefully to the announcement and write down the direction, destination or gathering point.",
+          "Take your emergency bag; for a short evacuation at least your ID, cash, cards, phone and charger, a battery radio and your medicines.",
+          "Always keep your ID card or passport on you.",
+          "If you can, switch off the gas and electricity, close the windows and lock the doors.",
+          "Use only the routes the services recommend, not unfamiliar roads, and expect traffic jams.",
+          "Without your own transport, go to the nearest designated gathering point – they are in your municipality's civil protection plan.",
+          "Tell your relatives you are evacuating.",
+          "If you refuse to evacuate, you must confirm it in writing."
+        ]
+      },
+      "topics": [
+        "civil-protection"
+      ],
+      "sources": [
+        {
+          "title": "Aizsardzības ministrija – Kā rīkoties krīzes gadījumā (2024), 13., 15. lpp.",
+          "url": "https://vugd.gov.lv/lv/media/1351/download"
+        },
+        {
+          "title": "VUGD – Ieteikumi civilās aizsardzības jomā",
+          "url": "https://www.vugd.gov.lv/lv/ieteikumi-civilas-aizsardzibas-joma"
+        }
+      ]
+    },
+    {
+      "id": "fire",
+      "lv": {
+        "title": "Ugunsgrēks mājās",
+        "steps": [
+          "Pārvietojieties zemu pie grīdas un pirms durvju atvēršanas pataustiet, vai tās nav karstas.",
+          "Ja durvis nav karstas, izejiet ārā, aizveriet aiz sevis durvis un paņemiet līdzi atslēgas.",
+          "Ejiet pa kāpnēm, nekad neizmantojiet liftu.",
+          "Zvaniet 112, kad esat ārā, un neejiet atpakaļ iekšā.",
+          "Ja durvis ir karstas, palieciet iekšā, aizblīvējiet spraugas ar slapju audumu un zvaniet 112.",
+          "Logu atveriet tikai nedaudz, turieties zemu un aizsedziet degunu un muti ar mitru audumu.",
+          "Nelēciet ārā no augstāka stāva par pirmo.",
+          "Pievērsiet glābēju uzmanību, klauvējot vai vicinot palagu."
+        ]
+      },
+      "en": {
+        "title": "Fire at home",
+        "steps": [
+          "Stay low and feel the door before you open it.",
+          "If the door isn't hot, get out, close the doors behind you and take your keys.",
+          "Use the stairs, never the lift.",
+          "Call 112 once you are outside, and don't go back in.",
+          "If the door is hot, stay inside, seal the gaps with a wet cloth and call 112.",
+          "Open the window only slightly, stay low and cover your nose and mouth with a damp cloth.",
+          "Don't jump from any floor above the ground floor.",
+          "Attract the rescuers' attention by knocking or waving a sheet."
+        ]
+      },
+      "topics": [
+        "hazards",
+        "first-aid"
+      ],
+      "sources": [
+        {
+          "title": "VUGD – Kā rīkoties ugunsgrēka gadījumā",
+          "url": "https://www.vugd.gov.lv/lv/ka-rikoties-ugunsgreka-gadijuma"
+        },
+        {
+          "title": "VUGD – Ugunsdrošība",
+          "url": "https://www.vugd.gov.lv/lv/ugunsdrosiba"
+        }
+      ]
+    },
+    {
+      "id": "storm",
+      "lv": {
+        "title": "Vētra un negaiss",
+        "steps": [
+          "Palieciet telpās, aizveriet logus un uzlādējiet tālruni.",
+          "Nostipriniet vai ienesiet iekšā vaļīgus priekšmetus; neparkējiet auto zem kokiem vai vadiem.",
+          "Atvienojiet elektroierīces; negaisa laikā nelietojiet tās, neaiztieciet metālu, neejiet dušā un nekuriniet krāsni.",
+          "Turieties tālāk no logiem.",
+          "Ārā meklējiet patvērumu ēkā vai automašīnā; ja braucat, droši apstājieties, ieslēdziet avārijas gaismas un neaiztieciet metāla daļas.",
+          "Mežā dodieties uz zemu, biezu krūmāju, klajumā – uz ieplaku; izvairieties no savrupiem kokiem, no ūdens dodieties krastā.",
+          "Par bīstamiem nogāztiem kokiem vai vadiem zvaniet 112; par nekaitīgiem ziņojiet īpašniekam vai pašvaldībai."
+        ]
+      },
+      "en": {
+        "title": "Storm",
+        "steps": [
+          "Stay indoors, close the windows and charge your phone.",
+          "Secure or bring in loose items; don't park under trees or power lines.",
+          "Unplug appliances; during a thunderstorm don't use them or touch metal, don't shower and don't light the stove.",
+          "Keep away from windows.",
+          "Outdoors, shelter in a building or car; if driving, stop safely, turn on the hazard lights and don't touch metal parts.",
+          "In a forest go to low, dense undergrowth, in the open to a hollow; avoid lone trees; on water, get to the shore.",
+          "Call 112 about dangerous fallen trees or wires; report harmless fallen trees to the owner or the municipality."
+        ]
+      },
+      "topics": [
+        "hazards"
+      ],
+      "sources": [
+        {
+          "title": "VUGD – Stiprs vējš, negaiss",
+          "url": "https://www.vugd.gov.lv/lv/stiprs-vejs-negaiss"
+        }
+      ]
+    },
+    {
+      "id": "flood",
+      "lv": {
+        "title": "Plūdi",
+        "steps": [
+          "Plūdu risku skatiet pris.lvgmc.lv, brīdinājumus – bridinajumi.meteo.lv.",
+          "Uzlādējiet ierīces, saglabājiet pašvaldības tālruņa numurus un sagatavojiet somu vismaz ar naudu, dokumentiem un tālruni.",
+          "Ja saņemat šūnu apraides brīdinājumu par plūdiem, pārnesiet mantas augstākā stāvā.",
+          "Pirms aiziešanas atslēdziet elektrību, gāzi un sildierīces un aizveriet logus.",
+          "Ja ūdens jūs ielenc, dodieties uz augšējo stāvu vai bēniņiem un zvaniet 112; naktī dodiet signālus ar gaismu vai skaņu.",
+          "Patvertnes parasti neuzņem mājdzīvniekus – padomājiet par tiem laikus."
+        ]
+      },
+      "en": {
+        "title": "Flood",
+        "steps": [
+          "Check the flood risk at pris.lvgmc.lv and warnings at bridinajumi.meteo.lv.",
+          "Charge your devices, save your municipality's phone numbers and pack a bag with at least cash, documents and your phone.",
+          "If you get a cell broadcast flood alert, move your belongings upstairs.",
+          "Before you leave, switch off the electricity, gas and heaters and close the windows.",
+          "If water cuts you off, go to the top floor or attic and call 112; at night, signal with light or sound.",
+          "Shelters usually don't take pets – plan for them in good time."
+        ]
+      },
+      "topics": [
+        "hazards",
+        "water"
+      ],
+      "sources": [
+        {
+          "title": "VUGD – Plūdi",
+          "url": "https://www.vugd.gov.lv/lv/pludi"
+        }
+      ]
+    },
+    {
+      "id": "lost",
+      "lv": {
+        "title": "Apmaldīšanās mežā",
+        "steps": [
+          "Saglabājiet mieru un ieklausieties – varbūt dzirdams ceļš.",
+          "Orientējieties pēc saules un ejiet taisni, izmantojot trīs koku metodi.",
+          "Purvainu zemi pirms kāpšanas pārbaudiet ar nūju.",
+          "Negaidiet tumsu – laikus zvaniet 112.",
+          "Pastāstiet, kur iegājāt mežā, vai savas koordinātas, cik ilgi esat ceļā, kādus orientierus redzat un meža kvartālu numurus.",
+          "Ar lietotni „112 Latvija” var nosūtīt īsziņu ar jūsu koordinātām (vajag internetu).",
+          "Pirms došanās mežā pastāstiet kādam savu plānu, ģērbieties spilgti un ņemiet līdzi uzlādētu tālruni, ūdeni, lukturīti, svilpi un kompasu."
+        ]
+      },
+      "en": {
+        "title": "Lost in the woods",
+        "steps": [
+          "Stay calm and listen – you may hear a road.",
+          "Find your direction by the sun and walk in a straight line using the three-tree method.",
+          "Test boggy ground with a stick before you step on it.",
+          "Don't wait until dark – call 112 in good time.",
+          "Say where you entered the forest or give your coordinates, how long you've been out, what landmarks you see and any forest quarter numbers.",
+          "The 112 Latvija app can send a text with your coordinates (it needs internet).",
+          "Before going into the forest, tell someone your plan, wear bright clothes and take a charged phone, water, a torch, a whistle and a compass."
+        ]
+      },
+      "topics": [
+        "navigation"
+      ],
+      "sources": [
+        {
+          "title": "VUGD – Došanās uz mežu",
+          "url": "https://www.vugd.gov.lv/lv/dosanas-uz-mezu"
+        }
+      ]
+    },
+    {
+      "id": "call-112",
+      "lv": {
+        "title": "Palīdzības izsaukšana (112)",
+        "steps": [
+          "Zvans uz 112 ir bez maksas no jebkura tālruņa; darbojas arī īsziņas un eCall.",
+          "Vispirms nosauciet precīzu adresi un to, kas noticis.",
+          "Pēc tam pasakiet savu vārdu un tālruņa numuru.",
+          "Neatvienojiet sarunu pirmie.",
+          "Lietotne „112 Latvija” zvana vai raksta uz 112 un nosūta jūsu aptuveno atrašanās vietu.",
+          "Īsziņa uz 112 ir paredzēta cilvēkiem ar runas vai dzirdes traucējumiem un tiem, kam nav Latvijas SIM kartes.",
+          "112 nekad nezvana pirmais un neprasa personas kodu vai bankas datus.",
+          "Neatliekamā medicīniskā palīdzība arī 113, gāzes avārijas dienests 114, jūras meklēšana un glābšana 115."
+        ]
+      },
+      "en": {
+        "title": "Calling for help (112)",
+        "steps": [
+          "112 is free from any phone; text messages and eCall work too.",
+          "First give the exact address and say what happened.",
+          "Then give your name and phone number.",
+          "Don't be the first to hang up.",
+          "The 112 Latvija app calls or texts 112 and sends your approximate location.",
+          "Texting 112 is meant for people with speech or hearing impairments and for those without a Latvian SIM card.",
+          "112 never calls you first and never asks for personal codes or bank details.",
+          "Ambulance also on 113, gas emergencies on 114, maritime search and rescue on 115."
+        ]
+      },
+      "map": "hospital",
+      "topics": [
+        "first-aid"
+      ],
+      "sources": [
+        {
+          "title": "VUGD – Kā rīkoties, kad zvani uz tālruņa numuru 112",
+          "url": "https://www.vugd.gov.lv/lv/ka-rikoties-kad-zvani-uz-talruna-numuru-112"
+        },
+        {
+          "title": "VUGD – Vienotais ārkārtas palīdzības izsaukumu numurs 112 Latvija",
+          "url": "https://www.vugd.gov.lv/lv/vienotais-arkartas-palidzibas-izsaukumu-numurs-112-latvija"
+        },
+        {
+          "title": "Valsts policija – Lietotne „112 Latvija” un tīmekļvietne www.112.lv (12.02.2024)",
+          "url": "https://www.vp.gov.lv/lv/jaunums/informe-sanem-un-uzzini-ar-jauno-lietotni-112-latvija-un-timeklvietni-www112lv"
+        },
+        {
+          "title": "VUGD – Ieteikumi civilās aizsardzības jomā",
+          "url": "https://www.vugd.gov.lv/lv/ieteikumi-civilas-aizsardzibas-joma"
+        }
+      ]
+    }
+  ],
+  "supplies": {
+    "days": 3,
+    "lv": {
+      "title": "Mājas krājumi",
+      "intro": "Sagatavojiet krājumus, lai pirmās 72 stundas jeb vismaz 3 dienas, labāk līdz nedēļai, varētu iztikt paši: krīzē var pazust elektrība, internets un mobilie sakari, var nestrādāt veikali, degvielas uzpildes stacijas un bankomāti. Sekojiet derīguma termiņiem un laikus atjaunojiet krājumus."
+    },
+    "en": {
+      "title": "Home supplies",
+      "intro": "Keep enough to manage on your own for the first 72 hours – at least 3 days, better up to a week: in a crisis, power, internet and mobile networks may fail, and shops, fuel stations and cash machines may close. Watch expiry dates and replace supplies in time."
+    },
+    "groups": [
+      {
+        "id": "water",
+        "lv": "Ūdens",
+        "en": "Water",
+        "items": [
+          {
+            "id": "water-drink",
+            "lv": "Dzeramais ūdens pudelēs vismaz 3 dienām, ieteicams nedēļai",
+            "en": "Bottled drinking water for at least 3 days, a week recommended"
+          },
+          {
+            "id": "water-amount",
+            "lv": "Vidēji 3 litri uz pieaugušo dienā, karstā laikā 4",
+            "en": "On average 3 litres per adult per day, 4 in hot weather"
+          },
+          {
+            "id": "water-hygiene",
+            "lv": "Ūdens higiēnai: 10–12 litri uz cilvēku dienā",
+            "en": "Water for hygiene: 10–12 litres per person per day"
+          },
+          {
+            "id": "water-filter",
+            "lv": "Ūdens filtrs",
+            "en": "Water filter"
+          },
+          {
+            "id": "water-tablets",
+            "lv": "Ūdens dezinfekcijas tabletes",
+            "en": "Water disinfection tablets"
+          },
+          {
+            "id": "thermos",
+            "lv": "Termoss",
+            "en": "Thermos flask"
+          }
+        ]
+      },
+      {
+        "id": "food",
+        "lv": "Pārtika",
+        "en": "Food",
+        "items": [
+          {
+            "id": "food-nocook",
+            "lv": "Ilgi glabājama (vismaz 6 mēnešus), kaloriju bagāta pārtika, ko var ēst bez gatavošanas",
+            "en": "Long-life (6 months or more), high-calorie food you can eat without cooking"
+          },
+          {
+            "id": "food-tins",
+            "lv": "Konservi",
+            "en": "Tinned food"
+          },
+          {
+            "id": "food-dry",
+            "lv": "Makaroni, graudaugi, milti, sausmaizītes un ātri pagatavojamās zupas",
+            "en": "Pasta, grains, flour, crispbread and instant soups"
+          },
+          {
+            "id": "food-other",
+            "lv": "Sakņaugi, eļļa un ciets siers",
+            "en": "Root vegetables, oil and hard cheese"
+          },
+          {
+            "id": "food-sweet",
+            "lv": "Kafija, tēja, cukurs, medus, ievārījums un rieksti",
+            "en": "Coffee, tea, sugar, honey, jam and nuts"
+          },
+          {
+            "id": "food-baby",
+            "lv": "Zīdaiņu vai cita īpaša pārtika, ja tā vajadzīga",
+            "en": "Baby food or other special food, if needed"
+          },
+          {
+            "id": "food-pet",
+            "lv": "Barība un ūdens mājdzīvniekiem",
+            "en": "Food and water for pets"
+          }
+        ]
+      },
+      {
+        "id": "cooking",
+        "lv": "Ēst gatavošana",
+        "en": "Cooking and eating",
+        "items": [
+          {
+            "id": "stove",
+            "lv": "Sausā spirta plītiņa",
+            "en": "Dry-fuel stove"
+          },
+          {
+            "id": "knife",
+            "lv": "Daudzfunkcionāls saliekamais nazis",
+            "en": "Folding multi-tool knife"
+          },
+          {
+            "id": "can-opener",
+            "lv": "Konservu attaisāmais",
+            "en": "Tin opener"
+          },
+          {
+            "id": "cutlery",
+            "lv": "Galda piederumi",
+            "en": "Cutlery"
+          },
+          {
+            "id": "dishes",
+            "lv": "Neplīstoša bļodiņa un krūzīte",
+            "en": "Unbreakable bowl and mug"
+          }
+        ]
+      },
+      {
+        "id": "medicine",
+        "lv": "Mājas aptieciņa",
+        "en": "Medicine cabinet",
+        "items": [
+          {
+            "id": "med-pain",
+            "lv": "Pretsāpju un temperatūru mazinoši līdzekļi",
+            "en": "Painkillers and fever reducers"
+          },
+          {
+            "id": "med-stomach",
+            "lv": "Zāles pret gremošanas traucējumiem",
+            "en": "Medicines for stomach upsets"
+          },
+          {
+            "id": "med-allergy",
+            "lv": "Pretalerģijas zāles",
+            "en": "Allergy medicines"
+          },
+          {
+            "id": "med-calm",
+            "lv": "Nomierinoši līdzekļi",
+            "en": "Calming medicines"
+          },
+          {
+            "id": "med-disinfect",
+            "lv": "Dezinfekcijas līdzekļi",
+            "en": "Disinfectants"
+          },
+          {
+            "id": "med-dressing",
+            "lv": "Pārsienamie materiāli un šķēres",
+            "en": "Dressings and scissors"
+          },
+          {
+            "id": "med-rx",
+            "lv": "Zāles, ko lietojat ikdienā",
+            "en": "Medicines you take every day"
+          },
+          {
+            "id": "med-blanket",
+            "lv": "Izdzīvošanas sega un termometrs",
+            "en": "Survival blanket and a thermometer"
+          }
+        ]
+      },
+      {
+        "id": "documents",
+        "lv": "Dokumenti un informācija",
+        "en": "Documents and information",
+        "items": [
+          {
+            "id": "doc-copies",
+            "lv": "Svarīgu dokumentu kopijas plastikāta iepakojumā: pase, ID karte, autovadītāja apliecība, izglītības dokumenti, laulības apliecība",
+            "en": "Copies of key documents in plastic: passport, ID card, driving licence, education certificates, marriage certificate"
+          },
+          {
+            "id": "phone-list",
+            "lv": "Svarīgo tālruņu numuru saraksts uz papīra",
+            "en": "Important phone numbers written on paper"
+          },
+          {
+            "id": "radio",
+            "lv": "Portatīvais radio",
+            "en": "Portable radio"
+          },
+          {
+            "id": "cash",
+            "lv": "Skaidra nauda ģimenes nedēļas vajadzībām 5, 10 un 20 eiro banknotēs",
+            "en": "Cash for a week of family needs, in 5, 10 and 20 euro notes"
+          },
+          {
+            "id": "notepad",
+            "lv": "Ūdensdrošs bloknots un rakstāmpiederumi",
+            "en": "Waterproof notepad and pens"
+          },
+          {
+            "id": "road-map",
+            "lv": "Drukāta Latvijas autoceļu karte",
+            "en": "Printed road map of Latvia"
+          }
+        ]
+      },
+      {
+        "id": "light",
+        "lv": "Siltums un gaisma",
+        "en": "Warmth and light",
+        "items": [
+          {
+            "id": "powerbank",
+            "lv": "Rezerves lādētājs un ārējā akumulatora baterija",
+            "en": "Spare charger and power bank"
+          },
+          {
+            "id": "matches",
+            "lv": "Sērkociņi un šķiltavas",
+            "en": "Matches and a lighter"
+          },
+          {
+            "id": "candles",
+            "lv": "Sveces",
+            "en": "Candles"
+          },
+          {
+            "id": "torch",
+            "lv": "Lukturītis un rezerves baterijas",
+            "en": "Torch and spare batteries"
+          },
+          {
+            "id": "clothes",
+            "lv": "Silts apģērbs, rezerves apakšveļa un ērti apavi",
+            "en": "Warm clothes, spare underwear and comfortable shoes"
+          },
+          {
+            "id": "sleeping",
+            "lv": "Guļammaiss, sega un tūristu paklājiņš",
+            "en": "Sleeping bag, blanket and camping mat"
+          },
+          {
+            "id": "tent",
+            "lv": "Telts (ja vēlaties būt pašpietiekami evakuācijas laikā)",
+            "en": "Tent (if you want to be self-sufficient when evacuating)"
+          }
+        ]
+      },
+      {
+        "id": "hygiene",
+        "lv": "Higiēna un citas lietas",
+        "en": "Hygiene and other items",
+        "items": [
+          {
+            "id": "tape",
+            "lv": "Līmlente",
+            "en": "Tape"
+          },
+          {
+            "id": "sewing",
+            "lv": "Diegs, adata un šķēres",
+            "en": "Thread, needle and scissors"
+          },
+          {
+            "id": "towel",
+            "lv": "Dvielis",
+            "en": "Towel"
+          },
+          {
+            "id": "toilet-paper",
+            "lv": "Tualetes papīrs",
+            "en": "Toilet paper"
+          },
+          {
+            "id": "wipes",
+            "lv": "Vienreizlietojamās salvetes un dezinfekcijas līdzeklis",
+            "en": "Disposable wipes and disinfectant"
+          },
+          {
+            "id": "toiletries",
+            "lv": "Higiēnas piederumi",
+            "en": "Toiletries"
+          },
+          {
+            "id": "glasses",
+            "lv": "Rezerves brilles vai kontaktlēcas",
+            "en": "Spare glasses or contact lenses"
+          }
+        ]
+      },
+      {
+        "id": "go-bag",
+        "lv": "Ārkārtas soma",
+        "en": "Emergency bag",
+        "items": [
+          {
+            "id": "bag-weight",
+            "lv": "Soma, ko spējat panest paši",
+            "en": "A bag light enough for you to carry"
+          },
+          {
+            "id": "bag-docs",
+            "lv": "Dokumenti",
+            "en": "Documents"
+          },
+          {
+            "id": "bag-food",
+            "lv": "Pārtika, ūdens un uzkodas",
+            "en": "Food, water and snacks"
+          },
+          {
+            "id": "bag-med",
+            "lv": "Pirmās palīdzības aptieciņa un nepieciešamās zāles",
+            "en": "First-aid kit and the medicines you need"
+          },
+          {
+            "id": "bag-radio",
+            "lv": "Radio un rezerves baterijas",
+            "en": "Radio and spare batteries"
+          },
+          {
+            "id": "bag-phone",
+            "lv": "Tālruņa lādētājs un ārējā akumulatora baterija",
+            "en": "Phone charger and power bank"
+          },
+          {
+            "id": "bag-clothes",
+            "lv": "Silts apģērbs",
+            "en": "Warm clothes"
+          },
+          {
+            "id": "bag-dry",
+            "lv": "Ūdensizturīgs maisiņš",
+            "en": "Waterproof bag"
+          },
+          {
+            "id": "bag-notes",
+            "lv": "Bloknots un rakstāmpiederumi",
+            "en": "Notepad and pens"
+          },
+          {
+            "id": "bag-cash",
+            "lv": "Skaidra nauda",
+            "en": "Cash"
+          },
+          {
+            "id": "bag-tool",
+            "lv": "Multitool vai nazis",
+            "en": "Multi-tool or knife"
+          }
+        ]
+      },
+      {
+        "id": "car",
+        "lv": "Automašīnā",
+        "en": "In the car",
+        "items": [
+          {
+            "id": "car-water",
+            "lv": "Lielas ūdens pudeles (5 l)",
+            "en": "Large water bottles (5 l)"
+          },
+          {
+            "id": "car-food",
+            "lv": "Ilgi glabājama pārtika un uzkodas",
+            "en": "Long-life food and snacks"
+          },
+          {
+            "id": "car-kit",
+            "lv": "Pirmās palīdzības aptieciņa",
+            "en": "First-aid kit"
+          },
+          {
+            "id": "car-torch",
+            "lv": "Lukturītis, vēlams uzlādējams",
+            "en": "Torch, rechargeable if possible"
+          },
+          {
+            "id": "car-leads",
+            "lv": "Vadi automašīnas iedarbināšanai",
+            "en": "Jump leads"
+          },
+          {
+            "id": "car-map",
+            "lv": "Papīra Latvijas autoceļu karte",
+            "en": "Paper road map of Latvia"
+          },
+          {
+            "id": "car-forms",
+            "lv": "Saskaņotā paziņojuma veidlapas",
+            "en": "Accident report forms"
+          },
+          {
+            "id": "car-vests",
+            "lv": "Atstarojošas vestes visiem pasažieriem un avārijas zīme",
+            "en": "Reflective vests for all passengers and a warning triangle"
+          },
+          {
+            "id": "car-winter",
+            "lv": "Ziemā: segas, cimdi, silts apģērbs, ziemas zābaki, ledus skrāpis un sniega lāpstiņa",
+            "en": "In winter: blankets, gloves, warm clothes, winter boots, an ice scraper and a snow shovel"
+          },
+          {
+            "id": "car-summer",
+            "lv": "Vasarā: saules aizsargs vējstiklam un papildu ūdens",
+            "en": "In summer: a windscreen sunshade and extra water"
+          }
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "title": "Aizsardzības ministrija – Kā rīkoties krīzes gadījumā (2024), 4., 8.–12. lpp.",
+        "url": "https://vugd.gov.lv/lv/media/1351/download"
+      },
+      {
+        "title": "Aizsardzības ministrija – What to do in case of a crisis (2024)",
+        "url": "https://www.mod.gov.lv/sites/mod/files/document/72H%20buklets_ENG_WEB_2024.pdf"
+      },
+      {
+        "title": "Aizsardzības ministrija – 10 soļi, lai sagatavotos rīcībai krīzes gadījumā un kara gadījumā (2024)",
+        "url": "https://www.mod.gov.lv/sites/mod/files/document/10%20so%C4%BCi%20lai%20sagatavotos%20r%C4%ABc%C4%ABbai.pdf"
+      },
+      {
+        "title": "VUGD – Pārtikas krājumi",
+        "url": "https://www.vugd.gov.lv/lv/partikas-krajumi"
+      },
+      {
+        "title": "VUGD – Ūdens krājumi",
+        "url": "https://www.vugd.gov.lv/lv/udens-krajumi"
+      },
+      {
+        "title": "VUGD – Ieteikumi civilās aizsardzības jomā",
+        "url": "https://www.vugd.gov.lv/lv/ieteikumi-civilas-aizsardzibas-joma"
+      }
+    ]
+  },
+  "radio": {
+    "lv": {
+      "title": "Radio",
+      "intro": "Krīzes laikā televīzija un radio turpina darbu. Valsts aicina sekot Latvijas Radio kanāliem, LTV1, LTV7 un lsm.lv. Latvijas Radio 1 aptver 98% Latvijas teritorijas: klausieties to radio ar baterijām un izvēlieties tuvākā raidītāja frekvenci; ja to nevar uztvert, mēģiniet nākamo. Sarakstā ir tikai LVRTC raidītāji, tāpēc tajā var nebūt visu raidītāju."
+    },
+    "en": {
+      "title": "Radio",
+      "intro": "TV and radio keep broadcasting in a crisis. The state points people to Latvian Radio's channels, LTV1, LTV7 and lsm.lv. Latvijas Radio 1 covers 98% of Latvia: listen on a battery radio and pick the nearest transmitter; if it can't be heard, try the next one. The list covers LVRTC's own transmitters only, so it may not include every transmitter."
+    },
+    "stations": [
+      {
+        "name": "Latvijas Radio 1",
+        "source": "LVRTC",
+        "lang": {
+          "lv": "latviešu valodā",
+          "en": "in Latvian"
+        },
+        "as_of": "2026-06",
+        "areas": [
+          [
+            "Alūksne",
+            106.8
+          ],
+          [
+            "Cesvaine",
+            102.5
+          ],
+          [
+            "Daugavpils",
+            90.6
+          ],
+          [
+            "Dundaga",
+            91.1
+          ],
+          [
+            "Krāslava (Skaista)",
+            92.7
+          ],
+          [
+            "Kuldīga",
+            95.9
+          ],
+          [
+            "Lielauce",
+            99.6
+          ],
+          [
+            "Liepāja",
+            107.1
+          ],
+          [
+            "Limbaži",
+            105.5
+          ],
+          [
+            "Māļi",
+            100.3
+          ],
+          [
+            "Rēzekne",
+            107.5
+          ],
+          [
+            "Rīga",
+            90.7
+          ],
+          [
+            "Valmiera",
+            104.0
+          ],
+          [
+            "Ventspils",
+            99.2
+          ],
+          [
+            "Viesīte",
+            107.6
+          ],
+          [
+            "Viļaka (Aizpurve)",
+            106.0
+          ]
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "title": "LVRTC – Latvijas Radio 1 broadcasting areas",
+        "url": "https://www.lvrtc.lv/en/services/radio-broadcasting/latvijas-radio-1-broadcasting-areas/"
+      },
+      {
+        "title": "VUGD – Ieteikumi civilās aizsardzības jomā",
+        "url": "https://www.vugd.gov.lv/lv/ieteikumi-civilas-aizsardzibas-joma"
+      },
+      {
+        "title": "Aizsardzības ministrija – Kā rīkoties krīzes gadījumā (2024), 5. lpp.",
+        "url": "https://vugd.gov.lv/lv/media/1351/download"
+      }
+    ]
+  }
+}
