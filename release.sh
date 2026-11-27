@@ -23,7 +23,7 @@ dry="" keep=""
 for opt in "$@"; do
   case "$opt" in --dry-run) dry=1 ;; --keep-data) keep=1 ;; *) fail "unknown option $opt" ;; esac
 done
-regions="ee" # one id per country offered in the installers
+regions="ee lv lt fi" # one id per country offered in the installers
 cd "$(dirname "$0")"
 
 case "$version" in v[0-9]*.[0-9]*.[0-9]*) ;; *) fail "version must look like v1.2.3" ;; esac
