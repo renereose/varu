@@ -167,6 +167,7 @@ func (a *App) geocode(query, country string) (any, error) {
 	time.Sleep(time.Until(a.lastGeocode.Add(time.Second)))
 	a.lastGeocode = time.Now()
 
+	// country is one code or several, comma-separated, as Nominatim takes them.
 	q := url.Values{"q": {query}, "format": {"jsonv2"}, "limit": {"6"}, "countrycodes": {strings.ToLower(country)}}
 	req, _ := http.NewRequest("GET", "https://nominatim.openstreetmap.org/search?"+q.Encode(), nil)
 	req.Header.Set("User-Agent", "varu-installer/"+version+" (+"+repo+")")
@@ -364,7 +365,8 @@ func (a *App) loadIndex() (*Index, error) {
 // Request is what the page asks to install.
 type Request struct {
 	Target   string   `json:"target"`
-	Region   string   `json:"region"`
+	Region   string   `json:"region"`    // the home country (set from Regions when several are chosen)
+	Regions  []string `json:"regions"`   // every country wanted on this drive; empty means just Region
 	Home     *Home    `json:"home"`      // where the family lives; nil for a whole-country install
 	RadiusKm float64  `json:"radius_km"` // street-level map and places within this; 0 = whole country
 	Pois     []string `json:"pois"`      // place layers wanted: water, shelter, hospital ...

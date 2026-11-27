@@ -6,6 +6,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
@@ -16,6 +17,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/renereose/varu/pmtiles"
 )
 
 func sum(b []byte) string { h := sha256.Sum256(b); return hex.EncodeToString(h[:]) }
@@ -185,6 +188,196 @@ func TestInstall(t *testing.T) {
 	}
 }
 
+// TestInstallTwoCountries puts Estonia and Latvia on one drive, asked for in
+// the other order: the country with the home in it comes first, the map is
+// one file with both countries' tiles, and the manifest lists both.
+func TestInstallTwoCountries(t *testing.T) {
+	src, target := t.TempDir(), filepath.Join(t.TempDir(), "Varu")
+	manifest := func(id, lang, name string, layers ...string) string {
+		var pois []string
+		for _, l := range layers {
+			pois = append(pois, `{"id":"`+l+`","file":"pois/`+l+`.geojson","label":{"en":"`+l+`","`+lang+`":"`+l+` `+lang+`"},"color":"#111","count":9}`)
+		}
+		return `{"schema":1,"region":"` + id + `","name":{"en":"Varu – ` + name + `"},"languages":["` + lang + `","en"],` +
+			`"map":{"file":"maps/` + id + `.pmtiles","bounds":[1,2,3,4],"center":[25,58.6],"zoom":6.5},` +
+			`"routing":{"file":"maps/` + id + `.graph","size":14},"places":{"file":"maps/` + id + `.places"},"pois":[` + strings.Join(pois, ",") + `]}`
+	}
+	point := func(id string, lon, lat float64) string {
+		return fmt.Sprintf(`{"type":"Feature","id":%q,"geometry":{"type":"Point","coordinates":[%v,%v]},"properties":{}}`, id, lon, lat)
+	}
+	layer := func(features ...string) string {
+		return `{"type":"FeatureCollection","features":[` + strings.Join(features, ",") + `]}`
+	}
+	// node/2 lies on the border and is in both countries' data.
+	writeZip(t, filepath.Join(src, "varu-ee.zip"), map[string]string{
+		"manifest.json": manifest("ee", "et", "Estonia", "water", "shelter"), "app/index.html": "<h1>", "app/guides.json": `{"ee":1}`,
+		"pois/water.geojson":   layer(point("node/1", 26.73, 58.38), point("node/2", 27.0, 57.6)),
+		"pois/shelter.geojson": layer(point("node/9", 26.7, 58.4)),
+	})
+	writeZip(t, filepath.Join(src, "varu-lv.zip"), map[string]string{
+		"manifest.json": manifest("lv", "lv", "Latvia", "water", "hospital"), "app/index.html": "<h1>LV", "app/guides.json": `{"lv":1}`,
+		"pois/water.geojson":    layer(point("node/2", 27.0, 57.6), point("node/3", 24.1, 56.95)),
+		"pois/hospital.geojson": layer(point("node/5", 24.1, 56.95)),
+		"pois/spring.geojson":   layer(point("node/6", 24.1, 56.95)),
+	})
+	writeArchive(t, filepath.Join(src, "ee.pmtiles"))
+	riga := map[uint64]string{pmtiles.ZxyToID(0, 0, 0): "lv-root", pmtiles.ZxyToID(5, lonToX(24.1, 5), latToY(56.95, 5)): "lv-riga"}
+	writeTiles(t, filepath.Join(src, "lv.pmtiles"), riga, pmtiles.Header{
+		MinLonE7: 209000000, MinLatE7: 556000000, MaxLonE7: 283000000, MaxLatE7: 581000000, MaxZoom: 5})
+	files := map[string]string{"ee.graph": "VARUGRPH ee", "lv.graph": "VARUGRPH lv", "ee.places": "places ee", "lv.places": "places lv",
+		"book.zim": strings.Repeat("wikipedia ", 100), "med.zim": strings.Repeat("medicine ", 100)}
+	for name, body := range files {
+		if err := os.WriteFile(filepath.Join(src, name), []byte(body), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	srv := httptest.NewServer(http.FileServer(http.Dir(src)))
+	defer srv.Close()
+	asset := func(name, path string) *Asset {
+		raw, _ := os.ReadFile(filepath.Join(src, name))
+		return &Asset{Asset: name, Path: path, Size: int64(len(raw)), SHA256: sum(raw)}
+	}
+	bundle := func(name string) Asset { a := asset(name, ""); a.Unpacked = 1000; return *a }
+	book := func(name, file, url, lang string) Book {
+		raw, _ := os.ReadFile(filepath.Join(src, url))
+		return Book{Name: name, Title: name, Language: lang, File: file, URL: srv.URL + "/" + url, Size: int64(len(raw)), SHA256: sum(raw)}
+	}
+	index := &Index{Schema: 1, Regions: []Region{
+		{ID: "ee", CountryCode: "EE", Name: map[string]string{"en": "Varu – Estonia", "et": "Varu – Eesti"}, Languages: []string{"et", "en"},
+			Bounds: []float64{21.3, 57.45, 28.3, 59.9}, Center: []float64{25, 58.65}, Bundle: bundle("varu-ee.zip"),
+			Map: asset("ee.pmtiles", "maps/ee.pmtiles"), Routing: asset("ee.graph", "maps/ee.graph"), Places: asset("ee.places", "maps/ee.places"),
+			Pois:    []PoiLayer{{ID: "water"}, {ID: "shelter"}},
+			Library: []Book{book("wp_et", "wp_et_2026-11.zim", "book.zim", "et"), book("med", "med_2026-11.zim", "med.zim", "en")}},
+		{ID: "lv", CountryCode: "LV", Name: map[string]string{"en": "Varu – Latvia", "lv": "Varu – Latvija"}, Languages: []string{"lv", "en"},
+			Bounds: []float64{20.9, 55.6, 28.3, 58.1}, Center: []float64{24.6, 56.9}, Bundle: bundle("varu-lv.zip"),
+			Map: asset("lv.pmtiles", "maps/lv.pmtiles"), Routing: asset("lv.graph", "maps/lv.graph"), Places: asset("lv.places", "maps/lv.places"),
+			Pois:    []PoiLayer{{ID: "water", Label: map[string]string{"en": "water", "lv": "water lv"}}, {ID: "hospital", Label: map[string]string{"en": "Hospitals", "lv": "Slimnīcas"}, Color: "#c62828", Default: true}, {ID: "spring"}},
+			Library: []Book{book("wp_lv", "wp_lv_2026-11.zim", "book.zim", "lv"), book("med", "med_2026-11.zim", "med.zim", "en")}},
+	}}
+
+	base, _ := url.Parse(srv.URL + "/")
+	app := &App{Source: base, Client: srv.Client(), index: index}
+	req := Request{Target: target, Region: "lv", Regions: []string{"lv", "ee", "lv"}, Home: &Home{Lat: 58.38, Lon: 26.72, Name: "Tartu"},
+		Pois: []string{"water", "shelter", "hospital"}, Library: []string{"wp_lv", "med"}}
+	plan := app.plan(req)
+	if len(plan.Problems) > 0 || len(plan.Warnings) > 0 {
+		t.Fatalf("problems %+v, warnings %+v", plan.Problems, plan.Warnings)
+	}
+	if plan.req.Region != "ee" || !reflect.DeepEqual(plan.req.Regions, []string{"ee", "lv"}) {
+		t.Errorf("home country %q of %v; want ee first", plan.req.Region, plan.req.Regions)
+	}
+	var kinds []string
+	for _, it := range plan.Items {
+		kinds = append(kinds, it.Kind)
+	}
+	if want := []string{"app", "app", "map", "routing", "routing", "places", "places", "book", "book"}; !reflect.DeepEqual(kinds, want) {
+		t.Errorf("plan is %v, want %v", kinds, want)
+	}
+	if plan.Items[2].merge == nil || plan.Items[1].extra != true || plan.Items[0].extra {
+		t.Errorf("the map should be merged and only the second bundle extra: %+v", plan.Items)
+	}
+	// Elsewhere in the world: no country holds the home.
+	away := req
+	away.Home = &Home{Lat: 48, Lon: 2}
+	if p := app.plan(away); len(p.Warnings) != 1 || p.Warnings[0].Code != "outside" {
+		t.Errorf("a home outside every country: %+v", p.Warnings)
+	}
+
+	job := &Job{Target: target, Plan: plan, Source: base, Client: srv.Client()}
+	job.Run()
+	if p := job.snapshot(); len(p.Errors) > 0 || !p.Finished {
+		t.Fatalf("install: %+v", p)
+	}
+	read := func(rel string) string {
+		raw, _ := os.ReadFile(filepath.Join(target, filepath.FromSlash(rel)))
+		return string(raw)
+	}
+	if read("app/index.html") != "<h1>" || read("app/guides.json") != `{"ee":1}` ||
+		read("app/guides/ee.json") != `{"ee":1}` || read("app/guides/lv.json") != `{"lv":1}` {
+		t.Error("the home bundle should be the app, with each country's guide kept apart")
+	}
+	for _, rel := range []string{"maps/ee.graph", "maps/lv.graph", "maps/ee.places", "maps/lv.places", "library/wp_lv_2026-11.zim", "library/med_2026-11.zim"} {
+		if !isFile(filepath.Join(target, rel)) {
+			t.Errorf("%s missing", rel)
+		}
+	}
+	if isFile(filepath.Join(target, "maps/lv.pmtiles")) || isFile(filepath.Join(target, "library/wp_et_2026-11.zim")) || isFile(filepath.Join(target, "pois/spring.geojson")) {
+		t.Error("a map for each country, an unchosen book or layer was installed")
+	}
+	merged, err := openArchive(httpClient(), "file://"+filepath.ToSlash(filepath.Join(target, "maps/ee.pmtiles")))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, ok := mapTile(merged, pmtiles.ZxyToID(5, lonToX(24.1, 5), latToY(56.95, 5))); !ok {
+		t.Error("the merged map lacks Riga")
+	}
+	if merged.Header.MinLonE7 != 209000000 || merged.Header.MaxLatE7 != 599000000 {
+		t.Errorf("merged bounds %+v", merged.Header)
+	}
+
+	var m map[string]any
+	if err := json.Unmarshal([]byte(read("manifest.json")), &m); err != nil {
+		t.Fatal(err)
+	}
+	names := m["name"].(map[string]any)
+	if m["region"] != "ee" || !reflect.DeepEqual(m["languages"], []any{"et", "lv", "en"}) ||
+		names["en"] != "Varu – Estonia, Latvia" || names["et"] != "Varu – Eesti, Latvia" || names["lv"] != "Varu – Estonia, Latvija" {
+		t.Errorf("region %v, languages %v, name %v", m["region"], m["languages"], names)
+	}
+	regions := m["regions"].([]any)
+	if len(regions) != 2 || regions[0].(map[string]any)["id"] != "ee" || regions[1].(map[string]any)["guides"] != "guides/lv.json" ||
+		regions[0].(map[string]any)["country_code"] != "EE" || regions[1].(map[string]any)["bounds"].([]any)[1] != 55.6 {
+		t.Errorf("regions %v", regions)
+	}
+	for key, want := range map[string]string{"routing": "maps/ee.graph maps/lv.graph", "places": "maps/ee.places maps/lv.places"} {
+		part := m[key].(map[string]any)
+		var files []string
+		for _, f := range part["files"].([]any) {
+			files = append(files, f.(string))
+		}
+		if part["file"] != strings.Fields(want)[0] || strings.Join(files, " ") != want {
+			t.Errorf("%s: %v", key, part)
+		}
+	}
+	if b := m["map"].(map[string]any)["bounds"].([]any); b[0] != 20.9 || b[1] != 55.6 || b[2] != 28.3 || b[3] != 59.9 {
+		t.Errorf("map bounds %v", b)
+	}
+	counts := map[string]float64{}
+	labels := map[string]map[string]any{}
+	for _, l := range m["pois"].([]any) {
+		layer := l.(map[string]any)
+		counts[layer["id"].(string)] = layer["count"].(float64)
+		labels[layer["id"].(string)] = layer["label"].(map[string]any)
+	}
+	if !reflect.DeepEqual(counts, map[string]float64{"water": 3, "shelter": 1, "hospital": 1}) {
+		t.Errorf("layers %v: want water without its duplicate, shelter and hospital", counts)
+	}
+	if labels["water"]["lv"] != "water lv" || labels["water"]["et"] != "water et" || labels["hospital"]["lv"] != "Slimnīcas" {
+		t.Errorf("labels %v", labels)
+	}
+	if !reflect.DeepEqual(m["pois_offered"], []any{"water", "shelter", "hospital", "spring"}) {
+		t.Errorf("offered %v", m["pois_offered"])
+	}
+	if lib := m["library"].([]any); len(lib) != 2 {
+		t.Errorf("library %v", lib)
+	}
+
+	got := installedChoices(target)
+	if got == nil || got.Region != "ee" || !reflect.DeepEqual(got.Regions, []string{"ee", "lv"}) {
+		t.Errorf("earlier choices %+v", got)
+	}
+}
+
+// mapTile reports whether the archive addresses the tile.
+func mapTile(a *Archive, id uint64) (pmtiles.Entry, bool) {
+	for _, e := range a.Entries {
+		if id >= e.TileID && id < e.TileID+uint64(e.RunLength) {
+			return e, true
+		}
+	}
+	return pmtiles.Entry{}, false
+}
+
 func TestExtractRefusesEscapes(t *testing.T) {
 	dir := t.TempDir()
 	writeZip(t, filepath.Join(dir, "bad.zip"), map[string]string{"../evil.txt": "x"})
@@ -193,6 +386,14 @@ func TestExtractRefusesEscapes(t *testing.T) {
 	}
 	if _, err := os.Stat(filepath.Join(dir, "evil.txt")); !os.IsNotExist(err) {
 		t.Fatal("file written outside the target")
+	}
+}
+
+func TestTakeExtrasRefusesEscapes(t *testing.T) {
+	dir := t.TempDir()
+	writeZip(t, filepath.Join(dir, "bad.zip"), map[string]string{"../pois/water.geojson": "x"})
+	if err := takeExtras(filepath.Join(dir, "bad.zip"), filepath.Join(dir, "out"), "lv", []string{"water"}); err == nil {
+		t.Fatal("an entry outside the target was accepted")
 	}
 }
 
@@ -225,7 +426,7 @@ func TestManifestDropsMissingRouting(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(dir, "manifest.json"), []byte(`{"routing":{"file":"maps/ee.graph"},"places":{"file":"maps/ee.places"}}`), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	if err := writeManifest(dir, &Region{Routing: &Asset{Path: "maps/ee.graph"}, Places: &Asset{Path: "maps/ee.places"}}, Request{}); err != nil {
+	if err := writeManifest(dir, []*Region{{Routing: &Asset{Path: "maps/ee.graph"}, Places: &Asset{Path: "maps/ee.places"}}}, Request{}); err != nil {
 		t.Fatal(err)
 	}
 	if raw, _ := os.ReadFile(filepath.Join(dir, "manifest.json")); strings.Contains(string(raw), "routing") || strings.Contains(string(raw), "places") {

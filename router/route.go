@@ -283,6 +283,16 @@ func (g *Graph) snap(p Point, m Mode) (snapResult, bool) {
 	return best, best.off <= snapFar
 }
 
+// SnapDistance is how far p is from the road or path mode m would put it
+// on (the distance a route's SnapFromM would report), and false when none
+// is near enough for a route to start or end there.
+func (g *Graph) SnapDistance(p Point, m Mode) (float64, bool) {
+	g.mu.Lock()
+	defer g.mu.Unlock()
+	s, ok := g.snap(p, m)
+	return s.off, ok
+}
+
 // project finds the point of segment s nearest to p.
 func (g *Graph) project(s uint32, p Point) snapResult {
 	cos := math.Cos(p.Lat * math.Pi / 180)

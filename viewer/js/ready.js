@@ -8,7 +8,7 @@
 // printing it is the backup.
 
 import {
-  applyStrings, currentLanguage, loadManifest, pick, plural, store, stored, t,
+  applyStrings, currentLanguage, loadManifest, pick, plural, pref, setPref, store, stored, t,
 } from "./common.js";
 import { icon } from "./icons.js";
 import { initShell } from "./shell.js";
@@ -16,16 +16,25 @@ import { initShell } from "./shell.js";
 const SUPPLIES_KEY = "varu.supplies";
 const PLAN_KEY = "varu.plan";
 
-const [manifest, guides, topics] = await Promise.all([
-  loadManifest(),
-  fetch("guides.json").then((res) => (res.ok ? res.json() : {})).catch(() => ({})),
-  fetch("topics.json").then((res) => (res.ok ? res.json() : {})).catch(() => ({})),
-]);
+const getJson = (url) => fetch(url).then((res) => (res.ok ? res.json() : {})).catch(() => ({}));
+const [manifest, topics] = await Promise.all([loadManifest(), getJson("topics.json")]);
 const lang = currentLanguage(manifest);
 applyStrings(lang);
 initShell(manifest, lang);
 document.title = t(lang, "guideTitle");
 const $ = (id) => document.getElementById(id);
+
+// A drive with several countries has one guide per country (the first is home).
+const regions = manifest.regions?.length > 1 ? manifest.regions : [];
+const guideCache = new Map();
+const guideOf = (region) => {
+  if (!region) return getJson("guides.json");
+  if (!guideCache.has(region.id)) guideCache.set(region.id, region.guides ? getJson(region.guides) : Promise.resolve({}));
+  return guideCache.get(region.id);
+};
+const savedRegion = pref("guideRegion");
+let region = regions.length ? regions.find((r) => r.id === savedRegion) ?? regions[0] : null;
+let guides = await guideOf(region);
 
 const el = (tag, props = {}, ...children) => {
   const node = Object.assign(document.createElement(tag), props);
@@ -48,10 +57,8 @@ const ICONS = {
   warning: "siren", shelter: "shield", evacuation: "log-out", fire: "flame", co: "cloud-fog",
   storm: "cloud-lightning", flood: "waves", lost: "trees", "call-112": "phone",
 };
-const situations = guides.situations ?? [];
+let situations = [];
 const textOf = (s) => s[lang] ?? s.en ?? Object.values(s).find((v) => v?.title) ?? {};
-$("no-guides").hidden = situations.length > 0;
-$("situation-count").textContent = situations.length || "";
 const pois = manifest.pois ?? [];
 // Same rule as the library page: topics.json names a book without its edition
 // month, and a topic is only worth a link if one of its books is on this drive.
@@ -60,9 +67,15 @@ const editions = new Set((Array.isArray(books) ? books : []).map((b) => String(b
 const topicOnDrive = (topic) => (topic.articles ?? []).some((a) => editions.has(a.book));
 const topicById = Object.fromEntries((topics.topics ?? []).map((topic) => [topic.id, topic]));
 
-$("situation-list").replaceChildren(...situations.map((s) => el("li", {},
-  el("a", { href: `#situation-${s.id}` }, el("span", { className: "sit-icon" }, icon(ICONS[s.id] ?? "life-buoy")),
-    el("span", { textContent: textOf(s).title }), icon("chevron-right", "chev")))));
+function renderSituations() {
+  situations = guides.situations ?? [];
+  $("no-guides").hidden = situations.length > 0;
+  $("situation-count").textContent = situations.length || "";
+  $("situation-list").replaceChildren(...situations.map((s) => el("li", {},
+    el("a", { href: `#situation-${s.id}` }, el("span", { className: "sit-icon" }, icon(ICONS[s.id] ?? "life-buoy")),
+      el("span", { textContent: textOf(s).title }), icon("chevron-right", "chev")))));
+  if (!situations.length) $("situation").replaceChildren();
+}
 
 function showSituation(s) {
   const text = textOf(s);
@@ -110,10 +123,11 @@ function route() {
 
 // ---------- Radio ----------
 
-const radio = guides.radio;
-if (radio) {
-  $("radio").hidden = false;
-  document.querySelector('.guide-nav a[href="#radio"]').hidden = false;
+function renderRadio() {
+  const radio = guides.radio;
+  $("radio").hidden = !radio;
+  document.querySelector('.guide-nav a[href="#radio"]').hidden = !radio;
+  if (!radio) return;
   const text = radio[lang] ?? radio.en ?? {};
   const stations = radio.stations ?? [];
   $("radio-title").textContent = text.title ?? t(lang, "readyRadio");
@@ -141,28 +155,29 @@ if (radio) {
       el("p", { className: "as-of", textContent: t(lang, "radioAsOf").replace("{source}", station.source ?? station.name).replace("{date}",
         new Date(`${station.as_of}-01T12:00`).toLocaleDateString(lang, { year: "numeric", month: "long" })) }));
   }));
-  $("radio-sources").append(...sourceLinks(radio.sources));
+  $("radio-sources").replaceChildren(...sourceLinks(radio.sources));
 }
 
 // ---------- Home supplies ----------
 
-const supplies = guides.supplies;
-if (supplies) {
-  $("supplies").hidden = false;
-  document.querySelector('.guide-nav a[href="#supplies"]').hidden = false;
+const saved = readJson(SUPPLIES_KEY, []);
+const ticked = new Set(Array.isArray(saved) ? saved.filter((id) => typeof id === "string") : []);
+let boxes = [];
+const count = document.getElementById("supplies-count");
+const refresh = () => {
+  count.textContent = t(lang, "suppliesCount")
+    .replace("{n}", boxes.filter((b) => b.checked).length).replace("{total}", boxes.length);
+};
+
+function renderSupplies() {
+  const supplies = guides.supplies;
+  $("supplies").hidden = !supplies;
+  document.querySelector('.guide-nav a[href="#supplies"]').hidden = !supplies;
+  if (!supplies) return;
   const text = supplies[lang] ?? supplies.en ?? {};
   document.getElementById("supplies-title").textContent = text.title ?? t(lang, "readySupplies");
   document.getElementById("supplies-intro").textContent = (text.intro ?? "").replace("{days}", supplies.days ?? "");
-
-  const saved = readJson(SUPPLIES_KEY, []);
-  const ticked = new Set(Array.isArray(saved) ? saved.filter((id) => typeof id === "string") : []);
-  const boxes = [];
-  const count = document.getElementById("supplies-count");
-  const refresh = () => {
-    count.textContent = t(lang, "suppliesCount")
-      .replace("{n}", boxes.filter((b) => b.checked).length).replace("{total}", boxes.length);
-  };
-
+  boxes = [];
   document.getElementById("supply-groups").replaceChildren(...(supplies.groups ?? []).map((group) =>
     el("fieldset", { className: "supply-group" },
       el("legend", { textContent: group[lang] ?? group.en }),
@@ -178,18 +193,49 @@ if (supplies) {
       }))));
   refresh();
 
-  document.getElementById("supplies-clear").addEventListener("click", () => {
-    if (!confirm(t(lang, "clearConfirm"))) return;
-    ticked.clear();
-    store(SUPPLIES_KEY, "[]");
-    for (const box of boxes) box.checked = false;
-    refresh();
-  });
-  if (supplies.sources?.length) {
-    $("supplies-sources-box").hidden = false;
-    $("supplies-sources").append(...sourceLinks(supplies.sources));
-  }
+  $("supplies-sources-box").hidden = !supplies.sources?.length;
+  $("supplies-sources").replaceChildren(...sourceLinks(supplies.sources));
 }
+document.getElementById("supplies-clear").addEventListener("click", () => {
+  if (!confirm(t(lang, "clearConfirm"))) return;
+  ticked.clear();
+  store(SUPPLIES_KEY, "[]");
+  for (const box of boxes) box.checked = false;
+  refresh();
+});
+
+// ---------- Country ----------
+
+// What the guide shows depends on the country, so a switch draws it all again.
+function renderGuide() {
+  renderSituations();
+  renderRadio();
+  renderSupplies();
+  route();
+}
+
+// "Varu – Estonia" is named "Estonia" here.
+const shortName = (r) => pick(lang, r.name).replace(/^Varu\s*[–-]\s*/, "");
+const switcher = $("country-switch");
+switcher.hidden = regions.length === 0;
+switcher.replaceChildren(...regions.map((r) => {
+  const button = el("button", { type: "button", textContent: shortName(r) });
+  button.dataset.region = r.id;
+  button.addEventListener("click", async () => {
+    if (r === region) return;
+    region = r;
+    setPref("guideRegion", r.id);
+    guides = await guideOf(r);
+    if (region !== r) return; // another country was chosen meanwhile
+    showRegion();
+    renderGuide();
+  });
+  return button;
+}));
+function showRegion() {
+  for (const button of switcher.children) button.setAttribute("aria-pressed", String(button.dataset.region === region.id));
+}
+if (region) showRegion();
 
 // ---------- My plan ----------
 
@@ -256,5 +302,5 @@ const print = () => {
 $("print").addEventListener("click", print);
 $("print-side").addEventListener("click", print);
 
-route();
+renderGuide();
 window.addEventListener("hashchange", route);

@@ -981,6 +981,20 @@ h1, h2, h3 { line-height: 1.15; margin: 0; letter-spacing: -0.01em; }
 .guide-head .wrap { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 36px 0 28px; }
 .guide-head h1 { font-size: 36px; font-weight: 700; letter-spacing: -0.03em; }
 .guide-head .lib-sub { margin: 6px 0 0; }
+.country-switch { display: inline-flex; flex-wrap: wrap; margin-top: 14px; padding: 3px; border-radius: 8px; background: var(--surface-alt); }
+.country-switch[hidden] { display: none; }
+.country-switch button {
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 5px 14px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+.country-switch button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 2px rgb(0 0 0 / 0.1); }
 .call-btn {
   display: inline-flex;
   align-items: center;

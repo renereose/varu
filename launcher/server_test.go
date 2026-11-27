@@ -327,6 +327,52 @@ func TestRouteAPI(t *testing.T) {
 	}
 }
 
+// A drive with two countries routes inside each and refuses to join them.
+func TestRouteTwoCountries(t *testing.T) {
+	root := newDrive(t)
+	street := func(name string, lat, lon float64) {
+		g, err := router.Build([]router.Way{{ID: 1, Nodes: []int64{1, 2}, Tags: map[string]string{"highway": "residential"}}},
+			map[int64][2]float64{1: {lat, lon}, 2: {lat + 0.001, lon}}, router.Meta{})
+		if err != nil {
+			t.Fatal(err)
+		}
+		f, err := os.Create(filepath.Join(root, "maps", name))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err := g.WriteTo(f); err != nil {
+			t.Fatal(err)
+		}
+		f.Close()
+	}
+	street("ee.graph", 58.380, 26.72)  // Tartu
+	street("lv.graph", 56.949, 24.105) // Riga
+	for name, manifest := range map[string]string{
+		"with country bounds": `{"routing":{"file":"maps/ee.graph","files":["maps/ee.graph","maps/lv.graph"]},"regions":[` +
+			`{"id":"ee","bounds":[21.3,57.45,28.3,59.9]},{"id":"lv","bounds":[20.9,55.6,28.3,58.1]}]}`,
+		"without": `{"routing":{"file":"maps/ee.graph","files":["maps/ee.graph","maps/lv.graph"]}}`,
+	} {
+		if err := os.WriteFile(filepath.Join(root, "manifest.json"), []byte(manifest), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		h := NewHandler(Config{Root: root})
+		for _, c := range []struct {
+			query, want string
+			status      int
+		}{
+			{"from=58.380,26.72&to=58.381,26.72&mode=car", `"distance_m":111`, 200},
+			{"from=56.949,24.105&to=56.950,24.105&mode=car", `"distance_m":111`, 200},
+			{"from=58.380,26.72&to=56.950,24.105&mode=car", `{"error":"otherCountry"}`, 422},
+			{"from=45,10&to=56.950,24.105&mode=car", "startTooFar", 422},
+		} {
+			res, body := get(t, h, "/api/route?"+c.query, nil)
+			if res.StatusCode != c.status || !strings.Contains(body, c.want) {
+				t.Errorf("%s, %s: %d %s; want %d with %s", name, c.query, res.StatusCode, body, c.status, c.want)
+			}
+		}
+	}
+}
+
 // Parts whose files are missing (a web app install without the map) are
 // left out of the manifest the pages read.
 func TestManifestLeavesOutMissingParts(t *testing.T) {

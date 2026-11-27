@@ -77,15 +77,19 @@ type Book struct {
 
 // Item is one download in a plan.
 type Item struct {
-	Kind   string `json:"kind"` // app, map, routing, places, desktop or book
-	Title  string `json:"title"`
-	Size   int64  `json:"size"`
-	Have   int64  `json:"have"` // bytes already on disk from an earlier run
-	Cut    bool   `json:"cut"`  // map cut around home rather than downloaded whole
-	url    string
-	dest   string
-	sha256 string
-	cut    *Cut // map only: cut around home instead of downloading the whole file
+	Kind     string `json:"kind"` // app, map, routing, places, desktop or book
+	Title    string `json:"title"`
+	Size     int64  `json:"size"`
+	Have     int64  `json:"have"` // bytes already on disk from an earlier run
+	Cut      bool   `json:"cut"`  // map cut around home rather than downloaded whole
+	url      string
+	dest     string
+	sha256   string
+	cut      *Cut    // map only: cut around home instead of downloading the whole file
+	merge    []*Cut  // map of several countries: their tiles written as one map, home's first
+	lat, lon float64 // where a merged map opens
+	extra    bool    // app of a country other than home: only its place layers and guide are taken
+	region   string  // app only: the country it is
 }
 
 // Problem stops an install; Warning does not. Codes are translated by the page.
@@ -102,9 +106,13 @@ type Plan struct {
 	USB      bool      `json:"usb"`
 	Problems []Problem `json:"problems"`
 	Warnings []Problem `json:"warnings"`
-	region   *Region
+	regions  []*Region // the countries chosen, home first
 	req      Request
 }
+
+// extraBundleKeep is what another country's bundle adds to a drive: its place
+// layers and its guide, a few MB at most.
+const extraBundleKeep = 4 << 20
 
 const fat32Max = 1<<32 - 1
 
@@ -118,16 +126,13 @@ func makePlan(index *Index, req Request, volumeRoot bool, open func(string) (*Ar
 		problem("tooOld", "")
 		return plan
 	}
-	for i := range index.Regions {
-		if index.Regions[i].ID == req.Region {
-			plan.region = &index.Regions[i]
-		}
-	}
-	if plan.region == nil {
-		problem("region", req.Region)
+	regions, missing := chosenRegions(index, &req)
+	if missing != "" {
+		problem("region", missing)
 		return plan
 	}
-	region := plan.region
+	plan.regions, plan.req = regions, req
+	region := regions[0]
 
 	if info, err := os.Stat(req.Target); err == nil {
 		if !info.IsDir() {
@@ -138,28 +143,48 @@ func makePlan(index *Index, req Request, volumeRoot bool, open func(string) (*Ar
 		}
 	}
 
-	bundleName := "varu-" + region.Bundle.SHA256
-	if len(bundleName) > 21 {
-		bundleName = bundleName[:21]
+	for i, r := range regions {
+		if strings.ContainsAny(r.ID, `/\`) {
+			problem("bad", r.ID)
+		}
+		bundleName := "varu-" + r.Bundle.SHA256
+		if len(bundleName) > 21 {
+			bundleName = bundleName[:21]
+		}
+		plan.Items = append(plan.Items, Item{
+			Kind: "app", Title: r.Bundle.Asset, Size: r.Bundle.Size,
+			url: base(r.Bundle.Asset), sha256: r.Bundle.SHA256,
+			dest: filepath.Join(os.TempDir(), bundleName+".zip"), extra: i > 0, region: r.ID,
+		})
 	}
-	plan.Items = append(plan.Items, Item{
-		Kind: "app", Title: region.Bundle.Asset, Size: region.Bundle.Size,
-		url: base(region.Bundle.Asset), sha256: region.Bundle.SHA256,
-		dest: filepath.Join(os.TempDir(), bundleName+".zip"),
-	})
 	if req.RadiusKm > 0 && req.Home == nil {
 		problem("home", "")
 	}
-	if h := req.Home; h != nil && len(region.Bounds) == 4 &&
-		(h.Lon < region.Bounds[0] || h.Lat < region.Bounds[1] || h.Lon > region.Bounds[2] || h.Lat > region.Bounds[3]) {
-		plan.Warnings = append(plan.Warnings, Problem{"outside", ""})
+	if h := req.Home; h != nil {
+		outside := true
+		for _, r := range regions {
+			if len(r.Bounds) != 4 || r.contains(h) {
+				outside = false
+			}
+		}
+		if outside {
+			plan.Warnings = append(plan.Warnings, Problem{"outside", ""})
+		}
 	}
-	if m := region.Map; m != nil {
+	var sources []*Region // the countries that have a map
+	for _, r := range regions {
+		if r.Map != nil {
+			sources = append(sources, r)
+		}
+	}
+	cutting := req.RadiusKm > 0 && req.Home != nil
+	if len(sources) == 1 {
+		m := sources[0].Map
 		if !safeRel(m.Path) {
 			problem("bad", m.Path)
 		}
 		item := assetItem("map", m, req.Target)
-		if req.RadiusKm > 0 && req.Home != nil {
+		if cutting {
 			src, err := open(m.Asset)
 			if err != nil {
 				problem("index", err.Error())
@@ -169,19 +194,54 @@ func makePlan(index *Index, req Request, volumeRoot bool, open func(string) (*Ar
 			}
 		}
 		plan.Items = append(plan.Items, item)
-	}
-	// The road network is not cut to the radius; ~35 MB for the whole country.
-	if r := region.Routing; r != nil {
-		if !safeRel(r.Path) {
-			problem("bad", r.Path)
+	} else if len(sources) > 1 {
+		// One map for the drive, home's file name: every country's tiles, a
+		// distant country's at overview zooms only when cutting.
+		first := sources[0].Map
+		if !safeRel(first.Path) {
+			problem("bad", first.Path)
 		}
-		plan.Items = append(plan.Items, assetItem("routing", r, req.Target))
-	}
-	if p := region.Places; p != nil {
-		if !safeRel(p.Path) {
-			problem("bad", p.Path)
+		item := Item{Kind: "map", dest: filepath.Join(req.Target, filepath.FromSlash(first.Path)), Cut: cutting}
+		var titles []string
+		for _, r := range sources {
+			titles = append(titles, r.Map.Asset)
+			src, err := open(r.Map.Asset)
+			if err != nil {
+				problem("index", err.Error())
+				break
+			}
+			cut := src.planAll()
+			if cutting {
+				cut = src.planCut(areaAround(req.Home.Lat, req.Home.Lon, req.RadiusKm))
+			}
+			item.merge = append(item.merge, cut)
+			item.Size += int64(cut.Download)
 		}
-		plan.Items = append(plan.Items, assetItem("places", p, req.Target))
+		item.Title = strings.Join(titles, " + ")
+		if len(region.Center) == 2 {
+			item.lat, item.lon = region.Center[1], region.Center[0]
+		}
+		if h := req.Home; h != nil {
+			item.lat, item.lon = h.Lat, h.Lon
+		}
+		plan.Items = append(plan.Items, item)
+	}
+	// The road networks are not cut to the radius; ~35 MB for a whole country.
+	for _, r := range regions {
+		if a := r.Routing; a != nil {
+			if !safeRel(a.Path) {
+				problem("bad", a.Path)
+			}
+			plan.Items = append(plan.Items, assetItem("routing", a, req.Target))
+		}
+	}
+	for _, r := range regions {
+		if a := r.Places; a != nil {
+			if !safeRel(a.Path) {
+				problem("bad", a.Path)
+			}
+			plan.Items = append(plan.Items, assetItem("places", a, req.Target))
+		}
 	}
 	// A stick carries the Varu app for every system, so it opens on any computer.
 	if volumeRoot {
@@ -194,24 +254,31 @@ func makePlan(index *Index, req Request, volumeRoot bool, open func(string) (*Ar
 		}
 	}
 	for _, name := range req.Library {
-		for _, b := range region.Library {
-			if b.Name != name {
+		// A book several countries offer is fetched once.
+		for _, r := range regions {
+			if !slices.ContainsFunc(r.Library, func(b Book) bool { return b.Name == name }) {
 				continue
 			}
-			if !safeRel(b.File) || strings.ContainsAny(b.File, `/\`) {
-				problem("bad", b.File)
-				continue
+			for _, b := range r.Library {
+				if b.Name != name {
+					continue
+				}
+				if !safeRel(b.File) || strings.ContainsAny(b.File, `/\`) {
+					problem("bad", b.File)
+					continue
+				}
+				plan.Items = append(plan.Items, Item{
+					Kind: "book", Title: b.Title, Size: b.Size, url: b.URL, sha256: b.SHA256,
+					dest: filepath.Join(req.Target, "library", b.File),
+				})
+				// Without it the device builds the index itself, which is slow on a phone.
+				if s := b.Search; s != nil && safeRel(s.Path) && strings.HasPrefix(s.Path, "library/") {
+					it := assetItem("book", s, req.Target)
+					it.Title = b.Title
+					plan.Items = append(plan.Items, it)
+				}
 			}
-			plan.Items = append(plan.Items, Item{
-				Kind: "book", Title: b.Title, Size: b.Size, url: b.URL, sha256: b.SHA256,
-				dest: filepath.Join(req.Target, "library", b.File),
-			})
-			// Without it the device builds the index itself, which is slow on a phone.
-			if s := b.Search; s != nil && safeRel(s.Path) && strings.HasPrefix(s.Path, "library/") {
-				it := assetItem("book", s, req.Target)
-				it.Title = b.Title
-				plan.Items = append(plan.Items, it)
-			}
+			break
 		}
 	}
 
@@ -224,7 +291,23 @@ func makePlan(index *Index, req Request, volumeRoot bool, open func(string) (*Ar
 		it := &plan.Items[i]
 		it.Have = existing(it.dest, it.Size)
 		if it.Kind == "app" {
-			plan.Needed += region.Bundle.Unpacked // extracted every time, over the old copy
+			if it.extra {
+				plan.Needed += extraBundleKeep
+			} else {
+				plan.Needed += region.Bundle.Unpacked // extracted every time, over the old copy
+			}
+			continue
+		}
+		if it.merge != nil {
+			it.Have = 0 // made fresh every time
+			var size uint64
+			for _, c := range it.merge {
+				size += c.Size
+			}
+			plan.Needed += int64(size)
+			if isFAT(fs) && size > fat32Max {
+				problem("fat32", it.Title)
+			}
 			continue
 		}
 		if it.cut != nil {
@@ -255,6 +338,45 @@ func assetItem(kind string, a *Asset, target string) Item {
 
 // base marks an asset name as relative to the release; Job resolves it.
 func base(asset string) string { return "release:" + asset }
+
+// chosenRegions finds the countries a request asks for, home first, and
+// sets req.Region to the home country: the first chosen one whose bounds
+// hold home, else the first. missing is a requested id the release lacks.
+func chosenRegions(index *Index, req *Request) (regions []*Region, missing string) {
+	ids := req.Regions
+	if len(ids) == 0 {
+		ids = []string{req.Region}
+	}
+	for _, id := range ids {
+		if slices.ContainsFunc(regions, func(r *Region) bool { return r.ID == id }) {
+			continue
+		}
+		i := slices.IndexFunc(index.Regions, func(r Region) bool { return r.ID == id })
+		if i < 0 {
+			return nil, id
+		}
+		regions = append(regions, &index.Regions[i])
+	}
+	if h := req.Home; h != nil {
+		if i := slices.IndexFunc(regions, func(r *Region) bool { return r.contains(h) }); i > 0 {
+			home := regions[i]
+			regions = append([]*Region{home}, slices.Delete(slices.Clone(regions), i, i+1)...)
+		}
+	}
+	req.Region = regions[0].ID
+	req.Regions = nil
+	if len(regions) > 1 {
+		for _, r := range regions {
+			req.Regions = append(req.Regions, r.ID)
+		}
+	}
+	return regions, ""
+}
+
+// contains reports whether h lies within the country's bounds.
+func (r *Region) contains(h *Home) bool {
+	return len(r.Bounds) == 4 && h.Lon >= r.Bounds[0] && h.Lat >= r.Bounds[1] && h.Lon <= r.Bounds[2] && h.Lat <= r.Bounds[3]
+}
 
 func safeRel(p string) bool { return p != "" && filepath.IsLocal(filepath.FromSlash(p)) }
 
@@ -395,7 +517,9 @@ func (j *Job) Run() {
 		j.current = it
 		j.mu.Unlock()
 		var err error
-		if it.cut != nil {
+		if it.merge != nil {
+			err = writeCuts(it.dest, it.merge, it.lat, it.lon, func(n int64) { j.done.Add(n) })
+		} else if it.cut != nil {
 			h := j.Plan.req.Home
 			err = it.cut.write(it.dest, h.Lat, h.Lon, func(n int64) { j.done.Add(n) })
 		} else {
@@ -405,7 +529,12 @@ func (j *Job) Run() {
 			// Unpacking writes hundreds of files: give a drive that drops out a
 			// moment to come back, as downloads do.
 			for tries := 1; ; tries++ {
-				if err = extract(it.dest, j.Target, j.Phone); err == nil || tries == 3 {
+				if it.extra {
+					err = takeExtras(it.dest, j.Target, it.region, j.Plan.req.Pois)
+				} else {
+					err = extract(it.dest, j.Target, j.Phone)
+				}
+				if err == nil || tries == 3 {
 					break
 				}
 				time.Sleep(diskPause)
@@ -417,15 +546,20 @@ func (j *Job) Run() {
 		}
 		if err != nil {
 			j.fail(fmt.Errorf("%s: %w", it.Title, err))
-			if it.Kind == "app" {
+			if it.Kind == "app" && !it.extra {
 				return // without the app there is no drive to put the rest on
 			}
 		}
 	}
-	if err := keepPlaces(j.Target, j.Plan.region, j.Plan.req); err != nil {
+	if len(j.Plan.regions) > 1 {
+		if err := keepHomeGuide(j.Target, j.Plan.regions[0].ID); err != nil {
+			j.fail(err)
+		}
+	}
+	if err := keepPlaces(j.Target, j.Plan.regions, j.Plan.req); err != nil {
 		j.fail(err)
 	}
-	if err := writeManifest(j.Target, j.Plan.region, j.Plan.req); err != nil {
+	if err := writeManifest(j.Target, j.Plan.regions, j.Plan.req); err != nil {
 		j.fail(err)
 	}
 	if j.Plan.USB {
@@ -645,6 +779,106 @@ func writeEntry(zf *zip.File, dest string) error {
 	return err
 }
 
+// takeExtras takes what another country adds to a drive from its bundle: the
+// chosen place layers, merged into the drive's own, and its guide, kept as
+// app/guides/<id>.json. Entry names are checked like extract's.
+func takeExtras(archive, target, id string, layers []string) error {
+	r, err := zip.OpenReader(archive)
+	if err != nil {
+		return err
+	}
+	defer r.Close()
+	for _, zf := range r.File {
+		if !filepath.IsLocal(filepath.FromSlash(zf.Name)) {
+			return fmt.Errorf("unsafe path in archive: %q", zf.Name)
+		}
+		if zf.Name == "app/guides.json" {
+			if err := writeEntry(zf, filepath.Join(target, "app", "guides", id+".json")); err != nil {
+				return err
+			}
+			continue
+		}
+		layer, ok := strings.CutSuffix(strings.TrimPrefix(zf.Name, "pois/"), ".geojson")
+		if !ok || !strings.HasPrefix(zf.Name, "pois/") || strings.Contains(layer, "/") || !slices.Contains(layers, layer) {
+			continue
+		}
+		if err := mergeLayer(zf, filepath.Join(target, "pois", layer+".geojson")); err != nil {
+			return fmt.Errorf("%s: %w", zf.Name, err)
+		}
+	}
+	return nil
+}
+
+// layerFile is the part of a place layer's GeoJSON the installer keeps.
+type layerFile struct {
+	Type     string            `json:"type"`
+	Features []json.RawMessage `json:"features"`
+}
+
+// mergeLayer adds the features of a bundle's place layer to the one on the
+// drive, leaving out those already there: an object on a border is in both
+// countries' data, with the same id.
+func mergeLayer(zf *zip.File, dest string) error {
+	have, err := os.ReadFile(dest)
+	if errors.Is(err, os.ErrNotExist) {
+		return writeEntry(zf, dest)
+	}
+	if err != nil {
+		return err
+	}
+	var fc layerFile
+	if err := json.Unmarshal(have, &fc); err != nil {
+		return err
+	}
+	rc, err := zf.Open()
+	if err != nil {
+		return err
+	}
+	defer rc.Close()
+	var more layerFile
+	if err := json.NewDecoder(rc).Decode(&more); err != nil {
+		return err
+	}
+	seen := map[string]bool{}
+	featureID := func(f json.RawMessage) string {
+		var v struct {
+			ID json.RawMessage `json:"id"`
+		}
+		_ = json.Unmarshal(f, &v)
+		return string(v.ID)
+	}
+	for _, f := range fc.Features {
+		if id := featureID(f); id != "" {
+			seen[id] = true
+		}
+	}
+	for _, f := range more.Features {
+		if id := featureID(f); id == "" || !seen[id] {
+			fc.Features = append(fc.Features, f)
+			seen[id] = true
+		}
+	}
+	out, err := json.Marshal(fc)
+	if err != nil {
+		return err
+	}
+	return os.WriteFile(dest, out, 0o644)
+}
+
+// keepHomeGuide keeps the guide the home country's bundle came with also as
+// app/guides/<id>.json, beside the other countries'.
+func keepHomeGuide(target, id string) error {
+	raw, err := os.ReadFile(filepath.Join(target, "app", "guides.json"))
+	if err != nil {
+		return nil // a bundle without a guide
+	}
+	dest := filepath.Join(target, "app", "guides", id+".json")
+	if err := os.MkdirAll(filepath.Dir(dest), 0o755); err != nil {
+		return err
+	}
+	return os.WriteFile(dest, raw, 0o644)
+}
+
 // Earlier is what a drive was installed with, and which place layers it
 // was offered (nil before that was recorded).
 type Earlier struct {
@@ -661,8 +895,11 @@ func installedChoices(dir string) *Earlier {
 		return nil
 	}
 	var m struct {
-		Region string `json:"region"`
-		Home   *struct {
+		Region  string `json:"region"`
+		Regions []struct {
+			ID string `json:"id"`
+		} `json:"regions"`
+		Home *struct {
 			Home
 			RadiusKm float64 `json:"radius_km"`
 		} `json:"home"`
@@ -674,6 +911,9 @@ func installedChoices(dir string) *Earlier {
 		return nil
 	}
 	req := &Earlier{Request{Target: dir, Region: m.Region, Pois: []string{}, Library: []string{}}, m.Offered}
+	for _, r := range m.Regions {
+		req.Regions = append(req.Regions, r.ID)
+	}
 	if m.Home != nil {
 		home := m.Home.Home
 		req.Home, req.RadiusKm = &home, m.Home.RadiusKm
@@ -688,8 +928,10 @@ func installedChoices(dir string) *Earlier {
 }
 
 // writeManifest updates the bundle's manifest.json to list what is really
-// on the drive: the viewer shows only what the manifest lists.
-func writeManifest(target string, region *Region, req Request) error {
+// on the drive: the viewer shows only what the manifest lists. regions are
+// the countries installed, home first; the bundle's manifest is the home
+// country's, and with more countries it also lists them all.
+func writeManifest(target string, regions []*Region, req Request) error {
 	path := filepath.Join(target, "manifest.json")
 	raw, err := os.ReadFile(path)
 	if err != nil {
@@ -699,29 +941,38 @@ func writeManifest(target string, region *Region, req Request) error {
 	if err := json.Unmarshal(raw, &manifest); err != nil {
 		return fmt.Errorf("manifest.json: %w", err)
 	}
-	if region.Map != nil && !isFile(filepath.Join(target, filepath.FromSlash(region.Map.Path))) {
+	region := regions[0]
+	onDrive := func(a *Asset) bool { return a != nil && isFile(filepath.Join(target, filepath.FromSlash(a.Path))) }
+	if m := firstMap(regions); m != nil && !onDrive(m) {
 		delete(manifest, "map")
 	}
-	if region.Routing == nil || !isFile(filepath.Join(target, filepath.FromSlash(region.Routing.Path))) {
+	if !onDrive(region.Routing) {
 		delete(manifest, "routing")
 	}
-	if region.Places == nil || !isFile(filepath.Join(target, filepath.FromSlash(region.Places.Path))) {
+	if !onDrive(region.Places) {
 		delete(manifest, "places")
 	}
 	library := []map[string]any{}
-	for _, b := range region.Library {
-		info, err := os.Stat(filepath.Join(target, "library", b.File))
-		if err != nil || !safeRel(b.File) {
-			continue
+	var booked []string
+	for _, r := range regions {
+		for _, b := range r.Library {
+			info, err := os.Stat(filepath.Join(target, "library", b.File))
+			if err != nil || !safeRel(b.File) || slices.Contains(booked, b.Name) {
+				continue
+			}
+			booked = append(booked, b.Name)
+			library = append(library, map[string]any{
+				"file": "library/" + b.File, "name": b.Name, "title": b.Title,
+				"language": b.Language, "size": info.Size(),
+			})
 		}
-		library = append(library, map[string]any{
-			"file": "library/" + b.File, "name": b.Name, "title": b.Title,
-			"language": b.Language, "size": info.Size(),
-		})
 	}
 	manifest["library"] = library
 	manifest["release"] = version // the apps compare it with their own to offer updates
 
+	if len(regions) > 1 {
+		manyCountries(manifest, target, regions)
+	}
 	pois := []any{}
 	list, _ := manifest["pois"].([]any)
 	for _, p := range list {
@@ -737,8 +988,12 @@ func writeManifest(target string, region *Region, req Request) error {
 	}
 	manifest["pois"] = pois
 	offered := []string{}
-	for _, p := range region.Pois {
-		offered = append(offered, p.ID)
+	for _, r := range regions {
+		for _, p := range r.Pois {
+			if !slices.Contains(offered, p.ID) {
+				offered = append(offered, p.ID)
+			}
+		}
 	}
 	manifest["pois_offered"] = offered // so an update can add layers that are new since
 
@@ -760,10 +1015,140 @@ func writeManifest(target string, region *Region, req Request) error {
 	return os.WriteFile(path, append(out, '\n'), 0o644)
 }
 
+// firstMap is the map file of the first country that has one: the drive's
+// map, which holds the tiles of every country.
+func firstMap(regions []*Region) *Asset {
+	for _, r := range regions {
+		if r.Map != nil {
+			return r.Map
+		}
+	}
+	return nil
+}
+
+// manyCountries adds what a drive with several countries lists beyond the
+// home country's own manifest: the countries, their languages, a name for
+// them all, one map over them, a road network and places file each, and
+// the place layers any of them has.
+func manyCountries(manifest map[string]any, target string, regions []*Region) {
+	short := func(r *Region, lang string) string {
+		name := r.Name[lang]
+		if name == "" {
+			name = r.Name["en"]
+		}
+		if _, after, ok := strings.Cut(name, "– "); ok {
+			return after
+		}
+		return name
+	}
+	var languages []string
+	for _, r := range regions {
+		for _, l := range r.Languages {
+			if l != "en" && !slices.Contains(languages, l) {
+				languages = append(languages, l)
+			}
+		}
+	}
+	languages = append(languages, "en")
+	names := map[string]string{}
+	for _, lang := range languages {
+		var parts []string
+		for _, r := range regions {
+			parts = append(parts, short(r, lang))
+		}
+		names[lang] = "Varu – " + strings.Join(parts, ", ")
+	}
+	manifest["languages"], manifest["name"] = languages, names
+
+	list := []map[string]any{}
+	west, south, east, north := 180.0, 90.0, -180.0, -90.0
+	for _, r := range regions {
+		entry := map[string]any{"id": r.ID, "name": r.Name, "country_code": r.CountryCode, "bounds": r.Bounds}
+		if isFile(filepath.Join(target, "app", "guides", r.ID+".json")) {
+			entry["guides"] = "guides/" + r.ID + ".json"
+		}
+		list = append(list, entry)
+		if len(r.Bounds) == 4 {
+			west, south, east, north = min(west, r.Bounds[0]), min(south, r.Bounds[1]), max(east, r.Bounds[2]), max(north, r.Bounds[3])
+		}
+	}
+	manifest["regions"] = list
+
+	if m, ok := manifest["map"].(map[string]any); ok && west < east {
+		m["bounds"] = []float64{west, south, east, north}
+		// Without a home the map opens over all of them.
+		m["center"] = []float64{(west + east) / 2, (south + north) / 2}
+		m["zoom"] = math.Floor(2*math.Log2(560/max(east-west, (north-south)*1.3))) / 2
+	}
+
+	for _, key := range []string{"routing", "places"} {
+		var files []string
+		for _, r := range regions {
+			a := r.Routing
+			if key == "places" {
+				a = r.Places
+			}
+			if a != nil && isFile(filepath.Join(target, filepath.FromSlash(a.Path))) {
+				files = append(files, a.Path)
+			}
+		}
+		if len(files) == 0 {
+			continue
+		}
+		part, ok := manifest[key].(map[string]any)
+		if !ok {
+			part = map[string]any{}
+		}
+		if file, _ := part["file"].(string); !slices.Contains(files, file) {
+			part["file"] = files[0] // the home country's network is missing: older readers get another
+		}
+		part["files"] = files
+		manifest[key] = part
+	}
+
+	layers, _ := manifest["pois"].([]any)
+	byID := map[string]map[string]any{}
+	for _, l := range layers {
+		if layer, ok := l.(map[string]any); ok {
+			byID[fmt.Sprint(layer["id"])] = layer
+		}
+	}
+	for _, r := range regions {
+		for _, p := range r.Pois {
+			layer, ok := byID[p.ID]
+			if !ok {
+				layer = map[string]any{"id": p.ID, "file": "pois/" + p.ID + ".geojson", "label": map[string]any{},
+					"color": p.Color, "default": p.Default}
+				byID[p.ID] = layer
+				layers = append(layers, layer)
+			}
+			labels, _ := layer["label"].(map[string]any)
+			if labels == nil {
+				labels = map[string]any{}
+				layer["label"] = labels
+			}
+			for lang, text := range p.Label {
+				if _, have := labels[lang]; !have {
+					labels[lang] = text
+				}
+			}
+		}
+	}
+	manifest["pois"] = layers
+}
+
 // keepPlaces removes the place layers that were not chosen and, for a
 // radius install, the places farther than the radius from home.
-func keepPlaces(target string, region *Region, req Request) error {
-	for _, layer := range region.Pois {
+func keepPlaces(target string, regions []*Region, req Request) error {
+	var layers []PoiLayer
+	for _, r := range regions {
+		for _, p := range r.Pois {
+			if !slices.ContainsFunc(layers, func(l PoiLayer) bool { return l.ID == p.ID }) {
+				layers = append(layers, p)
+			}
+		}
+	}
+	for _, layer := range layers {
 		path := filepath.Join(target, "pois", layer.ID+".geojson")
 		if !slices.Contains(req.Pois, layer.ID) {
 			_ = os.Remove(path)

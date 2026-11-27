@@ -13,7 +13,7 @@ const MODE_KEY = "varu.routeMode";
 const GPS_MAX_AGE = 5 * 60 * 1000;
 const LONG_PRESS_MS = 550;
 const SNAP_NOTE_M = 30;
-const ERRORS = ["startTooFar", "endTooFar", "notConnected", "noGraph"];
+const ERRORS = ["startTooFar", "endTooFar", "notConnected", "noGraph", "otherCountry"];
 // "Nearest" compares this many places, closest as the crow flies, by road.
 const NEAREST_TRIES = 5;
 

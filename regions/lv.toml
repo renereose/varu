@@ -13,7 +13,10 @@ attribution = [
 
 [name]
 en = "Varu – Latvia"
+et = "Varu – Läti"
 lv = "Varu – Latvija"
+lt = "Varu – Latvija"
+fi = "Varu – Latvia"
 
 # --- Map ----------------------------------------------------------------------
 [map]
