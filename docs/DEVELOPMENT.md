@@ -155,10 +155,12 @@ again instead of being downloaded and built anew. Anything missing there is
 still built. They are uploaded with the release all the same, because each
 app downloads from its own release.
 
-After the release, the web app is built from the first country's drive
+After the release, the web app is built from every country's drive
 and published on GitHub Pages (`web/publish.sh`): the `gh-pages` branch is
 replaced by one commit with just the site, and GitHub serves it at
-https://renereose.github.io/varu/. GitHub publishes each push with its own
+https://renereose.github.io/varu/. The parts that do not fit there go to
+the data sites `varu-data-1`, `varu-data-2`, … (see
+[The web app](#the-web-app)). GitHub publishes each push with its own
 "pages build and deployment" job; there is no workflow file in this
 repository.
 
@@ -228,11 +230,22 @@ browser's private storage (the Origin Private File System), and a service
 worker answers the app's pages from there, so it works offline and can be
 added to the home screen.
 
-- `web/build.sh build/ee site/` turns a built drive into the site: the
-  install page, `sw.js`, and `data/<region>/` with the drive's app, map,
-  layers, road network and places (not the library). Files over 48 MB are
-  split into parts, since GitHub Pages refuses files over 100 MB, and
-  `files.json` lists every file with its size and hash.
+- `web/build.sh site/ v0.1.12 build/ee build/lv …` turns built drives into
+  the site: the install page, `sw.js`, `data/regions.json` (the countries,
+  the first the default) and `data/<region>/` for each, with the drive's
+  app, map, layers, road network and places (not the library). Files over
+  48 MB are split into parts, since GitHub Pages refuses files over
+  100 MB, and `files.json` lists every file with its size and hash.
+- GitHub Pages also refuses a site over 1 GB, and the four countries come
+  to about 3.7 GB. So the parts that do not fit in the main site (900 MB)
+  go to `site-data-1/`, `site-data-2/`, … beside it (950 MB each), filled
+  in order, country by country. Each is published as its own Pages site,
+  from the repository `varu-data-1`, `varu-data-2`, …, which GitHub serves
+  at https://renereose.github.io/varu-data-1/: the same origin as the app,
+  so it reads them at `../varu-data-1/` with no CORS. `files.json` names
+  them in `sites` and, for a file with parts outside the main site, says
+  in `at` which site holds each part. The small files and all of the first
+  country stay in the main site.
 - The launcher itself runs in the browser: `launcher/wasm.go` builds it for
   `GOOS=js`, and `sw.js` gives Go a small read-only file system over the
   saved files. Directions, address search and the map are the same code as
@@ -242,6 +255,10 @@ added to the home screen.
   switches over by rewriting `.state`, so Varu keeps working throughout and
   an interrupted download carries on. Files no longer named are removed the
   next time the app opens.
+- Step 1 offers each country in `regions.json`: the one a link asks for
+  (`?region=lv`), else the one installed, else the browser's language's.
+  The browser keeps one country: installing another replaces it, the old
+  files going at the next status like an update's leftovers.
 - In step 2 people may leave out the street map (with its layers), address
   search and directions; `.state` remembers it, so updates respect it. The
   launcher's `/manifest.json` leaves out parts whose files are missing, so
@@ -262,21 +279,27 @@ added to the home screen.
   registers the same `sw.js` for that folder, and there it reads the site's
   `data/` over the network instead of saved files, small files whole and
   large ones in 256 KB pieces with HTTP Range requests. Nothing is saved.
+  `live/<region>/` is that country (`live/lv/map.html`); anything else
+  under `live/`, such as `live/ready.html#radio` from before there were
+  countries, is redirected to the first country's. One country's launcher
+  runs at a time: a page of another starts that one instead.
   The pages get `data-live`, so they say "online" instead of "stored on
-  this device", and a banner that links to the install page.
-  `live.html` is also the site's `404.html`, so a link to a page under
-  `live/` in a browser that has not run Varu yet starts it and opens that page.
+  this device", and a banner that links to the install page with that
+  country chosen. `live.html` is also the site's `404.html`, so a link to
+  a page under `live/` in a browser that has not run Varu yet starts it
+  and opens that page.
 
 Not in the web app: the library (too large for browser storage, for now)
 and sharing over Wi-Fi (a browser can't run a server). Browsers may clear
 saved sites when the device runs low on space; the page asks for
 persistent storage and says when it was not granted.
 
-To try it: `sh web/build.sh build/ee /tmp/site/varu`, then
+To try it: `sh web/build.sh /tmp/site/varu dev build/ee build/lv`, then
 `python3 -m http.server -d /tmp/site 8730` and open
 `http://localhost:8730/varu/` (a service worker needs HTTPS or localhost).
-`live/` needs a server that answers Range requests, as GitHub Pages does;
-Python's doesn't.
+With data sites (`/tmp/site/varu-data-1/` …) the same parent folder serves
+them at the same relative path as on GitHub Pages. `live/` needs a server
+that answers Range requests, as GitHub Pages does; Python's doesn't.
 
 ## Adding a region
 

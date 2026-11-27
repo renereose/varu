@@ -7,6 +7,7 @@
 (() => {
   "use strict";
   const scope = document.currentScript.dataset.scope;
+  const region = document.currentScript.dataset.live;
   const AUTO = 50e6; // bytes fetched without asking
   const QUIET_MS = 10 * 60 * 1000; // between checks, unless one is under way
   const STRINGS = {
@@ -133,12 +134,13 @@
     worker.postMessage({ base: new URL(`${scope}data/${manifest.region}/`, location.href).href, list });
   }
 
-  // Varu online (live/): no updates to check, only the way to install it.
+  // Varu online (live/<region>/): no updates to check, only the way to
+  // install it, that country chosen.
   function live() {
     try { if (sessionStorage.getItem("varu.liveClosed")) return; } catch { /* private mode */ }
     show(t("live"), [
       [t("close"), false, () => { hide(); try { sessionStorage.setItem("varu.liveClosed", "1"); } catch { /* private mode */ } }],
-      [t("install"), true, () => { location.href = scope; }],
+      [t("install"), true, () => { location.href = `${scope}?region=${encodeURIComponent(region)}`; }],
     ]);
   }
 

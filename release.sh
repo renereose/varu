@@ -60,8 +60,8 @@ done
 # books just indexed, which sit in the release's download cache.
 (cd launcher && VARU_ZIM_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/varu/zim" go test -count=1 -run TestTopics .)
 ANDROID_KEYSTORE=$keystore ANDROID_KEYSTORE_PASS=$pass make android VERSION="$version"
-# The web app (for iPhones and browsers), from the first country's drive.
-sh web/build.sh "build/${regions%% *}" build/web-site "$version"
+# The web app (for iPhones and browsers), with every country; the first is the default.
+sh web/build.sh build/web-site "$version" $(printf "build/%s " $regions)
 
 if [ -n "$dry" ]; then
   echo

@@ -11,12 +11,13 @@
 //
 // Messages in:
 //   { check }          can this browser do it? -> { supported }
-//   { status, list }   -> { installed, built, without, update (bytes to fetch),
+//   { status, list }   -> { installed, region, built, without, update (bytes to fetch),
 //                         pending, migrated (files were renamed: sw.js must read them again) }
 //   { base, list, without }  install or update from base (the region's folder
 //                      URL), leaving out the parts in without (as before if not given)
 //                      -> { done, total, path } while going, then { finished } or { error }
-// list is the region's files.json.
+// list is the region's files.json. Installing another region replaces the
+// one saved: its files are simply no longer named once the new one is in.
 
 const name = (path, hash) => `${encodeURIComponent(path)}~${hash}`;
 // The parts a person may leave out (install.js offers them).
@@ -56,7 +57,8 @@ async function status(dir, list) {
   for await (const entry of dir.keys()) if (!keep.has(entry)) await dir.removeEntry(entry).catch(() => {});
   const without = state.without ?? [];
   const update = wanted(list, without).filter((f) => state.files[f.path] !== f.hash).reduce((n, f) => n + f.size, 0);
-  return { installed: !!state.files["manifest.json"], built: state.built ?? null, without, update, pending: !!next, migrated };
+  const manifest = state.files["manifest.json"] ? await readJSON(dir, name("manifest.json", state.files["manifest.json"])) : null;
+  return { installed: !!state.files["manifest.json"], region: manifest?.region ?? null, built: state.built ?? null, without, update, pending: !!next, migrated };
 }
 
 async function download(dir, base, list, without) {
@@ -99,7 +101,7 @@ async function download(dir, base, list, without) {
         await save();
       }
       const part = async (i) => {
-        const url = `${base}${file.path.split("/").map(encodeURIComponent).join("/")}${file.parts ? `.${i}` : ""}`;
+        const url = partURL(base, list, file, i);
         const res = await fetch(url, { cache: "no-store" });
         if (!res.ok) {
           await res.body?.cancel(); // else it holds the connection
@@ -164,6 +166,17 @@ async function download(dir, base, list, without) {
   await writeJSON(dir, ".state", { files: Object.fromEntries(files.map((f) => [f.path, f.hash])), without, built: manifest.built ?? null });
   await dir.removeEntry(".next").catch(() => {});
   postMessage({ finished: true });
+}
+
+// Where part i of a file is (or the file, if it is not split): in the
+// region's folder, or on one of the data sites beside the main one
+// (web/build.sh), whose addresses are relative to the main site's root.
+function partURL(base, list, file, i) {
+  const path = file.path.split("/").map(encodeURIComponent).join("/");
+  if (!file.parts) return `${base}${path}`;
+  const site = file.at?.[i] ?? 0;
+  if (site === 0) return `${base}${path}.${i}`;
+  return new URL(`${list.sites[site]}${list.region}/${path}.${i}`, new URL("../../", base)).href;
 }
 
 // The version in use. An install from before files carried their hash

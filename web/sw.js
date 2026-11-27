@@ -5,7 +5,8 @@
 //
 // Registered for live/ instead (live/index.html), it is the online Varu:
 // the same launcher reading the site's own data/ over the network, a piece
-// at a time, with nothing saved.
+// at a time, with nothing saved. live/<region>/ is that country; anything
+// else under live/ goes to the first country's. One country runs at a time.
 
 importScripts("wasm_exec.js");
 
@@ -14,8 +15,6 @@ const SHELL_FILES = ["./", "install.js", "download.js", "update.js", "manifest.w
 const scope = new URL(self.registration.scope).pathname; // "/varu/", or "/varu/live/"
 const LIVE = scope.endsWith("/live/");
 const SITE = LIVE ? scope.slice(0, -"live/".length) : scope;
-const APP = LIVE ? scope : `${scope}app/`;
-const REGION = "ee";
 
 self.addEventListener("install", (event) => {
   if (LIVE) return self.skipWaiting();
@@ -31,7 +30,8 @@ self.addEventListener("activate", (event) => {
 self.addEventListener("fetch", (event) => {
   const url = new URL(event.request.url);
   if (url.origin !== location.origin || !url.pathname.startsWith(scope)) return;
-  if (url.pathname.startsWith(APP)) event.respondWith(app(event.request, url));
+  if (LIVE) event.respondWith(live(event.request, url));
+  else if (url.pathname.startsWith(`${scope}app/`)) event.respondWith(app(event.request, url, null));
   else if (event.request.method === "GET" && !url.pathname.startsWith(`${scope}data/`)) event.respondWith(shell(event.request));
 });
 
@@ -47,23 +47,51 @@ async function shell(request) {
   }
 }
 
+// Varu online: live/<region>/ for each country in data/regions.json.
+let regions = null;
+async function live(request, url) {
+  let ids;
+  try {
+    ids = await (regions ??= fetch(`${SITE}data/regions.json`, { cache: "no-cache" })
+      .then((res) => (res.ok ? res.json() : Promise.reject(new Error(`${res.status} for regions.json`))))
+      .then((list) => list.regions.map((r) => r.id)));
+  } catch (err) {
+    regions = null;
+    return new Response(`Varu could not start: ${err?.message ?? err}`, { status: 503 });
+  }
+  const rest = url.pathname.slice(scope.length);
+  const first = rest.split("/")[0];
+  // live/, and links from before there were countries: the first one.
+  if (!ids.includes(first)) return Response.redirect(new URL(`${scope}${ids[0]}/${rest}${url.search}`, location.href).href, 302);
+  if (rest === first) return Response.redirect(new URL(`${scope}${first}/${url.search}`, location.href).href, 302);
+  return app(request, url, first);
+}
+
 // ---------- the drive ----------
 
+// The launcher running, and for which region (live/; null for the saved one).
 let started = null;
+let running = null;
+// They start one after another: each takes over globalThis.fs and varuServe.
+let starting = Promise.resolve();
 
 // The install page changed the saved files: read them again on the next request.
 self.addEventListener("message", (event) => {
-  if (event.data !== "reload") return;
-  started = null;
-  delete globalThis.varuServe;
+  if (event.data === "reload") started = null;
 });
 
-async function app(request, url) {
+async function app(request, url, region) {
+  const APP = region ? `${scope}${region}/` : `${scope}app/`;
+  if (!started || running !== region) {
+    running = region;
+    started = starting = starting.catch(() => {}).then(() => start(region));
+  }
+  const starts = started;
   let go;
   try {
-    go = await (started ??= start());
+    go = await starts;
   } catch (err) {
-    started = null;
+    if (started === starts) started = null;
     if (LIVE) return new Response(`Varu could not start: ${err?.message ?? err}`, { status: 503 });
     return Response.redirect(scope, 302); // nothing installed (yet): the install page
   }
@@ -77,9 +105,9 @@ async function app(request, url) {
   const type = res.headers["Content-Type"] ?? "";
   let body = [101, 204, 205, 304].includes(res.status) ? null : res.body;
   if (body && type.startsWith("text/html")) {
-    // The pages are written for a drive's root; here they live under app/.
+    // The pages are written for a drive's root; here they live under app/ (or live/<region>/).
     body = new TextDecoder().decode(body).replace('<base href="/">', LIVE
-      ? `<base href="${APP}"><script>document.documentElement.dataset.live = ""</script><script src="${SITE}update.js" data-scope="${SITE}" data-live defer></script>`
+      ? `<base href="${APP}"><script>document.documentElement.dataset.live = ""</script><script src="${SITE}update.js" data-scope="${SITE}" data-live="${region}" defer></script>`
       : `<base href="${APP}"><link rel="manifest" href="${scope}manifest.webmanifest">` +
         `<link rel="apple-touch-icon" href="${scope}apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes">` +
         `<script src="${scope}update.js" data-scope="${scope}" defer></script>`);
@@ -91,13 +119,14 @@ async function app(request, url) {
 }
 
 // Loads the drive's file list and starts the launcher. Fails when nothing
-// is installed.
-async function start() {
-  const files = LIVE ? await siteFiles() : await savedFiles();
+// is installed. A launcher started before is left to the garbage collector.
+async function start(region) {
+  const files = region ? await siteFiles(region) : await savedFiles();
   if (!files.has("/drive/manifest.json") || !files.has("/drive/varu.wasm")) throw new Error("not installed");
   driveFS(files);
   const go = new Go();
   const { instance } = await WebAssembly.instantiate(await files.get("/drive/varu.wasm").arrayBuffer(), go.importObject);
+  delete globalThis.varuServe;
   go.run(instance);
   while (typeof globalThis.varuServe !== "function") await new Promise((r) => setTimeout(r, 0));
   return globalThis.varuServe;
@@ -120,8 +149,9 @@ async function savedFiles() {
 // The site's data/ as files that fetch what is read. A small file comes
 // whole (and from the browser's cache next time); a large one (the map,
 // roads, places) in 256 KB blocks, the last 128 of them kept.
-async function siteFiles() {
-  const base = `${SITE}data/${REGION}/`;
+async function siteFiles(region) {
+  const base = `${SITE}data/${region}/`;
+  const root = new URL(SITE, location.href);
   const res = await fetch(`${base}files.json`, { cache: "no-cache" });
   if (!res.ok) throw new Error(`${res.status} for files.json`);
   const list = await res.json();
@@ -130,7 +160,10 @@ async function siteFiles() {
   const blocks = new Map(); // "path@n" -> Promise<ArrayBuffer>, oldest first
   const files = new Map();
   for (const file of list.files) {
-    const url = `${base}${file.path.split("/").map(encodeURIComponent).join("/")}`;
+    const path = file.path.split("/").map(encodeURIComponent).join("/");
+    const url = `${base}${path}`;
+    // Part i: in the region's folder, or on a data site beside the main one (web/build.sh).
+    const partURL = (i) => ((file.at?.[i] ?? 0) === 0 ? `${url}.${i}` : new URL(`${list.sites[file.at[i]]}${region}/${path}.${i}`, root).href);
     // GitHub Pages now and then answers 503 when asked quickly: try again.
     const get = async (url, init) => {
       for (let tries = 1; ; tries++) {
@@ -151,7 +184,7 @@ async function siteFiles() {
         const at = n * BLOCK;
         const part = file.parts ? Math.floor(at / list.partSize) : 0;
         const from = at - part * list.partSize;
-        p = get(file.parts ? `${url}.${part}` : url, { headers: { Range: `bytes=${from}-${from + BLOCK - 1}` } });
+        p = get(file.parts ? partURL(part) : url, { headers: { Range: `bytes=${from}-${from + BLOCK - 1}` } });
         p.catch(() => blocks.delete(key));
       }
       blocks.set(key, p);
@@ -184,6 +217,10 @@ async function siteFiles() {
 
 // The little of Node's fs that Go's os package uses, read-only, over the
 // saved files. Reads slice the file, so a large map is never loaded whole.
+// Open files are numbered across launchers, so one that is being replaced
+// still reads its own files, never another's under the same number.
+const open = new Map(); // fd -> { path, pos, file, stat }
+let nextFD = 10;
 function driveFS(files) {
   const dirs = new Map(); // folder -> names in it
   for (const path of files.keys()) {
@@ -207,24 +244,23 @@ function driveFS(files) {
       atimeMs: ms, mtimeMs: ms, ctimeMs: ms, isDirectory: () => dir,
     };
   };
-  const open = new Map();
-  let next = 10;
   Object.assign(globalThis.fs, {
     constants: { O_WRONLY: 1, O_RDWR: 2, O_CREAT: 64, O_EXCL: 128, O_TRUNC: 512, O_APPEND: 1024, O_DIRECTORY: 65536 },
     open(path, flags, mode, cb) {
       if (flags & 3) return cb(fail("EACCES"));
       if (!stat(path)) return cb(fail("ENOENT"));
-      open.set(next, { path: path.replace(/\/+$/, "") || "/", pos: 0 });
-      cb(null, next++);
+      path = path.replace(/\/+$/, "") || "/";
+      open.set(nextFD, { path, pos: 0, file: files.get(path), stat: stat(path) });
+      cb(null, nextFD++);
     },
     close(fd, cb) { open.delete(fd); cb(null); },
     stat(path, cb) { const st = stat(path); st ? cb(null, st) : cb(fail("ENOENT")); },
     lstat(path, cb) { this.stat(path, cb); },
-    fstat(fd, cb) { const f = open.get(fd); f ? cb(null, stat(f.path)) : cb(fail("EBADF")); },
+    fstat(fd, cb) { const f = open.get(fd); f ? cb(null, f.stat) : cb(fail("EBADF")); },
     readdir(path, cb) { const names = dirs.get(path.replace(/\/+$/, "") || "/"); names ? cb(null, [...names]) : cb(fail("ENOTDIR")); },
     read(fd, buffer, offset, length, position, cb) {
       const f = open.get(fd);
-      const file = f && files.get(f.path);
+      const file = f?.file;
       if (!file) return cb(fail("EBADF"));
       const at = position ?? f.pos;
       file.slice(at, at + length).arrayBuffer().then((data) => {

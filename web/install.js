@@ -65,6 +65,7 @@ const STRINGS = {
     noSpace: "There may not be room: this browser offers about {free}, and Varu needs {size}.",
     keepNote: "Keep this page open and the screen on while it downloads. If it stops, open this page again and it carries on.",
     updateNote: "A newer version is ready. Only what changed is downloaded.",
+    replaceNote: "This browser keeps one country at a time: {region} replaces {installed}, saved here now.",
     back: "Back",
     next: "Next",
     install: "Install",
@@ -144,6 +145,7 @@ const STRINGS = {
     noSpace: "Ruumi ei pruugi jätkuda: brauser pakub umbes {free}, Varu vajab {size}.",
     keepNote: "Hoia see leht allalaadimise ajal avatuna ja ekraan sees. Kui see katkeb, ava leht uuesti ja see jätkab.",
     updateNote: "Uuem versioon on valmis. Alla laaditakse ainult see, mis muutus.",
+    replaceNote: "See brauser hoiab üht riiki korraga: {region} asendab siin praegu salvestatud riigi ({installed}).",
     back: "Tagasi",
     next: "Edasi",
     install: "Paigalda",
@@ -216,8 +218,8 @@ const CHOICES = [
   { id: "roads", key: "partRoads", icon: "navigation", needs: "map" },
 ];
 const STEPS = ["stepCountry", "stepInclude", "stepInstall"];
-const REGION = "ee";
-const BASE = `data/${REGION}/`;
+// The browser's languages, to choose its country (one whose first language it is).
+const spoken = (navigator.languages?.length ? navigator.languages : [navigator.language ?? ""]).map((l) => l.slice(0, 2));
 
 const $ = (id) => document.getElementById(id);
 const root = document.documentElement;
@@ -257,21 +259,30 @@ function drawIcons() {
 
 const s = {
   step: 1,
-  list: null, // data/<region>/files.json
+  regions: null, // data/regions.json: the countries, the first the default
+  region: null, // the one chosen
+  list: null, // its data/<region>/files.json
+  lists: {}, // region -> files.json, once fetched
   installed: null, // the saved drive's state, when an install finished
   free: null, // bytes this browser offers, if it says
   prompt: null, // the browser's own "install app" prompt
   without: new Set(), // the parts left out
   samples: [], // [time, bytes] of the last seconds, for the speed
 };
-const name = () => (s.list ? s.list.name[lang] ?? s.list.name.en : "");
+const regionName = (id) => {
+  const region = s.regions?.find((r) => r.id === id);
+  return region ? region.name[lang] ?? region.name.en : "";
+};
+const name = () => regionName(s.region);
 // What is left out, with what needs a part that is left out.
 const without = () => new Set([...s.without, ...CHOICES.filter((c) => c.needs && s.without.has(c.needs)).map((c) => c.id)]);
 const picked = () => PARTS.filter((part) => !without().has(part.choice));
 const bytes = (parts) => (s.list ? s.list.files.filter((f) => parts.some((part) => part.has(f.path))).reduce((n, f) => n + f.size, 0) : 0);
 const total = () => bytes(picked());
 const partSize = (part) => bytes([part]);
-const current = () => s.installed && s.list && s.installed.update === 0;
+// The saved region is the latest (s.installed.update is against its own list).
+const current = () => s.installed && s.lists[s.installed.region] && s.installed.update === 0;
+const replacing = () => s.installed && s.installed.region !== s.region;
 
 // ---------- drawing ----------
 
@@ -290,14 +301,20 @@ function draw() {
     return b;
   }));
   showTheme();
+  drawDone();
   if (!s.list) return;
 
-  // Step 1: the country.
-  $("regions").replaceChildren(el("li", { className: "card on" },
-    el("label", { className: "choice" },
-      el("input", { type: "radio", name: "region", checked: true }),
-      el("span", { className: "grow" }, el("strong", { textContent: name() })),
-      el("span", { className: "size", textContent: size(total()) }))));
+  // Step 1: the country. The chosen one's size is what is included.
+  $("regions").replaceChildren(...s.regions.map((region) => {
+    const on = region.id === s.region;
+    const radio = el("input", { type: "radio", name: "region", value: region.id, checked: on });
+    radio.addEventListener("change", () => choose(region.id));
+    return el("li", { className: `card${on ? " on" : ""}` },
+      el("label", { className: "choice" }, radio,
+        el("span", { className: "grow" }, el("strong", { textContent: regionName(region.id) })),
+        el("span", { className: "size", textContent: size(on ? total() : region.size) })));
+  }));
+  $("try-live").href = `live/${s.region}/`;
 
   // Step 2: what comes with it.
   $("contents").replaceChildren(
@@ -330,7 +347,9 @@ function draw() {
   const short = s.free !== null && s.free < total() * 1.05;
   $("space-box").hidden = !short;
   $("space").textContent = t("noSpace", { free: size(s.free ?? 0), size: size(total()) });
-  $("update-note").hidden = !s.installed;
+  $("update-note").hidden = !s.installed || replacing();
+  $("replace-box").hidden = !replacing();
+  if (replacing()) $("replace").textContent = t("replaceNote", { region: name(), installed: regionName(s.installed.region) || "Varu" });
 
   // "Your Varu", beside the steps on a wide screen.
   const fact = (iconName, label, value) => el("div", {}, icon(iconName), el("span", {}, el("dt", { textContent: t(label) }), el("dd", { textContent: value })));
@@ -349,7 +368,6 @@ function draw() {
       s.free === null ? null : el("span", { textContent: t("ofFree", { free: size(s.free) }) })));
 
   drawSteps();
-  drawDone();
 }
 
 function drawSteps() {
@@ -370,11 +388,12 @@ function drawSteps() {
 
 function drawDone() {
   if (!s.installed) return;
+  const region = regionName(s.installed.region) || "Varu";
   $("done-title").textContent = t("doneTitle");
   $("done-text").textContent = s.installed.built
-    ? t("doneMade", { region: name() || "Varu", date: date(s.installed.built) })
-    : t("doneText", { region: name() || "Varu" });
-  $("newer").hidden = $("update").hidden = !s.list || current();
+    ? t("doneMade", { region, date: date(s.installed.built) })
+    : t("doneText", { region });
+  $("newer").hidden = $("update").hidden = !s.lists[s.installed.region] || current();
 }
 
 // Shows one screen: "setup" (the steps), "progress", "done", "notice", "ios-first".
@@ -411,7 +430,7 @@ matchMedia("(prefers-color-scheme: dark)").addEventListener("change", showTheme)
 // ---------- storage ----------
 
 // What download.js, which keeps the saved files, says about them:
-// { installed, built, update (bytes a newer list would fetch) }.
+// { installed, region, built, update (bytes a newer list would fetch) }.
 function readInstalled(list = null) {
   return new Promise((resolve) => {
     const worker = new Worker("download.js");
@@ -424,6 +443,22 @@ function readInstalled(list = null) {
     worker.onerror = () => done(null);
     worker.postMessage({ status: true, list });
   });
+}
+
+const fetchJSON = (url) => fetch(url, { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+
+// A country's files.json, fetched the first time.
+const listOf = async (id) => (s.lists[id] ??= await fetchJSON(`data/${id}/files.json`));
+
+// Chooses a country. Stays with the one before if its list does not come.
+async function choose(id) {
+  const list = await listOf(id);
+  if (list) {
+    s.region = id;
+    s.list = list;
+  }
+  draw();
+  return list;
 }
 
 async function readFree() {
@@ -480,7 +515,7 @@ async function install() {
   const list = { ...s.list, files: [...s.list.files].sort((a, b) => order(a) - order(b)) };
   s.samples = [];
   const worker = new Worker("download.js");
-  worker.postMessage({ base: new URL(BASE, location.href).href, list, without: [...without()] });
+  worker.postMessage({ base: new URL(`data/${s.region}/`, location.href).href, list, without: [...without()] });
   let latest = null; // progress comes in per chunk; draw it once a frame
   worker.onmessage = async ({ data }) => {
     if ("done" in data) {
@@ -530,12 +565,21 @@ async function main() {
     location.replace("app/");
     return;
   }
-  s.list = await fetch(`${BASE}files.json`, { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
-  if (s.installed && s.list) s.installed = await readInstalled(s.list);
+  // The country: the one a link asks for (?region=, as from Varu online),
+  // else the one saved here, else the browser's language's, else the first.
+  s.regions = (await fetchJSON("data/regions.json"))?.regions ?? null;
+  const ids = s.regions?.map((r) => r.id) ?? [];
+  const asked = new URLSearchParams(location.search).get("region");
+  const own = spoken.map((code) => s.regions?.find((r) => r.languages?.[0] === code)?.id);
+  const first = [asked, s.installed?.region, ...own, ids[0]].find((id) => ids.includes(id));
+  if (first) await choose(first);
+  const mine = s.installed && ids.includes(s.installed.region) && await listOf(s.installed.region);
+  if (mine) s.installed = await readInstalled(mine);
   s.without = new Set(s.installed?.without ?? []);
   s.free = await readFree();
   draw();
-  if (s.installed) {
+  // Installed: what is saved, unless a link asked for another country.
+  if (s.installed && !(asked && asked === s.region && replacing())) {
     $("not-persisted").hidden = (await navigator.storage.persisted?.()) !== false;
     screen("done");
     return;
@@ -555,8 +599,15 @@ async function main() {
 $("next").addEventListener("click", () => { s.step++; drawSteps(); window.scrollTo(0, 0); });
 $("back").addEventListener("click", () => { s.step--; drawSteps(); window.scrollTo(0, 0); });
 $("install").addEventListener("click", install);
-$("update").addEventListener("click", () => { s.step = STEPS.length; draw(); screen("setup"); });
-$("change").addEventListener("click", () => { s.step = 2; draw(); screen("setup"); });
+// From what is saved: that country, whichever was chosen last.
+const again = async (step) => {
+  if (s.installed.region) await choose(s.installed.region);
+  s.step = step;
+  draw();
+  screen("setup");
+};
+$("update").addEventListener("click", () => again(STEPS.length));
+$("change").addEventListener("click", () => again(2));
 $("retry").addEventListener("click", () => location.reload());
 $("remove").addEventListener("click", async () => {
   if (!confirm(t("removeConfirm"))) return;
