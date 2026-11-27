@@ -441,6 +441,7 @@ class PlacesTests(unittest.TestCase):
             "a\t24.100\t56.950\t3\t\tBrīvības iela\t\tRīga\t\n",
             "a\t24.110\t56.950\t5\t\tBrīvības iela\t\tRīga\t\n",
             "a\t24.120\t56.950\t9\t\tBrīvības iela\t\tRīga\t\n",
+            "a\t24.1201\t56.9501\t9\t\tBrīvības iela\t\tRīga\t\n",       # the same address on an entrance
             "a\t25.000\t57.000\t\tKalnāji\t\t\t\tCēsu novads\n",       # a farmstead: housename only
             "a\t25.001\t57.001\t2\t\t\tMežmala\tMežmala\tCēsu novads\n",  # addr:place, city names itself
             "a\t24.101\t56.951\t7\t\tBrīvības iela\t\t\t\n",           # no area: the nearest settlement
@@ -448,17 +449,18 @@ class PlacesTests(unittest.TestCase):
             "p\t24.105\t56.949\tcity\tRīga\t605000\n",
             "p\t24.150\t56.960\tsuburb\tĀgenskalns\t\n",
             "p\t25.010\t57.010\tvillage\tVecpiebalga\t\n",
-            "p\t25.001\t57.001\thamlet\tMežmala\t\n",                    # the name of a derived area, but in another context
+            "p\t25.001\t57.001\thamlet\tMežmala\t\n",                    # the area its addresses name: one place, kept in their context
+            "p\t26.500\t57.500\thamlet\tMežmala\t\n",                    # far away: another place of that name
         ]
         contexts, records = build_osm_places(lines)
         names = [(kind, name, contexts[ctx], count) for kind, ctx, _, _, count, name in records]
         self.assertEqual(names, [
             ("p", "Cēsu novads", "", 2),
-            ("p", "Mežmala", "Cēsu novads", 1),
             ("p", "Rīga", "", 605000),  # the node replaces the area the addresses gave, with its population
             ("p", "Āgenskalns", "Rīga", 1),
             ("p", "Vecpiebalga", "", 1),
-            ("p", "Mežmala", "", 1),  # another place of that name
+            ("p", "Mežmala", "Cēsu novads", 1),
+            ("p", "Mežmala", "", 1),
             ("s", "Brīvības iela", "Rīga", 4),
             ("a", "Brīvības iela 3", "Rīga", 1),
             ("a", "Brīvības iela 5", "Rīga", 1),

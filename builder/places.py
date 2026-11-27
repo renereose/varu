@@ -213,6 +213,7 @@ def build_osm_places(lines) -> tuple[list[str], list[tuple]]:
     addresses = []
     groups: dict[tuple, list] = {}
     mentions: dict[str, int] = {}  # area name -> addresses that name it
+    seen = set()  # OpenStreetMap often has one address on a building and its entrance too
     for lon, lat, name, street, city, municipality in raw:
         if len(name.encode()) > 255:
             continue  # the launcher drops it
@@ -227,6 +228,9 @@ def build_osm_places(lines) -> tuple[list[str], list[tuple]]:
             near = settlements.nearest(lon, lat)
             parts = [near] if near else []
         ctx = _context_id(contexts, parts)
+        if (name, ctx) in seen:
+            continue
+        seen.add((name, ctx))
         if street:
             keys.append(("s", street, ctx))
         for key in keys:
@@ -236,15 +240,27 @@ def build_osm_places(lines) -> tuple[list[str], list[tuple]]:
         addresses.append((lon, lat, name, ctx, keys))
 
     # A place node that names an area the addresses already give takes its
-    # place: the node knows where the middle is and how many live there.
+    # place: the node knows where the middle is and how many live there. It
+    # keeps the area's context ("Sigulda, Siguldas novads"); the nearest one
+    # of its name within about 20 km is the same place.
+    derived: dict[str, list[tuple]] = {}
+    for key in groups:
+        if key[0] == "p":
+            derived.setdefault(key[1], []).append(key)
     areas, replaced = [], set()
     for lon, lat, value, name, population in nodes:
-        near = towns.nearest(lon, lat) if value in _QUARTERS else None
-        ctx = _context_id(contexts, [near] if near else [])
-        if ("p", name, ctx) in replaced:
-            continue  # two nodes of one name and context
-        if ("p", name, ctx) in groups:
-            replaced.add(("p", name, ctx))
+        def gap(key):
+            g = groups[key]
+            return (g[0] / g[2] - lon) ** 2 + (g[1] / g[2] - lat) ** 2
+        same = min(derived.get(name, ()), key=gap, default=None)
+        if same is not None and gap(same) < 0.2 ** 2:
+            if same in replaced:
+                continue  # two nodes for one place
+            replaced.add(same)
+            ctx = same[2]
+        else:
+            near = towns.nearest(lon, lat) if value in _QUARTERS else None
+            ctx = _context_id(contexts, [near] if near else [])
         areas.append(("p", ctx, lon, lat, max(population, mentions.get(name, 0), 1), name))
 
     return list(contexts), _assemble(addresses, groups, areas, replaced)
