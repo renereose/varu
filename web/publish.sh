@@ -3,9 +3,10 @@
 #
 #   sh web/publish.sh build/web-site v0.1.12
 #
-# The data sites beside it (build/web-site-data-1, -2, …) go first, each
-# to its own repository (varu-data-1, …, created when missing), so the
-# main site never names a part that is not up yet. Each gh-pages branch is
+# The data sites beside it (build/web-site-lv, build/web-site-fi-2, …) go
+# first, each to its own repository (varu-lv, varu-fi-2, …, created when
+# missing), so the main site never names a part that is not
+# up yet. Each gh-pages branch is
 # replaced by a single commit holding just its site, so old maps do not
 # pile up. Pages is turned on for that branch the first time; GitHub then
 # serves a repository's site at https://<owner>.github.io/<repo>/.
@@ -45,15 +46,16 @@ built() {
   exit 1
 }
 
-n=1
-while [ -d "$site-data-$n" ]; do
-  data="$owner/varu-data-$n"
+for dir in "$site"-*; do
+  # A data site: no page of its own (build.sh).
+  [ -f "$dir/.nojekyll" ] && [ ! -f "$dir/index.html" ] || continue
+  name=varu-${dir#"$site"-}
+  data="$owner/$name"
   gh repo view "$data" >/dev/null 2>&1 ||
     gh repo create "$data" --public -d "Map and road data for Varu's web app (https://github.com/$slug)" >/dev/null
-  push "$site-data-$n" "$data" "$(printf '%s' "$origin" | sed "s|/[^/]*\$|/varu-data-$n.git|")"
+  push "$dir" "$data" "$(printf '%s' "$origin" | sed "s|/[^/]*\$|/$name.git|")"
   built "$data"
-  echo "Published data site $n: https://$owner.github.io/varu-data-$n/"
-  n=$((n + 1))
+  echo "Published data site: https://$owner.github.io/$name/"
 done
 
 push "$site" "$slug" "$origin"

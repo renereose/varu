@@ -159,7 +159,7 @@ After the release, the web app is built from every country's drive
 and published on GitHub Pages (`web/publish.sh`): the `gh-pages` branch is
 replaced by one commit with just the site, and GitHub serves it at
 https://renereose.github.io/varu/. The parts that do not fit there go to
-the data sites `varu-data-1`, `varu-data-2`, … (see
+data sites named after each country, `varu-lv`, `varu-fi-2`, … (see
 [The web app](#the-web-app)). GitHub publishes each push with its own
 "pages build and deployment" job; there is no workflow file in this
 repository.
@@ -237,15 +237,15 @@ added to the home screen.
   48 MB are split into parts, since GitHub Pages refuses files over
   100 MB, and `files.json` lists every file with its size and hash.
 - GitHub Pages also refuses a site over 1 GB, and the four countries come
-  to about 3.7 GB. So the parts that do not fit in the main site (900 MB)
-  go to `site-data-1/`, `site-data-2/`, … beside it (950 MB each), filled
-  in order, country by country. Each is published as its own Pages site,
-  from the repository `varu-data-1`, `varu-data-2`, …, which GitHub serves
-  at https://renereose.github.io/varu-data-1/: the same origin as the app,
-  so it reads them at `../varu-data-1/` with no CORS. `files.json` names
-  them in `sites` and, for a file with parts outside the main site, says
-  in `at` which site holds each part. The small files and all of the first
-  country stay in the main site.
+  to about 3.7 GB. So the main site (900 MB) holds the small files and the
+  first country; each other country's parts go to data sites of its own
+  beside it, `site-lv/`, `site-fi/`, `site-fi-2/`, … (950 MB each). Each is
+  published as its own Pages site, from the repository `varu-lv`,
+  `varu-fi`, `varu-fi-2`, …, which GitHub serves at
+  https://renereose.github.io/varu-lv/: the same origin as the app, so it
+  reads them at `../varu-lv/` with no CORS. A country's `files.json` names
+  its sites in `sites` and, for a file with parts outside the main site,
+  says in `at` which site holds each part.
 - The launcher itself runs in the browser: `launcher/wasm.go` builds it for
   `GOOS=js`, and `sw.js` gives Go a small read-only file system over the
   saved files. Directions, address search and the map are the same code as
@@ -320,7 +320,7 @@ persistent storage and says when it was not granted.
 To try it: `sh web/build.sh /tmp/site/varu dev build/ee build/lv`, then
 `python3 -m http.server -d /tmp/site 8730` and open
 `http://localhost:8730/varu/` (a service worker needs HTTPS or localhost).
-With data sites (`/tmp/site/varu-data-1/` …) the same parent folder serves
+With data sites (`/tmp/site/varu-lv/` …) the same parent folder serves
 them at the same relative path as on GitHub Pages. `live/` needs a server
 that answers Range requests, as GitHub Pages does; Python's doesn't.
 
