@@ -152,6 +152,13 @@ def step_pois(ctx: Context, *, refresh: bool = False) -> None:
         raise StepError("some place layers could not be fetched:\n  " + "\n  ".join(failures))
 
 
+def _field(source: dict, path: str):
+    """source["name"]["fi"] for "name.fi"; None when any step is missing."""
+    for key in path.split("."):
+        source = source.get(key) if isinstance(source, dict) else None
+    return source
+
+
 def official_to_geojson(payload: dict, poi: PoiSpec, bbox: tuple[float, float, float, float] | None) -> dict:
     """Points from an official list, with the fields the region file maps."""
     features = []
@@ -163,7 +170,8 @@ def official_to_geojson(payload: dict, poi: PoiSpec, bbox: tuple[float, float, f
         if bbox and not (bbox[0] <= lon <= bbox[2] and bbox[1] <= lat <= bbox[3]):
             continue
         source = feature.get("properties") or {}
-        props = {key: str(source[field]) for key, field in poi.properties.items() if source.get(field) not in (None, "")}
+        props = {key: str(value) for key, field in poi.properties.items()
+                 if (value := _field(source, field)) not in (None, "")}
         features.append({
             "type": "Feature", "id": f"{poi.id}/{feature.get('id', i)}",
             "geometry": {"type": "Point", "coordinates": [round(lon, 6), round(lat, 6)]},
@@ -184,6 +192,15 @@ def fetch_pois(endpoint: str, country_code: str, poi: PoiSpec, languages: tuple[
                 break
             payload["features"] += page["features"]
             payload["properties"] = page.get("properties")
+        # A list a page at a time with a link to the next, each with a location
+        # point (Helsinki's Service Map), rather than GeoJSON.
+        if "results" in payload:
+            results = payload["results"]
+            while payload.get("next"):
+                payload = json.loads(fetch_bytes(payload["next"]))
+                results += payload["results"]
+            payload = {"features": [{"id": r.get("id"), "geometry": r.get("location"), "properties": r}
+                                    for r in results]}
         return official_to_geojson(payload, poi, bbox)
     body = urllib.parse.urlencode({"data": overpass_query(country_code, poi.tags, bbox)}).encode()
     payload = json.loads(fetch_bytes(endpoint, data=body, timeout=360))

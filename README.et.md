@@ -31,7 +31,7 @@ veebikaardid, otsing, uudised. **Varu** hoiab kõige vajalikuma sinu enda
 seadmetes, nii et see töötab täiesti ilma internetita:
 
 - 🗺️ **Sinu riigi või mitme riigi kaart**: Eesti, Läti, Leedu, Soome. Kodu ümber tänavate täpsusega, iga riik tervikuna reisimiseks.
-- 🛡️ **Avalikud varjumiskohad**: kõik Eesti Päästeameti 303 varjumiskohta ja Leedu ametlikud varjumiskohad, lisaks haiglad, apteegid, joogivesi, tanklad, toidupoed, politsei ja muu.
+- 🛡️ **Avalikud varjumiskohad**: Eesti, Läti ja Leedu ametlikud nimekirjad ning Helsingi avalikud varjendid, lisaks haiglad, apteegid, joogivesi, tanklad, toidupoed, politsei ja muu.
 - 🔎 **Otsing**: linnad, külad, tänavad ja majaaadressid kõigis valitud riikides.
 - 🧭 **Teejuhised**: jalgsi või autoga, ka üle piiri ja „vii mind lähimasse varjumiskohta, mööda teid”.
 - 📍 **Juhised teel** telefonis: järgmine pööre, tänava nimi ja kui palju on jäänud.
@@ -254,7 +254,7 @@ Varu avaneb avalehega. Arvutis viib ülemine riba **Kaardile**,
 **Raamatukokku** ja **Hädaolukorra juhendisse**, telefonis on need all
 vahekaartidena. Paneelil **Hädaolukorras** on **Helista 112**, **Lähim
 varjumiskoht** (kaart koos teekonnaga lähimasse avalikku varjumiskohta;
-Eestis ja Leedus) ja
+Soomes ainult Helsingi ja Kauniaineni omadesse) ja
 **Mida teha kohe** (hädaolukorra juhend). Allpool on näha, mis selles seadmes
 on, ja kaardiandmete kuupäev, et teaksid, kui värsked need on. Otsingukast
 otsib kõigist raamatukogu raamatutest.
@@ -307,9 +307,11 @@ Kui seadmes on mitu riiki, on igal oma juhend: juhendi lehel valib lüliti
 - **Kaardikihid** (arvutis küljel, telefonis all) näitab, mida kaardil kuvada
   saab: varjumiskohad, haiglad, joogivesi ja muu. Lülita kiht sisse, et see
   nähtavale tuua, ja puuduta täppi, et näha koha nime ja aadressi. Avalikud
-  varjumiskohad on Eesti (Päästeameti nimekiri) ja Leedu (tuletõrje- ja
-  päästeameti varjumiskohad ja kollektiivse kaitse ehitised) kaardil. Läti ja
-  Soome ei avalda varjumiskohtade avatud nimekirja, nii et nende kaardil neid pole.
+  varjumiskohad on Eesti (Päästeameti nimekiri), Läti (tuletõrje- ja
+  päästeteenistuse nimekiri, sama mis 112.lv-s) ja Leedu (tuletõrje- ja
+  päästeameti varjumiskohad ja kollektiivse kaitse ehitised) kaardil. Soome
+  üleriigilist nimekirja ei avalda, nii et seal on kaardil ainult Helsingi ja
+  Kauniaineni avalikud varjendid.
 - **Leia lähim** (otsingukasti all) leiab lähima varjumiskoha, haigla,
   joogivee või apteegi **mööda teid**, mitte linnulennult, nii et jõgi või meri
   ei saada sind pikka ringi tegema. Iga sisse lülitatud kiht saab sinna ka
@@ -607,6 +609,8 @@ pärit koopia ei saa äppi asendada.
 |---|---|---|
 | Kaart, kohad, teed | © [OpenStreetMapi](https://www.openstreetmap.org/copyright) kaastöötajad, aluskaart [Protomaps](https://protomaps.com) | ODbL |
 | Avalikud varjumiskohad (Eesti) | Päästeamet, Maa- ja Ruumiameti kaudu | Maa- ja Ruumiameti avaandmed |
+| Varjumiskohad (Läti) | VUGD (Läti tuletõrje- ja päästeteenistus), [112.lv](https://www.112.lv) varjumiskohtade kaart | litsentsi pole märgitud |
+| Avalikud varjendid (Helsingi, Kauniainen) | [Helsingi piirkonna teenuskaardi liidesed](https://hri.fi/data/en/dataset/paakaupunkiseudun-palvelukartan-rest-rajapinta) | CC BY 4.0 |
 | Varjumiskohad ja kollektiivse kaitse ehitised (Leedu) | PAGD (Leedu tuletõrje- ja päästeamet) ja Valstybės duomenų agentūra, [open.geodata.gov.lt](https://open.geodata.gov.lt) kaudu | CC BY 4.0 |
 | Aadressid, tänavad, asulad (Eesti) | Maa- ja Ruumiamet, [aadressiandmete süsteem (ADS)](https://geoportaal.maaamet.ee/est/ruumiandmed/aadressiandmed-p112.html) | avaandmed |
 | Aadressid, tänavad, asulad (Läti, Leedu, Soome) | © [OpenStreetMapi](https://www.openstreetmap.org/copyright) kaastöötajad | ODbL |

@@ -176,6 +176,22 @@ class OverpassTests(unittest.TestCase):
             out = fetch_pois("", "LT", poi, ("lt",))
         self.assertEqual([f["properties"]["name"] for f in out["features"]], ["P1", "P2", "P3", "P4"])
 
+    def test_official_paged_list(self):
+        poi = parse_region({"id": "x", "country_code": "FI", "pois": [{
+            "id": "shelter", "geojson": "https://example.org/unit/?service=1",
+            "properties": {"name": "name.fi", "addr:city": "municipality"}}]}).pois[0]
+        unit = lambda i: {"id": i, "name": {"fi": f"Suoja {i}"}, "municipality": "helsinki",
+                          "location": {"type": "Point", "coordinates": [24.9, 60.2]}}
+        pages = {
+            "https://example.org/unit/?service=1": {"next": "https://example.org/unit/?page=2", "results": [unit(1)]},
+            "https://example.org/unit/?page=2": {"next": None, "results": [unit(2), {"id": 3, "location": None}]},
+        }
+        with mock.patch("builder.data.fetch_bytes", lambda url, **_: json.dumps(pages[url]).encode()):
+            out = fetch_pois("", "FI", poi, ("fi",))
+        self.assertEqual([(f["id"], f["properties"]) for f in out["features"]], [
+            ("shelter/1", {"name": "Suoja 1", "addr:city": "helsinki"}),
+            ("shelter/2", {"name": "Suoja 2", "addr:city": "helsinki"})])
+
     def test_query_clipped_to_map(self):
         query = overpass_query("EE", ("amenity=pharmacy",), (22.42, 58.22, 22.56, 58.29))
         self.assertIn('nwr["amenity"="pharmacy"](area.region)(58.22,22.42,58.29,22.56);', query)

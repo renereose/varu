@@ -34,7 +34,8 @@ class PoiSpec:
     label: dict[str, str]
     default: bool = False
     # Instead of OpenStreetMap tags: an official list served as GeoJSON points
-    # in WGS84, and which of its fields become the popup's name, address ...
+    # in WGS84 (or a paged list of items with a "location" point), and which
+    # of its fields ("name.fi" for a nested one) become the popup's name, address ...
     geojson: str | None = None
     properties: dict[str, str] = field(default_factory=dict)
 

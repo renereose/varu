@@ -9,6 +9,7 @@ guides = "fi"
 attribution = [
   "Map data © OpenStreetMap contributors (ODbL). Basemap by Protomaps.",
   "Library content from Wikipedia and other projects, under their own licences (mostly CC BY-SA).",
+  "Public shelters: Helsinki metropolitan area Service Map APIs, cities of Helsinki and Kauniainen (CC BY 4.0).",
 ]
 
 [name]
@@ -39,6 +40,16 @@ osm = true
 # --- Places shown as map layers --------------------------------------------------
 # Each layer is one or more OpenStreetMap tags ("key=value"); an object matching
 # any of them is included.
+
+[[pois]]
+id = "shelter"
+color = "#4e342e"
+default = true
+label = { en = "Public shelters (Helsinki, Kauniainen)", fi = "Yleiset väestönsuojat (Helsinki, Kauniainen)" }
+# There is no national list; Helsinki's Service Map has the public (815) and
+# shared (808) rock shelters of Helsinki and Kauniainen.
+geojson = "https://api.hel.fi/servicemap/v2/unit/?service=815,808&page_size=200&only=name,location,street_address"
+properties = { name = "name.fi", "addr:street" = "street_address.fi" }
 
 [[pois]]
 id = "hospital"

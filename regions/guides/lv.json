@@ -219,7 +219,8 @@
           "url": "https://vugd.gov.lv/lv/media/1351/download"
         }
       ],
-      "radio": true
+      "radio": true,
+      "map": "shelter"
     },
     {
       "id": "shelter",
@@ -232,7 +233,7 @@
           "Ārā meklējiet aizsegu vai zemu vietu, piemēram, grāvi vai tuneli; ja tādas nav, gulieties zemē un aizsargājiet galvu.",
           "Automašīna nav patvertne.",
           "Netuvojieties droniem vai to atlūzām un nefotografējiet tos – zvaniet 112.",
-          "Publiskās patvertnes atradīsiet 112.lv kartē un lietotnē „112 Latvija”; lietotnes patvertņu karte darbojas arī bez interneta.",
+          "Publiskās patvertnes ir kartē – tās pašas, kas 112.lv kartē un lietotnē „112 Latvija”.",
           "Palieciet patvērumā, līdz oficiāli paziņots, ka briesmas ir garām."
         ]
       },
@@ -245,7 +246,7 @@
           "Outdoors, find cover or low ground such as a ditch or underpass; if there is none, lie flat and protect your head.",
           "A car is not a shelter.",
           "Don't approach or photograph drones or debris – call 112.",
-          "Find public shelters on the 112.lv map and in the 112 Latvija app; the app's shelter map also works offline.",
+          "Public shelters are on the map – the same ones as on 112.lv and in the 112 Latvija app.",
           "Stay sheltered until the official all-clear."
         ]
       },
@@ -274,7 +275,8 @@
           "title": "LV portāls – Lietotnē „112 Latvija” tagad pieejama informācija par tuvākajām patvertnēm (2025)",
           "url": "https://lvportals.lv/dienaskartiba/376460-lietotne-112-latvija-tagad-pieejama-informacija-par-tuvakajam-patvertnem-2025"
         }
-      ]
+      ],
+      "map": "shelter"
     },
     {
       "id": "evacuation",

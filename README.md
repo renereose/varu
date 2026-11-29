@@ -31,7 +31,7 @@ working: online maps, search, the news. **Varu** keeps the essentials on your
 own devices, so they work with no internet at all:
 
 - 🗺️ **A map of your country, or of several**: Estonia, Latvia, Lithuania, Finland. Street level around your home, the whole of each country for travel.
-- 🛡️ **Public shelters**: all 303 of Estonia's Rescue Board shelters and Lithuania's official shelters, plus hospitals, pharmacies, drinking water, fuel, food stores, police and more.
+- 🛡️ **Public shelters**: the official lists of Estonia, Latvia and Lithuania, and Helsinki's public shelters, plus hospitals, pharmacies, drinking water, fuel, food stores, police and more.
 - 🔎 **Search**: towns, villages, streets and house addresses across every country you chose.
 - 🧭 **Directions**: walking or driving, across borders too, and "take me to the nearest shelter, by road".
 - 📍 **Live directions** on a phone: the next turn, the street name, how far is left.
@@ -254,8 +254,8 @@ other countries may be too much for an older phone's browser.
 Varu opens to its start page. On a computer the bar at the top leads to the
 **Map**, the **Library** and the **Emergency guide**; on a phone they are tabs
 at the bottom. The **In an emergency** panel has **Call 112**, **Nearest
-shelter** (the map, with the route to the closest public shelter; in Estonia
-and Lithuania) and **What
+shelter** (the map, with the route to the closest public shelter; in Finland
+only Helsinki's and Kauniainen's) and **What
 to do now** (the emergency guide). Below: what is on this device, and the date
 of the map data, so you know how fresh it is. The search box looks through
 every book in the library.
@@ -311,9 +311,11 @@ With several countries on the device, each has its own guide: the
 - **Map layers** (down the side on a computer, at the bottom on a phone) lists
   what the map can show: shelters, hospitals, water and more. Switch one on to
   show it, and tap a dot for its name and address. Public shelters are on
-  the maps of Estonia (the Rescue Board's list) and Lithuania (the Fire and
-  Rescue Department's shelters and collective protection buildings). Latvia
-  and Finland publish no open list of shelters, so their maps have none.
+  the maps of Estonia (the Rescue Board's list), Latvia (the State Fire and
+  Rescue Service's list, as on 112.lv) and Lithuania (the Fire and Rescue
+  Department's shelters and collective protection buildings). Finland
+  publishes no national list, so its map has only the public shelters of
+  Helsinki and Kauniainen.
 - **Find nearest** (under the search box) finds the closest shelter, hospital,
   water or pharmacy **by road**, not in a straight line, so a river or the sea
   doesn't send you the long way round. A layer you switch on gets a button
@@ -611,6 +613,8 @@ anywhere else can't replace the app.
 |---|---|---|
 | Map, places, roads | © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, basemap by [Protomaps](https://protomaps.com) | ODbL |
 | Public shelters (Estonia) | Päästeamet (Estonian Rescue Board), via Maa- ja Ruumiamet | Land Board open data |
+| Shelters (Latvia) | VUGD (State Fire and Rescue Service), the shelter map of [112.lv](https://www.112.lv) | no licence stated |
+| Public shelters (Helsinki, Kauniainen) | [Helsinki metropolitan area Service Map APIs](https://hri.fi/data/en/dataset/paakaupunkiseudun-palvelukartan-rest-rajapinta) | CC BY 4.0 |
 | Shelters and collective protection buildings (Lithuania) | PAGD (Fire and Rescue Department) and Valstybės duomenų agentūra, via [open.geodata.gov.lt](https://open.geodata.gov.lt) | CC BY 4.0 |
 | Addresses, streets, towns (Estonia) | Maa- ja Ruumiamet (Land and Spatial Development Board), [address data system](https://geoportaal.maaamet.ee/eng/spatial-data/address-data-p313.html) | open data |
 | Addresses, streets, towns (Latvia, Lithuania, Finland) | © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors | ODbL |

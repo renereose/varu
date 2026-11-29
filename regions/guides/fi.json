@@ -226,7 +226,7 @@
           "Jos olet autossa, jätä se niin, ettei se estä hälytysajoneuvoja, ja mene sisälle.",
           "Jos näet maastossa droonin, siirry mahdollisuuksien mukaan alemmas, esimerkiksi ojaan tai notkoon.",
           "Väestönsuojat otetaan käyttöön vain pelastusviranomaisen määräyksestä. Niiden tunnus on sininen tasasivuinen kolmio oranssilla pohjalla.",
-          "Oman väestönsuojasi löydät taloyhtiön pelastussuunnitelmasta tai kunnalta – valtakunnallista karttaa ei ole. Jos et ehdi suojaan muutamassa minuutissa, suojaudu sisälle.",
+          "Oman väestönsuojasi löydät taloyhtiön pelastussuunnitelmasta tai kunnalta – valtakunnallista karttaa ei ole, ja kartalla ovat vain Helsingin ja Kauniaisen yleiset väestönsuojat. Jos et ehdi suojaan muutamassa minuutissa, suojaudu sisälle.",
           "Ota mukaan henkilöllisyystodistus, lääkkeet, puhelin, vähän käteistä ja juotavaa. Lemmikit jäävät kotiin; alkoholi, aseet ja lämpöä tuottavat laitteet ovat kiellettyjä."
         ]
       },
@@ -239,7 +239,7 @@
           "If you're in a car, leave it where it won't block emergency vehicles and go indoors.",
           "If you see a drone while out in the open, move lower if you can, into a ditch or hollow.",
           "Civil defence shelters open only on the rescue authority's order. Their sign is a blue equilateral triangle on an orange background.",
-          "Your shelter is listed in your building's emergency plan or by your municipality – there is no national map. If you can't reach one within a few minutes, shelter indoors.",
+          "Your shelter is listed in your building's emergency plan or by your municipality – there is no national map, and the map shows only Helsinki's and Kauniainen's public shelters. If you can't reach one within a few minutes, shelter indoors.",
           "Take ID, your medicines, phone, some cash and drinks. Pets stay at home; alcohol, weapons and heat-producing devices are not allowed."
         ]
       },

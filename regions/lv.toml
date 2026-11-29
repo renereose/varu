@@ -9,6 +9,7 @@ guides = "lv"
 attribution = [
   "Map data © OpenStreetMap contributors (ODbL). Basemap by Protomaps.",
   "Library content from Wikipedia and other projects, under their own licences (mostly CC BY-SA).",
+  "Shelters: State Fire and Rescue Service (VUGD), the shelter map of 112.lv.",
 ]
 
 [name]
@@ -39,6 +40,15 @@ osm = true
 # --- Places shown as map layers --------------------------------------------------
 # Each layer is one or more OpenStreetMap tags ("key=value"); an object matching
 # any of them is included.
+
+[[pois]]
+id = "shelter"
+color = "#4e342e"
+default = true
+label = { en = "Shelters", lv = "Patvertnes" }
+# VUGD's list, the one on 112.lv and in the 112 Latvija app (Interior Ministry's ArcGIS).
+geojson = "https://services9.arcgis.com/f2QOaaoX08g1sAc2/arcgis/rest/services/PatvertnesDati_view/FeatureServer/0/query?where=1%3D1&outFields=*&outSR=4326&f=geojson"
+properties = { name = "ekasgalvlietosanasveids", "addr:street" = "ielasnosaukums", "addr:housenumber" = "ekasnumurs", "addr:city" = "pilsetasvaiapdzvietasnosaukums" }
 
 [[pois]]
 id = "hospital"

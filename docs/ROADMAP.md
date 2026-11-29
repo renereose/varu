@@ -51,8 +51,11 @@ A first build on a normal internet connection will settle these:
       guide page), and directions across borders, joined where neighbouring
       road networks share nodes (ee–lv, lv–lt, the Tallinn–Helsinki ferry).
 - [ ] A low-zoom map of the rest of Europe.
-- [ ] Shelter lists for Latvia (112.lv shows one, with no reuse terms) and
-      Finland (no national list is published).
+- [x] Shelters for Latvia (VUGD's list behind 112.lv, 786) and Finland
+      (Helsinki's Service Map: the public shelters of Helsinki and
+      Kauniainen; there is no national list).
+- [ ] Ask VUGD to confirm Latvia's shelter list may be reused: it states
+      no licence.
 
 ## 3. Viewer
 
