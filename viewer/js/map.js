@@ -130,6 +130,7 @@ function startMap(mapInfo) {
   // Remembered so a delayed ?nearest does not switch tracking off by pressing the button again.
   geolocate.on("trackuserlocationstart", () => { tracking = true; });
   geolocate.on("trackuserlocationend", () => { tracking = false; });
+  reviveLocate(map);
   map.addControl(new maplibregl.ScaleControl({ unit: "metric" }), "bottom-left");
 
   let failed = false;
@@ -209,10 +210,7 @@ function setUpPois(map, geolocate) {
         chip.style.setProperty("--poi", row.poi.color);
         chip.setAttribute("aria-label", `${t(lang, "nearest")}: ${row.label}`);
         chip.append(icon(POI_ICONS[row.poi.id] ?? "pin"), row.label);
-        chip.addEventListener("click", () => {
-          map.fire("userroute");
-          showNearest(row);
-        });
+        chip.addEventListener("click", () => showNearest(row));
         return chip;
       }));
     document.getElementById("nearest-box").hidden = chips.children.length === 0;
@@ -290,7 +288,23 @@ function setUpMore(count) {
   more.addEventListener("click", () => show(!sheet.classList.contains("all")));
 }
 
-// Waits for the first position fix (up to 8 s), then asks for the nearest.
+// MapLibre's location button switches itself off for good once location is
+// refused. Switch it back on when it is allowed again: the permission
+// changes, or the person comes back from the settings.
+function reviveLocate(map) {
+  const revive = () => navigator.permissions?.query({ name: "geolocation" }).then((status) => {
+    status.onchange = revive;
+    const button = map.getContainer().querySelector(".maplibregl-ctrl-geolocate");
+    if (status.state === "denied" || !button?.disabled) return;
+    button.disabled = false;
+    button.title = t(lang, "findMyLocation");
+    button.setAttribute("aria-label", button.title);
+  }).catch(() => {});
+  revive();
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) revive(); });
+}
+
+// Shows your position and asks for the nearest (which waits for a position itself).
 async function openNearest(map, geolocate, row, showNearest) {
   const { poi, toggle } = row;
   if (!toggle.checked) {
@@ -304,25 +318,8 @@ async function openNearest(map, geolocate, row, showNearest) {
     if (!bounds.isEmpty()) map.fitBounds(bounds, { padding: 60, maxZoom: 15, duration: 0 });
     return;
   }
-  // Any route the person starts meanwhile (Nearest, Route here, Start here) wins.
-  let cancelled = false;
-  const cancel = () => { cancelled = true; };
-  map.once("userroute", cancel);
-  const located = new Promise((resolve) => {
-    const done = () => {
-      clearTimeout(timer);
-      for (const type of ["geolocate", "error", "outofmaxbounds"]) geolocate.off(type, done);
-      map.off("userroute", done);
-      resolve();
-    };
-    const timer = setTimeout(done, 8000);
-    for (const type of ["geolocate", "error", "outofmaxbounds"]) geolocate.on(type, done);
-    map.on("userroute", done);
-  });
   if (!tracking) geolocate.trigger();
-  await located;
-  map.off("userroute", cancel);
-  if (!cancelled) showNearest(row);
+  showNearest(row);
 }
 
 
