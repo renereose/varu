@@ -139,8 +139,8 @@ class OverpassTests(unittest.TestCase):
     def test_query(self):
         query = overpass_query("EE", ("amenity=hospital", "healthcare=hospital"))
         self.assertIn('area["ISO3166-1"="EE"][admin_level=2]->.region;', query)
-        self.assertIn('nwr["amenity"="hospital"](area.region);', query)
-        self.assertIn('nwr["healthcare"="hospital"](area.region);', query)
+        self.assertIn('nwr["amenity"="hospital"]["access"!~"^(private|no)$"](area.region);', query)
+        self.assertIn('nwr["healthcare"="hospital"]["access"!~"^(private|no)$"](area.region);', query)
         self.assertIn("out center tags;", query)
 
     def test_official_list(self):
@@ -194,7 +194,7 @@ class OverpassTests(unittest.TestCase):
 
     def test_query_clipped_to_map(self):
         query = overpass_query("EE", ("amenity=pharmacy",), (22.42, 58.22, 22.56, 58.29))
-        self.assertIn('nwr["amenity"="pharmacy"](area.region)(58.22,22.42,58.29,22.56);', query)
+        self.assertIn('nwr["amenity"="pharmacy"]["access"!~"^(private|no)$"](area.region)(58.22,22.42,58.29,22.56);', query)
 
     def test_conversion(self):
         payload = {"elements": [

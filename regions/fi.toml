@@ -51,6 +51,14 @@ label = { en = "Public shelters (Helsinki, Kauniainen)", fi = "Yleiset väestön
 geojson = "https://api.hel.fi/servicemap/v2/unit/?service=815,808&page_size=200&only=name,location,street_address"
 properties = { name = "name.fi", "addr:street" = "street_address.fi" }
 
+# The rest, mapped by volunteers in OpenStreetMap: mixed quality (some are old or
+# closed), so off by default and not used for "Nearest shelter".
+[[pois]]
+id = "shelter-osm"
+tags = ["shelter_type=bomb_shelter", "bunker_type=bomb_shelter", "emergency=shelter"]
+color = "#8d6e63"
+label = { en = "Shelters mapped by volunteers (OpenStreetMap)", fi = "Vapaaehtoisten kartoittamat väestönsuojat (OpenStreetMap)" }
+
 [[pois]]
 id = "hospital"
 tags = ["amenity=hospital"]

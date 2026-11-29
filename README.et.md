@@ -311,7 +311,9 @@ Kui seadmes on mitu riiki, on igal oma juhend: juhendi lehel valib lüliti
   päästeteenistuse nimekiri, sama mis 112.lv-s) ja Leedu (tuletõrje- ja
   päästeameti varjumiskohad ja kollektiivse kaitse ehitised) kaardil. Soome
   üleriigilist nimekirja ei avalda, nii et seal on kaardil ainult Helsingi ja
-  Kauniaineni avalikud varjendid.
+  Kauniaineni avalikud varjendid ning vaikimisi välja lülitatud kiht
+  vabatahtlike poolt OpenStreetMapi kantud varjenditega, mis võivad olla
+  vanad või suletud.
 - **Leia lähim** (otsingukasti all) leiab lähima varjumiskoha, haigla,
   joogivee või apteegi **mööda teid**, mitte linnulennult, nii et jõgi või meri
   ei saada sind pikka ringi tegema. Iga sisse lülitatud kiht saab sinna ka

@@ -87,10 +87,11 @@ def overpass_query(country_code: str, tags: tuple[str, ...], bbox: tuple[float, 
     """Places in the country and, when a bbox is given, inside the map area too."""
     # Overpass wants (south, west, north, east); region files use west, south, east, north.
     box = f"({bbox[1]:g},{bbox[0]:g},{bbox[3]:g},{bbox[2]:g})" if bbox else ""
+    # Places marked private or no access are left out: nobody can count on them.
     clauses = []
     for tag in tags:
         key, value = tag.split("=", 1)
-        clauses.append(f'  nwr["{key}"="{value}"](area.region){box};')
+        clauses.append(f'  nwr["{key}"="{value}"]["access"!~"^(private|no)$"](area.region){box};')
     return (
         f"[out:json][timeout:{timeout}];\n"
         f'area["ISO3166-1"="{country_code}"][admin_level=2]->.region;\n'

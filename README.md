@@ -315,7 +315,8 @@ With several countries on the device, each has its own guide: the
   Rescue Service's list, as on 112.lv) and Lithuania (the Fire and Rescue
   Department's shelters and collective protection buildings). Finland
   publishes no national list, so its map has only the public shelters of
-  Helsinki and Kauniainen.
+  Helsinki and Kauniainen, plus a layer that's off by default: shelters
+  mapped by volunteers in OpenStreetMap, which may be old or closed.
 - **Find nearest** (under the search box) finds the closest shelter, hospital,
   water or pharmacy **by road**, not in a straight line, so a river or the sea
   doesn't send you the long way round. A layer you switch on gets a button
