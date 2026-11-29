@@ -1250,12 +1250,19 @@ function renderJob(job) {
     $("bar").firstElementChild.style.width = `${(100 * job.done) / (job.total || 1)}%`;
     $("current").textContent = what(job.current);
     $("amount").textContent = t("of", { done: size(job.done), total: size(job.total) });
-    // Parts before the running one are done; it runs them in order.
+    // Parts before the running one are done; it runs them in order. One line
+    // per kind of part: several countries each bring an app, road data, ….
     const items = job.items ?? [];
     const now = items.findIndex((it) => it.kind === job.current?.kind && it.title === job.current?.title);
-    $("parts").replaceChildren(...items.map((it, i) => {
-      const li = el("li", {}, el("span", { className: "mark" }, i < now ? icon("check") : null), what(it));
-      li.dataset.state = i < now ? "done" : i === now ? "now" : "next";
+    const lines = new Map();
+    items.forEach((it, i) => {
+      const state = i < now ? "done" : i === now ? "now" : "next";
+      const seen = lines.get(what(it));
+      lines.set(what(it), !seen || seen === state ? state : "now");
+    });
+    $("parts").replaceChildren(...[...lines].map(([text, state]) => {
+      const li = el("li", {}, el("span", { className: "mark" }, state === "done" ? icon("check") : null), text);
+      li.dataset.state = state;
       return li;
     }));
     return;
