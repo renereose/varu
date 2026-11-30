@@ -34,14 +34,28 @@ A first build on a normal internet connection will settle these:
       checked against the books in every release.
 - [x] "In an emergency": steps for 13 situations, a home-supplies checklist
       and a family plan, written for Varu from official Estonian guidance with
-      the sources named (viewer/guides.json). Needs a native speaker's review.
+      the sources named (regions/guides/ee.json). Needs a native speaker's review.
 - [ ] Gaps in the library: Vikipeedia has little practical how-to on treating
       water at home, keeping warm in a blackout, evacuation and fire safety,
       and many first-aid articles are stubs. An Estonian first-aid manual or
       the Rescue Board's crisis leaflet would help, with reuse permission.
-- [ ] Regions for Latvia, Lithuania and Finland.
-- [ ] Several regions on one drive, plus a low-zoom map of the rest of Europe.
-      Needs a decision on how the viewer combines map files.
+- [x] Regions for Latvia, Lithuania and Finland: map, roads, search from
+      OpenStreetMap addresses, place layers (Lithuania's official shelters
+      too), Wikipedia in each language, and an emergency guide written from
+      each country's official guidance with its crisis radio frequencies.
+      Latvia's guide has no carbon monoxide card and Lithuania's none for
+      heating, fire, carbon monoxide or getting lost: the official sources
+      read so far don't cover them.
+- [x] Several countries on one drive, in the wizard and the web app: one
+      map, every country's search, layers and guide (a country switch on the
+      guide page), and directions across borders, joined where neighbouring
+      road networks share nodes (ee–lv, lv–lt, the Tallinn–Helsinki ferry).
+- [ ] A low-zoom map of the rest of Europe.
+- [x] Shelters for Latvia (VUGD's list behind 112.lv, 786) and Finland
+      (Helsinki's Service Map: the public shelters of Helsinki and
+      Kauniainen; there is no national list).
+- [ ] Ask VUGD to confirm Latvia's shelter list may be reused: it states
+      no licence.
 
 ## 3. Viewer
 
@@ -68,8 +82,10 @@ A first build on a normal internet connection will settle these:
       "keep left/right" at forks, cycling, timing on a Pi Zero 2 W and a
       phone; live directions tried on a real phone outdoors.
 - [x] Search box on the start page that goes straight into the library.
-- [ ] Review of the Estonian interface text by a native speaker; Russian,
-      Latvian, Lithuanian and Finnish translations.
+- [ ] Review by native speakers of the Estonian, Latvian, Lithuanian and
+      Finnish text (interface and guides); a Russian translation. The setup
+      wizard, the Android and desktop apps and the web install page are
+      still in Estonian and English only.
 - [ ] Print-friendly map view.
 
 ## 4. Builder

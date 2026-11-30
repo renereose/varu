@@ -1,0 +1,128 @@
+# Latvia. Modelled on ee.toml, which explains each setting.
+
+id = "lv"
+country_code = "LV"
+languages = ["lv", "en"]
+guides = "lv"
+
+# --- Credits shown on the start page ------------------------------------------------
+attribution = [
+  "Map data © OpenStreetMap contributors (ODbL). Basemap by Protomaps.",
+  "Library content from Wikipedia and other projects, under their own licences (mostly CC BY-SA).",
+  "Shelters: State Fire and Rescue Service (VUGD), the shelter map of 112.lv.",
+]
+
+[name]
+en = "Varu – Latvia"
+et = "Varu – Läti"
+lv = "Varu – Latvija"
+lt = "Varu – Latvija"
+fi = "Varu – Latvia"
+
+# --- Map ----------------------------------------------------------------------
+[map]
+# west, south, east, north. A little generous so border areas are included.
+bbox = [20.9, 55.6, 28.3, 58.1]
+maxzoom = 15                 # 15 = full street level; each level less roughly halves the size
+center = [24.6, 56.9]
+zoom = 6.5
+
+# --- Directions ------------------------------------------------------------------
+[routing]
+osm_extract = "https://download.geofabrik.de/europe/latvia-latest.osm.pbf"
+
+# --- Search ----------------------------------------------------------------------
+# Towns, villages, streets and house addresses for the map's search box, read
+# from the OpenStreetMap extract above (OpenStreetMap contributors, ODbL).
+[places]
+osm = true
+
+# --- Places shown as map layers --------------------------------------------------
+# Each layer is one or more OpenStreetMap tags ("key=value"); an object matching
+# any of them is included.
+
+[[pois]]
+id = "shelter"
+color = "#4e342e"
+default = true
+label = { en = "Shelters", lv = "Patvertnes" }
+# VUGD's list, the one on 112.lv and in the 112 Latvija app (Interior Ministry's ArcGIS).
+geojson = "https://services9.arcgis.com/f2QOaaoX08g1sAc2/arcgis/rest/services/PatvertnesDati_view/FeatureServer/0/query?where=1%3D1&outFields=*&outSR=4326&f=geojson"
+properties = { name = "ekasgalvlietosanasveids", "addr:street" = "ielasnosaukums", "addr:housenumber" = "ekasnumurs", "addr:city" = "pilsetasvaiapdzvietasnosaukums" }
+
+[[pois]]
+id = "hospital"
+tags = ["amenity=hospital"]
+color = "#c62828"
+default = true
+label = { en = "Hospitals", lv = "Slimnīcas" }
+
+[[pois]]
+id = "pharmacy"
+tags = ["amenity=pharmacy"]
+color = "#2e7d32"
+label = { en = "Pharmacies", lv = "Aptiekas" }
+
+[[pois]]
+id = "water"
+tags = ["amenity=drinking_water", "amenity=water_point", "man_made=water_well", "man_made=water_tap"]
+color = "#1565c0"
+default = true
+label = { en = "Drinking water", lv = "Dzeramais ūdens" }
+
+[[pois]]
+id = "spring"
+tags = ["natural=spring"]
+color = "#00838f"
+label = { en = "Springs (boil before drinking)", lv = "Avoti (pirms dzeršanas uzvāriet)" }
+
+[[pois]]
+id = "clinic"
+tags = ["amenity=clinic", "amenity=doctors"]
+color = "#d84315"
+label = { en = "Clinics and family doctors", lv = "Klīnikas un ģimenes ārsti" }
+
+[[pois]]
+id = "fuel"
+tags = ["amenity=fuel"]
+color = "#ef6c00"
+label = { en = "Fuel stations", lv = "Degvielas uzpildes stacijas" }
+
+[[pois]]
+id = "food"
+tags = ["shop=supermarket", "shop=convenience"]
+color = "#6a1b9a"
+label = { en = "Grocery stores", lv = "Pārtikas veikali" }
+
+[[pois]]
+id = "police"
+tags = ["amenity=police"]
+color = "#283593"
+label = { en = "Police", lv = "Policija" }
+
+[[pois]]
+id = "rescue"
+tags = ["amenity=fire_station"]
+color = "#ad1457"
+label = { en = "Rescue stations", lv = "Ugunsdzēsēju depo" }
+
+[[pois]]
+id = "border"
+tags = ["barrier=border_control"]
+color = "#37474f"
+label = { en = "Border crossings", lv = "Robežšķērsošanas vietas" }
+
+# --- Library ----------------------------------------------------------------------
+# ZIM archives, looked up by name in the Kiwix catalogue (browse it at
+# https://library.kiwix.org). An unknown name is reported and skipped, not fatal.
+
+[[library]]
+name = "wikipedia_lv_all"
+flavour = "maxi"
+
+[[library]]
+name = "wikipedia_en_medicine"
+flavour = "maxi"
+
+[[library]]
+name = "zimgit-post-disaster_en"

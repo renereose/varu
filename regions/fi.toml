@@ -1,0 +1,138 @@
+# Finland. Modelled on ee.toml, which explains each setting.
+
+id = "fi"
+country_code = "FI"
+languages = ["fi", "en"]
+guides = "fi"
+
+# --- Credits shown on the start page ------------------------------------------------
+attribution = [
+  "Map data © OpenStreetMap contributors (ODbL). Basemap by Protomaps.",
+  "Library content from Wikipedia and other projects, under their own licences (mostly CC BY-SA).",
+  "Public shelters: Helsinki metropolitan area Service Map APIs, cities of Helsinki and Kauniainen (CC BY 4.0).",
+]
+
+[name]
+en = "Varu – Finland"
+et = "Varu – Soome"
+lv = "Varu – Somija"
+lt = "Varu – Suomija"
+fi = "Varu – Suomi"
+
+# --- Map ----------------------------------------------------------------------
+[map]
+# west, south, east, north. A little generous so border areas are included.
+bbox = [19.0, 59.7, 31.6, 70.1]
+maxzoom = 14                 # not 15: at 15 the map is 3.1 GB, over GitHub's 2 GB limit per release file; 14 is 1.7 GB
+center = [25.5, 64.5]
+zoom = 4.8
+
+# --- Directions ------------------------------------------------------------------
+[routing]
+osm_extract = "https://download.geofabrik.de/europe/finland-latest.osm.pbf"
+
+# --- Search ----------------------------------------------------------------------
+# Towns, villages, streets and house addresses for the map's search box, read
+# from the OpenStreetMap extract above (OpenStreetMap contributors, ODbL).
+[places]
+osm = true
+
+# --- Places shown as map layers --------------------------------------------------
+# Each layer is one or more OpenStreetMap tags ("key=value"); an object matching
+# any of them is included.
+
+[[pois]]
+id = "shelter"
+color = "#4e342e"
+default = true
+label = { en = "Public shelters (Helsinki, Kauniainen)", fi = "Yleiset väestönsuojat (Helsinki, Kauniainen)" }
+# There is no national list; Helsinki's Service Map has the public (815) and
+# shared (808) rock shelters of Helsinki and Kauniainen.
+geojson = "https://api.hel.fi/servicemap/v2/unit/?service=815,808&page_size=200&only=name,location,street_address"
+properties = { name = "name.fi", "addr:street" = "street_address.fi" }
+
+# The rest, mapped by volunteers in OpenStreetMap: mixed quality (some are old or
+# closed), so off by default and not used for "Nearest shelter".
+[[pois]]
+id = "shelter-osm"
+tags = ["shelter_type=bomb_shelter", "bunker_type=bomb_shelter", "emergency=shelter"]
+color = "#8d6e63"
+label = { en = "Shelters mapped by volunteers (OpenStreetMap)", fi = "Vapaaehtoisten kartoittamat väestönsuojat (OpenStreetMap)" }
+
+[[pois]]
+id = "hospital"
+tags = ["amenity=hospital"]
+color = "#c62828"
+default = true
+label = { en = "Hospitals", fi = "Sairaalat" }
+
+[[pois]]
+id = "pharmacy"
+tags = ["amenity=pharmacy"]
+color = "#2e7d32"
+label = { en = "Pharmacies", fi = "Apteekit" }
+
+[[pois]]
+id = "water"
+tags = ["amenity=drinking_water", "amenity=water_point", "man_made=water_well", "man_made=water_tap"]
+color = "#1565c0"
+default = true
+label = { en = "Drinking water", fi = "Juomavesi" }
+
+[[pois]]
+id = "spring"
+tags = ["natural=spring"]
+color = "#00838f"
+label = { en = "Springs (boil before drinking)", fi = "Lähteet (keitä ennen juomista)" }
+
+[[pois]]
+id = "clinic"
+tags = ["amenity=clinic", "amenity=doctors"]
+color = "#d84315"
+label = { en = "Clinics and family doctors", fi = "Terveysasemat ja lääkärit" }
+
+[[pois]]
+id = "fuel"
+tags = ["amenity=fuel"]
+color = "#ef6c00"
+label = { en = "Fuel stations", fi = "Huoltoasemat" }
+
+[[pois]]
+id = "food"
+tags = ["shop=supermarket", "shop=convenience"]
+color = "#6a1b9a"
+label = { en = "Grocery stores", fi = "Ruokakaupat" }
+
+[[pois]]
+id = "police"
+tags = ["amenity=police"]
+color = "#283593"
+label = { en = "Police", fi = "Poliisi" }
+
+[[pois]]
+id = "rescue"
+tags = ["amenity=fire_station"]
+color = "#ad1457"
+label = { en = "Rescue stations", fi = "Paloasemat" }
+
+[[pois]]
+id = "border"
+tags = ["barrier=border_control"]
+color = "#37474f"
+label = { en = "Border crossings", fi = "Rajanylityspaikat" }
+
+# --- Library ----------------------------------------------------------------------
+# ZIM archives, looked up by name in the Kiwix catalogue (browse it at
+# https://library.kiwix.org). An unknown name is reported and skipped, not fatal.
+
+# Finnish Wikipedia without pictures: the version with pictures (maxi) is about 7.9 GB.
+[[library]]
+name = "wikipedia_fi_all"
+flavour = "nopic"
+
+[[library]]
+name = "wikipedia_en_medicine"
+flavour = "maxi"
+
+[[library]]
+name = "zimgit-post-disaster_en"

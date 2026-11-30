@@ -282,8 +282,9 @@ button:disabled { cursor: default; }
       <div class="step" data-step="1">
         <p class="intro"><svg data-icon="wifi-off"></svg><span data-t="lead"></span></p>
         <div class="head"><h1 data-t="countryTitle"></h1><p class="hint" data-t="countryHint"></p></div>
-        <ul id="regions" class="choices" role="radiogroup"></ul>
-        <p class="hint"><a href="live/" data-t="tryLive"></a></p>
+        <ul id="regions" class="choices"></ul>
+        <p class="hint" id="home-note" hidden></p>
+        <p class="hint"><a href="live/" id="try-live" data-t="tryLive"></a></p>
       </div>
 
       <div class="step" data-step="2">
@@ -296,6 +297,7 @@ button:disabled { cursor: default; }
         <div class="box bad" id="problem-box" hidden><svg data-icon="circle-alert"></svg><p id="problem"></p></div>
         <div class="box warn" id="space-box" hidden><svg data-icon="triangle-alert"></svg><p id="space"></p></div>
         <p class="box soft" id="update-note" hidden><svg data-icon="history"></svg><span data-t="updateNote"></span></p>
+        <p class="box warn" id="replace-box" hidden><svg data-icon="triangle-alert"></svg><span id="replace"></span></p>
         <dl class="review" id="review"></dl>
         <p class="keep"><svg data-icon="info"></svg><span data-t="keepNote"></span></p>
       </div>

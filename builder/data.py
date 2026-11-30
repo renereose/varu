@@ -87,10 +87,11 @@ def overpass_query(country_code: str, tags: tuple[str, ...], bbox: tuple[float, 
     """Places in the country and, when a bbox is given, inside the map area too."""
     # Overpass wants (south, west, north, east); region files use west, south, east, north.
     box = f"({bbox[1]:g},{bbox[0]:g},{bbox[3]:g},{bbox[2]:g})" if bbox else ""
+    # Places marked private or no access are left out: nobody can count on them.
     clauses = []
     for tag in tags:
         key, value = tag.split("=", 1)
-        clauses.append(f'  nwr["{key}"="{value}"](area.region){box};')
+        clauses.append(f'  nwr["{key}"="{value}"]["access"!~"^(private|no)$"](area.region){box};')
     return (
         f"[out:json][timeout:{timeout}];\n"
         f'area["ISO3166-1"="{country_code}"][admin_level=2]->.region;\n'
@@ -152,6 +153,13 @@ def step_pois(ctx: Context, *, refresh: bool = False) -> None:
         raise StepError("some place layers could not be fetched:\n  " + "\n  ".join(failures))
 
 
+def _field(source: dict, path: str):
+    """source["name"]["fi"] for "name.fi"; None when any step is missing."""
+    for key in path.split("."):
+        source = source.get(key) if isinstance(source, dict) else None
+    return source
+
+
 def official_to_geojson(payload: dict, poi: PoiSpec, bbox: tuple[float, float, float, float] | None) -> dict:
     """Points from an official list, with the fields the region file maps."""
     features = []
@@ -163,7 +171,8 @@ def official_to_geojson(payload: dict, poi: PoiSpec, bbox: tuple[float, float, f
         if bbox and not (bbox[0] <= lon <= bbox[2] and bbox[1] <= lat <= bbox[3]):
             continue
         source = feature.get("properties") or {}
-        props = {key: str(source[field]) for key, field in poi.properties.items() if source.get(field) not in (None, "")}
+        props = {key: str(value) for key, field in poi.properties.items()
+                 if (value := _field(source, field)) not in (None, "")}
         features.append({
             "type": "Feature", "id": f"{poi.id}/{feature.get('id', i)}",
             "geometry": {"type": "Point", "coordinates": [round(lon, 6), round(lat, 6)]},
@@ -175,7 +184,25 @@ def official_to_geojson(payload: dict, poi: PoiSpec, bbox: tuple[float, float, f
 def fetch_pois(endpoint: str, country_code: str, poi: PoiSpec, languages: tuple[str, ...],
                bbox: tuple[float, float, float, float] | None = None) -> dict:
     if poi.geojson:
-        return official_to_geojson(json.loads(fetch_bytes(poi.geojson)), poi, bbox)
+        payload = json.loads(fetch_bytes(poi.geojson))
+        # An ArcGIS service answers a page at a time and says when there is more.
+        while (payload.get("properties") or {}).get("exceededTransferLimit"):
+            offset = len(payload["features"])
+            page = json.loads(fetch_bytes(f"{poi.geojson}&resultOffset={offset}"))
+            if not page.get("features"):
+                break
+            payload["features"] += page["features"]
+            payload["properties"] = page.get("properties")
+        # A list a page at a time with a link to the next, each with a location
+        # point (Helsinki's Service Map), rather than GeoJSON.
+        if "results" in payload:
+            results = payload["results"]
+            while payload.get("next"):
+                payload = json.loads(fetch_bytes(payload["next"]))
+                results += payload["results"]
+            payload = {"features": [{"id": r.get("id"), "geometry": r.get("location"), "properties": r}
+                                    for r in results]}
+        return official_to_geojson(payload, poi, bbox)
     body = urllib.parse.urlencode({"data": overpass_query(country_code, poi.tags, bbox)}).encode()
     payload = json.loads(fetch_bytes(endpoint, data=body, timeout=360))
     return overpass_to_geojson(payload, languages)
@@ -184,6 +211,23 @@ def fetch_pois(endpoint: str, country_code: str, poi: PoiSpec, languages: tuple[
 # ------------------------------------------------------------- routing ------
 
 _EXTRACT = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*\.osm\.pbf$")
+
+
+def fetch_osm_extract(ctx: Context) -> tuple[Path, str]:
+    """The region's dated OpenStreetMap extract in the cache, older ones removed; and its link."""
+    try:
+        url = final_url(ctx.region.osm_extract)  # the dated file, so the source is exact
+        name = urllib.parse.unquote(url.rsplit("/", 1)[-1])
+        if not _EXTRACT.match(name):
+            raise StepError(f"unexpected download link {url}")
+        cache = ctx.cache / "osm" / ctx.region.id
+        extract = download(url, cache / name, log=ctx.log)
+    except FetchError as err:
+        raise StepError(str(err)) from err
+    for old in cache.glob("*.osm.pbf"):
+        if old != extract:
+            old.unlink()
+    return extract, url
 
 
 def step_routing(ctx: Context, *, refresh: bool = False) -> None:
@@ -200,18 +244,7 @@ def step_routing(ctx: Context, *, refresh: bool = False) -> None:
         return
 
     go = go_command()
-    try:
-        url = final_url(ctx.region.osm_extract)  # the dated file, so the source is exact
-        name = urllib.parse.unquote(url.rsplit("/", 1)[-1])
-        if not _EXTRACT.match(name):
-            raise StepError(f"unexpected download link {url}")
-        cache = ctx.cache / "osm" / ctx.region.id
-        extract = download(url, cache / name, log=ctx.log)
-    except FetchError as err:
-        raise StepError(str(err)) from err
-    for old in cache.glob("*.osm.pbf"):
-        if old != extract:
-            old.unlink()
+    extract, url = fetch_osm_extract(ctx)
 
     partial = target.with_name(f"{ctx.region.id}.partial.graph")
     target.parent.mkdir(parents=True, exist_ok=True)

@@ -186,3 +186,16 @@ func TestSnap(t *testing.T) {
 		t.Errorf("mid-segment: along %.1f m, off %.1f m", r.along, r.off)
 	}
 }
+
+func TestSnapDistance(t *testing.T) {
+	g := build(t, []Way{road(1, "residential", 1, 2)}, map[int64][2]float64{1: {58, 26}, 2: {58.001, 26}})
+	if off, ok := g.SnapDistance(Point{58.0005, 26}, Car); !ok || off > 0.5 {
+		t.Errorf("on the street: %.1f m, %v", off, ok)
+	}
+	if off, ok := g.SnapDistance(Point{58.0005, 26.001}, Car); !ok || math.Abs(off-59) > 2 {
+		t.Errorf("59 m from the street: %.1f m, %v", off, ok)
+	}
+	if _, ok := g.SnapDistance(Point{59, 26}, Car); ok {
+		t.Error("110 km away snapped")
+	}
+}

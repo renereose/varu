@@ -365,8 +365,8 @@ button:disabled { cursor: default; }
       </div>
 
       <div class="step" data-step="2">
-        <label class="field"><span data-t="country"></span>
-          <span class="select"><select id="region"></select><svg data-icon="chevron-down"></svg></span></label>
+        <div class="field"><span data-t="country"></span>
+          <ul id="regions" class="choices grid2"></ul></div>
         <div class="head"><h1 data-t="homeTitle"></h1><p class="hint" data-t="homeHint"></p></div>
         <form id="search" class="search-row">
           <span class="search-box"><svg data-icon="search"></svg><input type="search" id="query" autocomplete="off" data-ph="searchPh"></span>
@@ -464,7 +464,7 @@ const STRINGS = {
     themeDark: "Dark",
     toDark: "Switch to dark",
     toLight: "Switch to light",
-    country: "Your country",
+    country: "Your countries (one or more)",
     homeTitle: "Your home",
     homeHint: "Street-level map and places are kept around your home. The whole country stays on the map at road level, for travel.",
     searchPh: "Town, village or address",
@@ -564,6 +564,7 @@ const STRINGS = {
     formatted: "Done: the stick now works on every computer.",
     formatFailed: "Could not format the stick: {error}",
     w_outside: "Your home is outside this country's map.",
+    w_outsideMany: "Your home is outside the maps of the chosen countries.",
   },
   et: {
     title: "Paigalda Varu",
@@ -588,7 +589,7 @@ const STRINGS = {
     themeDark: "Tume",
     toDark: "Lülita tumedaks",
     toLight: "Lülita heledaks",
-    country: "Sinu riik",
+    country: "Sinu riigid (üks või mitu)",
     homeTitle: "Sinu kodu",
     homeHint: "Tänavatasemel kaart ja kohad salvestatakse sinu kodu ümbruse kohta. Kogu riik jääb kaardile teede tasemel, et saaksid liikuda.",
     searchPh: "Linn, küla või aadress",
@@ -688,6 +689,7 @@ const STRINGS = {
     formatted: "Valmis: pulk töötab nüüd igas arvutis.",
     formatFailed: "Pulka ei õnnestunud vormindada: {error}",
     w_outside: "Sinu kodu on selle riigi kaardist väljas.",
+    w_outsideMany: "Sinu kodu on valitud riikide kaartidest väljas.",
   },
 };
 // Icons drawn inline: Lucide (https://lucide.dev), ISC License, Copyright (c)
@@ -750,7 +752,7 @@ let lang = (() => {
   return (navigator.language || "").toLowerCase().startsWith("et") ? "et" : "en";
 })();
 const s = {
-  state: null, region: null, home: null, radius: 50, wholeChosen: false,
+  state: null, regions: new Set(), home: null, radius: 50, wholeChosen: false,
   pois: new Set(), library: new Set(), target: null, computerPath: "",
   plan: null, planning: false, volumesKey: "", installing: false, step: 1,
 };
@@ -837,17 +839,33 @@ function renderAll() {
   renderRegions(); renderHome(); renderPois(); renderLibrary(); renderTargets(true); renderSummary();
 }
 
+// The countries chosen, in the release's order, and what they offer together.
+const chosen = () => s.state.regions.filter((r) => s.regions.has(r.id));
+const poiList = () => unite(chosen().flatMap((r) => r.pois ?? []), (p) => p.id);
+const bookList = () => unite(chosen().flatMap((r) => r.library ?? []), (b) => b.name);
+function unite(items, key) {
+  const seen = new Set();
+  return items.filter((x) => !seen.has(key(x)) && seen.add(key(x)));
+}
+const shortName = (r) => pick(r.name).split("– ").pop();
+
 function renderRegions() {
-  const select = $("region");
-  select.replaceChildren(...s.state.regions.map((r) => el("option", { value: r.id, textContent: pick(r.name), selected: r.id === s.region?.id })));
-  select.disabled = s.state.regions.length < 2;
+  $("regions").replaceChildren(...s.state.regions.map((r) => {
+    const box = checkbox(s.regions.has(r.id), (on) => {
+      if (!on && s.regions.size === 1) { box.checked = true; return; } // at least one
+      setRegions(on ? [...s.regions, r.id] : [...s.regions].filter((id) => id !== r.id));
+      renderAll(); replan();
+    });
+    return el("li", { className: "card" }, el("label", { className: "choice" }, box, icon("map-pin"), el("span", { className: "grow", textContent: shortName(r) })));
+  }));
 }
 
-function chooseRegion(id) {
-  s.region = s.state.regions.find((r) => r.id === id) ?? s.state.regions[0];
-  s.pois = new Set((s.region.pois ?? []).map((p) => p.id)); // all places: they are small
-  s.library = new Set(); // books are gigabytes each: opt in, never a surprise download
-  s.home = null; s.radius = 0; s.wholeChosen = false; // whole country until a home is chosen
+function setRegions(ids) {
+  const known = ids.filter((id) => s.state.regions.some((r) => r.id === id));
+  s.regions = new Set(known.length ? known : [s.state.regions[0].id]);
+  s.pois = new Set(poiList().map((p) => p.id)); // all places: they are small
+  const books = new Set(bookList().map((b) => b.name));
+  s.library = new Set([...s.library].filter((name) => books.has(name))); // books are gigabytes each: opt in, never a surprise download
   $("results").replaceChildren();
 }
 
@@ -870,7 +888,7 @@ function checkbox(checked, onChange) {
 }
 
 function renderPois() {
-  $("pois").replaceChildren(...(s.region.pois ?? []).map((p) => {
+  $("pois").replaceChildren(...poiList().map((p) => {
     const dot = el("span", { className: "dot-color" });
     dot.style.background = p.color;
     const box = checkbox(s.pois.has(p.id), (on) => { on ? s.pois.add(p.id) : s.pois.delete(p.id); replan(); });
@@ -879,11 +897,13 @@ function renderPois() {
 }
 
 function renderLibrary() {
-  const books = s.region.library ?? [];
+  const books = bookList();
+  const language = chosen().length > 1;
   $("library").replaceChildren(...books.map((b) => {
     const box = checkbox(s.library.has(b.name), (on) => { on ? s.library.add(b.name) : s.library.delete(b.name); replan(); });
     return el("li", { className: "card" }, el("label", { className: "choice" }, box, icon("book-open"),
-      el("span", { className: "grow" }, el("strong", { textContent: b.title })), el("span", { className: "size", textContent: b.size ? size(b.size) : "" })));
+      el("span", { className: "grow" }, el("strong", { textContent: b.title }),
+        language && b.language ? el("span", { className: "tag", textContent: b.language }) : null), el("span", { className: "size", textContent: b.size ? size(b.size) : "" })));
   }));
   $("library").hidden = $("library-head").hidden = books.length === 0;
 }
@@ -999,8 +1019,8 @@ function choices() {
   const where = !targetPath() ? null : s.target === "computer" ? t("computer") : volume?.label ?? "";
   const kind = volume && !s.state.phone ? t("usbStick") : null;
   const name = s.home?.name.split(",")[0];
-  const pois = s.region.pois ?? [];
-  const books = (s.region.library ?? []).filter((b) => s.library.has(b.name)).map((b) => b.title);
+  const pois = poiList();
+  const books = bookList().filter((b) => s.library.has(b.name)).map((b) => b.title);
   return {
     where, volume,
     goesTo: where && [where, kind].filter(Boolean).join(" · "),
@@ -1035,7 +1055,7 @@ function renderSummary() {
   if (plan) {
     const vars = (p) => ({ detail: fsName(p.detail), needed: size(plan.needed), free: size(plan.free) });
     plan.problems.forEach((p) => problems.push(STRINGS.en[`p_${p.code}`] ? t(`p_${p.code}`, vars(p)) : p.detail || p.code));
-    plan.warnings.forEach((p) => warnings.push(t(`w_${p.code}`, vars(p))));
+    plan.warnings.forEach((p) => warnings.push(t(p.code === "outside" && chosen().length > 1 ? "w_outsideMany" : `w_${p.code}`, vars(p))));
   }
   if (plan?.problems.some((p) => p.code === "space") && s.target !== "computer" && !s.state.phone) problems.push(t("spaceStick"));
   const offers = s.state.volumes.filter(offerErase).map((v) => v.path).join("|");
@@ -1120,7 +1140,7 @@ $("next").addEventListener("click", () => goStep(s.step + 1));
 
 function request() {
   return {
-    target: targetPath(), region: s.region.id, home: s.home, radius_km: s.radius,
+    target: targetPath(), region: chosen()[0].id, regions: chosen().map((r) => r.id), home: s.home, radius_km: s.radius,
     pois: [...s.pois], library: [...s.library],
   };
 }
@@ -1148,7 +1168,7 @@ $("search").addEventListener("submit", async (event) => {
   if (!q) return;
   $("results").replaceChildren(el("li", { className: "hint", textContent: "…" }));
   try {
-    const found = await api(`/api/geocode?${new URLSearchParams({ q, country: s.region.country_code ?? "" })}`);
+    const found = await api(`/api/geocode?${new URLSearchParams({ q, country: chosen().map((r) => r.country_code).filter(Boolean).join(",") })}`);
     $("results").replaceChildren(...(found.length ? found.map((place) => {
       const b = el("button", { type: "button", className: "btn", textContent: place.name });
       b.addEventListener("click", () => setHome(place));
@@ -1173,13 +1193,13 @@ $("locate").addEventListener("click", () => {
 // Updating a drive (the app found its data older than itself): its earlier
 // choices, straight to the last step.
 function prefill(u) {
-  if (s.state.regions.some((r) => r.id === u.region)) chooseRegion(u.region);
+  setRegions(u.regions?.length ? u.regions : [u.region]);
   s.home = u.home ?? null;
   s.radius = u.home ? u.radius_km : 0;
   // Layers new since that install come too: those it was not offered, or
   // (for installs that did not record it) the ones on by default.
   const offered = u.offered && new Set(u.offered);
-  const added = (s.region.pois ?? []).filter((p) => (offered ? !offered.has(p.id) : p.default)).map((p) => p.id);
+  const added = poiList().filter((p) => (offered ? !offered.has(p.id) : p.default)).map((p) => p.id);
   s.pois = new Set([...u.pois, ...added]);
   s.library = new Set(u.library);
   if (s.state.volumes.some((v) => v.path === u.target)) s.target = u.target;
@@ -1194,8 +1214,6 @@ function setHome(place) {
   $("results").replaceChildren();
   renderHome(); replan();
 }
-
-$("region").addEventListener("change", () => { chooseRegion($("region").value); renderAll(); replan(); });
 
 $("install").addEventListener("click", async () => {
   $("install").disabled = true;
@@ -1232,12 +1250,19 @@ function renderJob(job) {
     $("bar").firstElementChild.style.width = `${(100 * job.done) / (job.total || 1)}%`;
     $("current").textContent = what(job.current);
     $("amount").textContent = t("of", { done: size(job.done), total: size(job.total) });
-    // Parts before the running one are done; it runs them in order.
+    // Parts before the running one are done; it runs them in order. One line
+    // per kind of part: several countries each bring an app, road data, ….
     const items = job.items ?? [];
     const now = items.findIndex((it) => it.kind === job.current?.kind && it.title === job.current?.title);
-    $("parts").replaceChildren(...items.map((it, i) => {
-      const li = el("li", {}, el("span", { className: "mark" }, i < now ? icon("check") : null), what(it));
-      li.dataset.state = i < now ? "done" : i === now ? "now" : "next";
+    const lines = new Map();
+    items.forEach((it, i) => {
+      const state = i < now ? "done" : i === now ? "now" : "next";
+      const seen = lines.get(what(it));
+      lines.set(what(it), !seen || seen === state ? state : "now");
+    });
+    $("parts").replaceChildren(...[...lines].map(([text, state]) => {
+      const li = el("li", {}, el("span", { className: "mark" }, state === "done" ? icon("check") : null), text);
+      li.dataset.state = state;
       return li;
     }));
     return;
@@ -1298,9 +1323,10 @@ async function poll() {
       showNotice("offlineTitle", "offline", state.error);
     } else {
       $("notice").hidden = true;
-      if (first || !s.region) {
+      if (first || !s.regions.size) {
         s.computerPath = state.computer;
-        chooseRegion(state.regions[0].id);
+        setRegions([state.regions[0].id]);
+        s.home = null; s.radius = 0; s.wholeChosen = false; // whole country until a home is chosen
         if (first && state.update && !state.job) prefill(state.update);
         $("setup").hidden = $("stepper").hidden = $("foot").hidden = !!state.job;
         renderAll(); replan();

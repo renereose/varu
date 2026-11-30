@@ -30,12 +30,12 @@ When the power or the mobile network goes down, the apps you rely on stop
 working: online maps, search, the news. **Varu** keeps the essentials on your
 own devices, so they work with no internet at all:
 
-- 🗺️ **A map of Estonia**: street level around your home, the whole country for travel.
-- 🛡️ **Public shelters**: all 303 of the Rescue Board's shelters, plus hospitals, pharmacies, drinking water, fuel, food stores, police and more.
-- 🔎 **Search**: every town, village, street and house address in Estonia.
-- 🧭 **Directions**: walking or driving, and "take me to the nearest shelter, by road".
+- 🗺️ **A map of your country, or of several**: Estonia, Latvia, Lithuania, Finland. Street level around your home, the whole of each country for travel.
+- 🛡️ **Public shelters**: the official lists of Estonia, Latvia and Lithuania, and Helsinki's public shelters, plus hospitals, pharmacies, drinking water, fuel, food stores, police and more.
+- 🔎 **Search**: towns, villages, streets and house addresses across every country you chose.
+- 🧭 **Directions**: walking or driving, across borders too, and "take me to the nearest shelter, by road".
 - 📍 **Live directions** on a phone: the next turn, the street name, how far is left.
-- 📚 **A library**: Estonian Wikipedia, a medical encyclopedia and a post-disaster handbook collection, searchable.
+- 📚 **A library**: your country's Wikipedia (each chosen country's), a medical encyclopedia and a post-disaster handbook collection, searchable.
 
 Varu is free and open source. It doesn't track you, has no ads or accounts,
 and needs the internet only once, to download everything.
@@ -72,16 +72,23 @@ and needs the internet only once, to download everything.
 - **A computer** (Mac, Windows or Linux) or **an Android phone** (Android 7 or newer).
   On an iPhone or iPad, [install from the browser](#-install-from-the-browser).
 - **An internet connection, once**, to download Varu. After that, none.
-- **For a USB stick:** **16 GB** is a good size. Everything fits on 8 GB, but updating a library book briefly needs room for the old and the new copy.
+- **For a USB stick:** **16 GB** is a good size. Everything for one country fits on 8 GB (for Finland, with street detail around your home rather than the whole country), but updating a library book briefly needs room for the old and the new copy. Several countries need more: see below the table.
 - **Time:** downloading takes from a few minutes (map only) to an hour or more (all library books on a slow connection).
 
 | What you choose | Download, roughly |
 |---|---|
-| Map of Estonia and all places | 0.4 GB |
+| Map of your country and all places | Estonia 0.4 GB, Latvia 0.6 GB, Lithuania 0.7 GB, Finland 2.0 GB |
 | Varu for Windows, Mac and Linux (put on every stick) | 0.5 GB |
-| Estonian Wikipedia (Vikipeedia) | 3.1 GB |
+| Your country's Wikipedia | Estonian (Vikipeedia) 3.1 GB, Latvian 1.9 GB, Lithuanian 2.6 GB, Finnish (without pictures) 2.8 GB |
 | WikiMed medical encyclopedia (English) | 2.0 GB |
 | Post Disaster Resource Library (English) | 0.6 GB |
+
+With several countries, the drive has one map of them all: street level
+around your home, the rest of each country down to town level. With a home
+in Tartu and street detail around it, that map is about 80 MB for
+Estonia alone, 160 MB for Estonia and Latvia and 0.8 GB for all four, since
+Finland's town-level map alone is about 0.55 GB. Road networks and address
+search always cover each whole country.
 
 > 💡 An iPhone can also use the full Varu, library included, over Wi-Fi
 > when a computer or Android phone [shares it](#sharing-with-other-phones),
@@ -160,7 +167,7 @@ your parents.
 <table>
   <tr>
     <td width="50%" valign="top"><img src="docs/images/en/wizard-1.jpg" alt="Step 1: where Varu goes"><br><b>1. Where Varu goes.</b> Choose your stick. If it isn't in a format every computer can read, Varu offers to erase and format it. It always asks first, because erasing deletes everything on it.</td>
-    <td width="50%" valign="top"><img src="docs/images/en/wizard-2.jpg" alt="Step 2: your home"><br><b>2. Your home.</b> Type your town or village and press <b>Find</b>. Then choose how far around it you want street-level detail: 10, 25, 50 or 100 km, or the whole country.</td>
+    <td width="50%" valign="top"><img src="docs/images/en/wizard-2.jpg" alt="Step 2: your home"><br><b>2. Your home.</b> Tick your country, or several. Then type your town or village and press <b>Find</b>, and choose how far around it you want street-level detail: 10, 25, 50 or 100 km, or the whole country. The country your home is in is the home country: its guide comes first.</td>
   </tr>
   <tr>
     <td valign="top"><img src="docs/images/en/wizard-3.jpg" alt="Step 3: places and books"><br><b>3. Places and books.</b> All places are ticked: they're small. Tick the library books you want; each one is large.</td>
@@ -189,7 +196,7 @@ nobody deletes them by accident.
 3. If *Play Protect* warns about an unknown app, tap **More details →
    Install anyway**. Varu isn't in the Play Store yet.
 4. Open **Varu**. The same setup wizard starts. Choose **This phone** (or
-   the memory card, if your phone has one), your home and what you want, then **Install**.
+   the memory card, if your phone has one), your country or several, your home and what you want, then **Install**.
 5. Stay on Wi-Fi while it downloads. Varu asks to show notifications: allow
    it to see the progress there. You can lock the phone or use other apps
    meanwhile; the download carries on. Afterwards Varu works in flight mode too.
@@ -204,8 +211,14 @@ For iPhones and iPads, which have no App Store app, and for anyone who'd
 rather not install anything. Varu runs in the browser and keeps its data there.
 
 To look around first, open **[Varu online](https://renereose.github.io/varu/live/)**:
-the same Varu, straight from the web page, with nothing saved. It needs the
-internet the whole time; install it to keep it working without.
+the same Varu, straight from the web page, with nothing saved. It opens
+Estonia; each country has its own address:
+[Estonia](https://renereose.github.io/varu/live/ee/),
+[Latvia](https://renereose.github.io/varu/live/lv/),
+[Lithuania](https://renereose.github.io/varu/live/lt/),
+[Finland](https://renereose.github.io/varu/live/fi/). Varu online shows one
+country at a time. It needs the internet the whole time; install it to keep
+it working without.
 
 1. Open **[renereose.github.io/varu](https://renereose.github.io/varu/)**.
    - **iPhone or iPad:** in Safari, first tap **Share → Add to Home Screen**,
@@ -213,18 +226,24 @@ internet the whole time; install it to keep it working without.
      Home Screen app's storage separate from the browser's.
    - **Chrome or Edge** (computer or Android): continue on the page.
      **Install as an app** adds an icon.
-2. Choose what to include. **The app and the emergency guide** (about 26 MB)
-   is always there; the street map, address search and directions add up to
-   about 0.4 GB in all.
+2. Tick your country, or several (the first ticked is home: Varu opens on
+   its map and guide), then what to include. **The app and the emergency
+   guide** (about 26 MB) is always there; the street map, address search and
+   directions add up to about 0.4 GB in all for Estonia, 0.6 GB for Latvia,
+   0.7 GB for Lithuania and 2.0 GB for Finland. Each country is saved whole.
 3. Tap **Install** and stay on Wi-Fi. The page shows the speed and the time left.
 4. Tap **Open Varu**. From then on it works with no internet.
 
 When you open Varu while online, it checks for updates: small ones download
-by themselves, bigger ones ask first.
+by themselves, bigger ones ask first. To add a country later, open the
+install page again and tick it as well: only the new country downloads.
 
 The web app has the map, search, directions and the emergency guide, but not
 the library, and it can't share Varu with other phones. It's new and not yet
-tested on a real iPhone.
+tested on a real iPhone. Several countries add up in the phone's storage
+(Estonia and Latvia about 0.95 GB, all four about 3.7 GB), and Finland's road
+network is large (a 0.27 GB file, more once loaded), so Finland together with
+other countries may be too much for an older phone's browser.
 
 ---
 
@@ -235,13 +254,20 @@ tested on a real iPhone.
 Varu opens to its start page. On a computer the bar at the top leads to the
 **Map**, the **Library** and the **Emergency guide**; on a phone they are tabs
 at the bottom. The **In an emergency** panel has **Call 112**, **Nearest
-shelter** (the map, with the route to the closest public shelter) and **What
+shelter** (the map, with the route to the closest public shelter; in Finland
+only Helsinki's and Kauniainen's) and **What
 to do now** (the emergency guide). Below: what is on this device, and the date
 of the map data, so you know how fresh it is. The search box looks through
 every book in the library.
 
 Next to the language switch, the theme switch picks light, dark or the
 device's own setting. Varu remembers both on that device.
+
+The map, emergency guide and library pages are in English and the language
+of each country on the device: Estonian, Latvian, Lithuanian or Finnish. The
+setup wizard and the Android and desktop app screens are in Estonian and
+English only. The Latvian, Lithuanian and Finnish text has not yet been
+checked by native speakers.
 
 ### The emergency guide
 
@@ -252,18 +278,31 @@ are cards, with 112 in a red banner on top.
 - **When it happens**: short steps for a power cut, no tap water, no heating,
   phone and internet down, a siren or public warning, taking shelter,
   evacuation, fire, carbon monoxide, storm, flood, getting lost in the woods
-  and calling 112. Each card links to the nearest place on the map and to
-  articles in the library, and names the official source it is based on
-  (kriis.ee, the Rescue Board, the Ministry of the Interior, the Health Board
-  and the Emergency Response Centre).
+  and calling 112 (Estonia and Finland have all of these; Latvia's guide has
+  no carbon monoxide card, and Lithuania's has no heating, fire, carbon
+  monoxide or lost-in-the-woods cards). Each card links to the nearest place
+  on the map and to articles in the library, and names the official source it
+  is based on. Each country's guide is its own, written from that country's
+  official guidance: in Estonia kriis.ee, the Rescue Board, the Ministry of
+  the Interior, the Health Board and the Emergency Response Centre; in Latvia
+  the Ministry of Defence and the State Fire and Rescue Service (VUGD); in
+  Lithuania the Fire and Rescue Department (PAGD) and the Ministry of National
+  Defence (KAM); in Finland Suomi.fi, the Emergency Response Centre Agency and
+  the rescue services.
 - **Radio**: where to tune a battery or car radio when power or phones are
-  down. Vikerraadio (in Estonian) and Raadio 4 (in Russian), with each
-  transmitter's frequency from ERR's own list. It is printed with your plan.
+  down, with each transmitter's frequency. In Estonia Vikerraadio (in
+  Estonian) and Raadio 4 (in Russian), from ERR's own list; in Latvia
+  Latvijas Radio 1, from LVRTC's list; in Lithuania LRT Radijas, from LRT's
+  list; in Finland Yle Radio Suomi, from Traficom's licence register. It is
+  printed with your plan.
 - **Home supplies**: a checklist for managing a week on your own. Ticks are
   kept on that device.
 - **My plan**: contacts, meeting places, where documents and medicines are.
   Kept only on that device: press **Print my plan** and keep a paper copy as
   well. The printout has the radio frequencies and the supplies list too.
+
+With several countries on the device, each has its own guide: the
+**Country** switch on the guide page picks whose guide you see.
 
 ### The map
 
@@ -271,13 +310,21 @@ are cards, with 112 in a red banner on top.
 
 - **Map layers** (down the side on a computer, at the bottom on a phone) lists
   what the map can show: shelters, hospitals, water and more. Switch one on to
-  show it, and tap a dot for its name and address.
+  show it, and tap a dot for its name and address. Public shelters are on
+  the maps of Estonia (the Rescue Board's list), Latvia (the State Fire and
+  Rescue Service's list, as on 112.lv) and Lithuania (the Fire and Rescue
+  Department's shelters and collective protection buildings). Finland
+  publishes no national list, so its map has only the public shelters of
+  Helsinki and Kauniainen, plus a layer that's off by default: shelters
+  mapped by volunteers in OpenStreetMap, which may be old or closed.
 - **Find nearest** (under the search box) finds the closest shelter, hospital,
   water or pharmacy **by road**, not in a straight line, so a river or the sea
   doesn't send you the long way round. A layer you switch on gets a button
   there too.
 - The **◎ button** (on the right) shows where you are. Phones use GPS, which
   works without internet. Most computers have no GPS.
+- Finland's map has slightly less street detail than the others (it stops one
+  zoom level earlier), to keep its file under 2 GB.
 
 ### Search
 
@@ -289,7 +336,10 @@ a hospital or shelter (**Tartu Ülikooli Kliinikum**).
 
 - Letters like õ, ä, ö and ü can be typed without their marks: **otepaa** finds Otepää.
 - Tap a result and the map goes there. Its pin offers **Route here** and **Start here**.
-- Every address in Estonia is on the drive, even outside your home area.
+- Every country on the device can be searched in full, even outside your
+  home area. Estonia's addresses come from the Land Board's address
+  register; Latvia's, Lithuania's and Finland's from the addresses and place
+  names in OpenStreetMap, which may miss some.
 
 <br clear="right">
 
@@ -298,6 +348,10 @@ a hospital or shelter (**Tartu Ülikooli Kliinikum**).
 - **On a phone:** press and hold a spot on the map. **On a computer:** right-click it.
   Then choose **Route here**, or **Start here** to begin somewhere else.
 - Choose **Walk** or **Drive**. The panel shows the distance and time.
+- Routes cross borders where the countries' roads meet: Estonia–Latvia,
+  Latvia–Lithuania and the Tallinn–Helsinki ferry. Every country the route
+  passes through must be on the device (Estonia to Lithuania needs Latvia
+  too); otherwise Varu says no road links the two places.
 - **Start** begins **live directions**: the next turn and its street are
   shown at the top, the map turns with you, and if you take a wrong turn
   Varu finds a new route. **End** stops it.
@@ -481,8 +535,9 @@ yet; this section will grow when it does.
 - Varu's information is a **snapshot**: the start page shows its date.
   Places may have closed or moved. Check on site.
 - **Follow the authorities.** When they can be reached, their instructions
-  come first: on the radio (ERR), and at [kriis.ee](https://www.kriis.ee)
-  when the internet works.
+  come first: on the radio (the stations under **Radio** in the emergency
+  guide), and in Estonia at [kriis.ee](https://www.kriis.ee) when the
+  internet works.
 - Put a stick where the whole family knows to look, and tell them how to
   open it ([see above](#-opening-the-stick-on-another-computer)).
 
@@ -520,8 +575,8 @@ Don't delete hidden files from the stick. To see them anyway: on a Mac press
 <details>
 <summary><b>"Not enough space".</b></summary>
 
-Choose fewer library books or a smaller area around your home, or use a
-bigger stick. If the stick holds other files, the wizard can erase it for
+Choose fewer library books, fewer countries or a smaller area around your
+home, or use a bigger stick. If the stick holds other files, the wizard can erase it for
 you, after asking.
 
 </details>
@@ -558,9 +613,13 @@ anywhere else can't replace the app.
 | What | From | Licence |
 |---|---|---|
 | Map, places, roads | © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, basemap by [Protomaps](https://protomaps.com) | ODbL |
-| Public shelters | Päästeamet (Estonian Rescue Board), via Maa- ja Ruumiamet | Land Board open data |
-| Addresses, streets, towns | Maa- ja Ruumiamet (Land and Spatial Development Board), [address data system](https://geoportaal.maaamet.ee/eng/spatial-data/address-data-p313.html) | open data |
-| Vikipeedia, WikiMed | Wikipedia, packaged by [Kiwix](https://kiwix.org) | CC BY-SA |
+| Public shelters (Estonia) | Päästeamet (Estonian Rescue Board), via Maa- ja Ruumiamet | Land Board open data |
+| Shelters (Latvia) | VUGD (State Fire and Rescue Service), the shelter map of [112.lv](https://www.112.lv) | no licence stated |
+| Public shelters (Helsinki, Kauniainen) | [Helsinki metropolitan area Service Map APIs](https://hri.fi/data/en/dataset/paakaupunkiseudun-palvelukartan-rest-rajapinta) | CC BY 4.0 |
+| Shelters and collective protection buildings (Lithuania) | PAGD (Fire and Rescue Department) and Valstybės duomenų agentūra, via [open.geodata.gov.lt](https://open.geodata.gov.lt) | CC BY 4.0 |
+| Addresses, streets, towns (Estonia) | Maa- ja Ruumiamet (Land and Spatial Development Board), [address data system](https://geoportaal.maaamet.ee/eng/spatial-data/address-data-p313.html) | open data |
+| Addresses, streets, towns (Latvia, Lithuania, Finland) | © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors | ODbL |
+| Wikipedia in each country's language, WikiMed | Wikipedia, packaged by [Kiwix](https://kiwix.org) | CC BY-SA |
 | Post Disaster Resource Library | [Kiwix](https://library.kiwix.org) | each document's own |
 | Varu itself | this repository | [MIT](LICENSE) |
 

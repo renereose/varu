@@ -67,45 +67,71 @@ func (p *places) index() (*placeIndex, error) {
 	}
 	var m struct {
 		Places struct {
-			File string `json:"file"`
+			File  string   `json:"file"`
+			Files []string `json:"files"`
 		} `json:"places"`
 	}
 	raw, err := os.ReadFile(filepath.Join(p.root, "manifest.json"))
-	if err != nil || json.Unmarshal(raw, &m) != nil || m.Places.File == "" {
+	if err != nil || json.Unmarshal(raw, &m) != nil {
 		return nil, errNoPlaces
 	}
-	rel := filepath.FromSlash(m.Places.File)
-	if !filepath.IsLocal(rel) {
+	// A drive with several countries has a file for each; they are searched as one.
+	names := m.Places.Files
+	if len(names) == 0 && m.Places.File != "" {
+		names = []string{m.Places.File}
+	}
+	var readers []io.Reader
+	for _, name := range names {
+		rel := filepath.FromSlash(name)
+		if !filepath.IsLocal(rel) {
+			continue
+		}
+		f, err := os.Open(filepath.Join(p.root, rel))
+		if errors.Is(err, fs.ErrNotExist) {
+			continue
+		}
+		if err != nil {
+			return nil, err
+		}
+		defer f.Close()
+		readers = append(readers, f)
+	}
+	if len(readers) == 0 {
 		return nil, errNoPlaces
 	}
-	f, err := os.Open(filepath.Join(p.root, rel))
-	if errors.Is(err, fs.ErrNotExist) {
-		return nil, errNoPlaces
-	}
+	ix, err := readPlaces(readers...)
 	if err != nil {
-		return nil, err
-	}
-	defer f.Close()
-	ix, err := readPlaces(f)
-	if err != nil {
-		return nil, fmt.Errorf("%s: %w", rel, err)
+		return nil, fmt.Errorf("places: %w", err)
 	}
 	p.ix = ix
 	return ix, nil
 }
 
-func readPlaces(r io.Reader) (*placeIndex, error) {
+// readPlaces reads places files into one index. Each file numbers its own
+// contexts from 0; they are offset to stay apart.
+func readPlaces(readers ...io.Reader) (*placeIndex, error) {
+	ix := &placeIndex{}
+	var names, folds strings.Builder
+	for _, r := range readers {
+		if err := ix.read(r, &names, &folds); err != nil {
+			return nil, err
+		}
+	}
+	ix.names, ix.folds = names.String(), folds.String()
+	return ix, nil
+}
+
+func (ix *placeIndex) read(r io.Reader, names, folds *strings.Builder) error {
 	z, err := gzip.NewReader(r)
 	if err != nil {
-		return nil, err
+		return err
 	}
 	sc := bufio.NewScanner(z)
 	sc.Buffer(make([]byte, 64<<10), 64<<10)
 	if !sc.Scan() || sc.Text() != "varu-places\t1" {
-		return nil, errors.New("not a Varu places file, or a newer format")
+		return errors.New("not a Varu places file, or a newer format")
 	}
-	ix := &placeIndex{}
-	var names, folds strings.Builder
+	first := len(ix.contexts) // this file's contexts start here
 	for sc.Scan() {
 		f := strings.Split(sc.Text(), "\t")
 		if len(f) == 2 && f[0] == "c" {
@@ -114,7 +140,7 @@ func readPlaces(r io.Reader) (*placeIndex, error) {
 			continue
 		}
 		if len(f) != 6 || len(f[0]) != 1 || !strings.Contains("psa", f[0]) {
-			return nil, fmt.Errorf("bad line %q", sc.Text())
+			return fmt.Errorf("bad line %q", sc.Text())
 		}
 		ctx, err1 := strconv.ParseUint(f[1], 10, 32)
 		lon, err2 := strconv.ParseFloat(f[2], 32)
@@ -122,25 +148,21 @@ func readPlaces(r io.Reader) (*placeIndex, error) {
 		count, err4 := strconv.ParseUint(f[4], 10, 32)
 		name := f[5]
 		folded := fold(name)
-		if err1 != nil || err2 != nil || err3 != nil || err4 != nil || count == 0 || int(ctx) >= len(ix.contexts) {
-			return nil, fmt.Errorf("bad line %q", sc.Text())
+		if err1 != nil || err2 != nil || err3 != nil || err4 != nil || count == 0 || first+int(ctx) >= len(ix.contexts) {
+			return fmt.Errorf("bad line %q", sc.Text())
 		}
 		if len(name) > 255 || len(folded) > 255 {
 			continue // No real name is this long
 		}
 		ix.entries = append(ix.entries, place{
-			lon: float32(lon), lat: float32(lat), ctx: uint32(ctx), addresses: uint32(count), kind: f[0][0],
+			lon: float32(lon), lat: float32(lat), ctx: uint32(first + int(ctx)), addresses: uint32(count), kind: f[0][0],
 			name: uint32(names.Len()), nameN: uint8(len(name)),
 			fold: uint32(folds.Len()), foldN: uint8(len(folded)),
 		})
 		names.WriteString(name)
 		folds.WriteString(folded)
 	}
-	if err := sc.Err(); err != nil {
-		return nil, err
-	}
-	ix.names, ix.folds = names.String(), folds.String()
-	return ix, nil
+	return sc.Err()
 }
 
 // fold lowercases, drops accents ("Pärnu" → "parnu") and turns everything
@@ -170,7 +192,11 @@ func fold(s string) string {
 	return out
 }
 
-var streetTypes = map[string]string{"tn": "tanav", "mnt": "maantee", "pst": "puiestee"}
+// Short forms in Estonian and Lithuanian addresses, so the word in full finds them too.
+var streetTypes = map[string]string{
+	"tn": "tanav", "mnt": "maantee", "pst": "puiestee",
+	"g": "gatve", "pr": "prospektas", "al": "aleja", "pl": "plentas", "skg": "skersgatvis",
+}
 
 // Latin letters with accents only; names in other scripts match as written.
 var unaccent = func() map[rune]rune {

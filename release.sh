@@ -23,7 +23,7 @@ dry="" keep=""
 for opt in "$@"; do
   case "$opt" in --dry-run) dry=1 ;; --keep-data) keep=1 ;; *) fail "unknown option $opt" ;; esac
 done
-regions="ee" # one id per country offered in the installers
+regions="ee lv lt fi" # one id per country offered in the installers
 cd "$(dirname "$0")"
 
 case "$version" in v[0-9]*.[0-9]*.[0-9]*) ;; *) fail "version must look like v1.2.3" ;; esac
@@ -60,8 +60,8 @@ done
 # books just indexed, which sit in the release's download cache.
 (cd launcher && VARU_ZIM_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/varu/zim" go test -count=1 -run TestTopics .)
 ANDROID_KEYSTORE=$keystore ANDROID_KEYSTORE_PASS=$pass make android VERSION="$version"
-# The web app (for iPhones and browsers), from the first country's drive.
-sh web/build.sh "build/${regions%% *}" build/web-site "$version"
+# The web app (for iPhones and browsers), with every country; the first is the default.
+sh web/build.sh build/web-site "$version" $(printf "build/%s " $regions)
 
 if [ -n "$dry" ]; then
   echo

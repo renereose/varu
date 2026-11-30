@@ -1,0 +1,850 @@
+{
+  "situations": [
+    {
+      "id": "power",
+      "lt": {
+        "title": "Elektros tiekimo sutrikimas",
+        "steps": [
+          "Atjunkite elektroninius prietaisus nuo elektros tinklo.",
+          "Šviesai naudokite žibintuvėlius arba žvakes.",
+          "Kol galite, įkraukite telefoną ir išorines baterijas.",
+          "Nenaudokite savadarbių elektrinių šildytuvų.",
+          "Nuo nutrūkusių elektros laidų laikykitės bent 8 m atstumu ir praneškite apie juos telefonu 1852.",
+          "Jei žmogų nutrenkė elektra, skambinkite 112.",
+          "Kol veikia internetas, atjungimų žemėlapį rasite eso.lt.",
+          "Įsijunkite LRT RADIJĄ radijo imtuve su baterijomis – krizės metu jis perduoda oficialią informaciją."
+        ]
+      },
+      "en": {
+        "title": "Power cut",
+        "steps": [
+          "Unplug your electronic devices.",
+          "Use torches or candles for light.",
+          "Charge your phone and power banks while you can.",
+          "Don't use homemade electric heaters.",
+          "Keep at least 8 m away from fallen power lines and report them on 1852.",
+          "If someone gets an electric shock, call 112.",
+          "While the internet works, ESO's outage map is at eso.lt.",
+          "Turn on LRT RADIJAS on a battery radio – in a crisis it carries official information."
+        ]
+      },
+      "topics": [
+        "power",
+        "communication"
+      ],
+      "sources": [
+        {
+          "title": "ESO – Kritinės situacijos",
+          "url": "https://www.eso.lt/namams/elektra/elektros-planiniai-atjungimai-ir-sutrikimai/kritines-situacijos/4207"
+        },
+        {
+          "title": "ESO – Atjungimų žemėlapis",
+          "url": "https://www.eso.lt/web/atjungimai-planiniai-neplaniniai"
+        },
+        {
+          "title": "LRT – LRT RADIJO, LRT OPUS, LRT KLASIKA stočių dažniai",
+          "url": "https://apie.lrt.lt/naudinga-informacija/lrt-radiju-dazniai"
+        }
+      ],
+      "radio": true
+    },
+    {
+      "id": "water",
+      "lt": {
+        "title": "Nėra vandens iš čiaupo",
+        "steps": [
+          "Naudokite sukauptą vandenį: vienam žmogui 3 paroms reikia apie 9–12 litrų (maistui ir higienai).",
+          "Tualeto bakelio vanduo tinka, jei jis neužsistovėjęs.",
+          "Ežerų ar upių vandenį vartokite tik išvalę kelioniniu vandens filtru arba vandens valymo tabletėmis."
+        ]
+      },
+      "en": {
+        "title": "No tap water",
+        "steps": [
+          "Use your stored water: one person needs about 9–12 litres for 3 days (for food and hygiene).",
+          "Water from the toilet cistern can be used if it isn't stagnant.",
+          "Use lake or river water only after treating it with a travel water filter or purification tablets."
+        ]
+      },
+      "map": "water",
+      "topics": [
+        "water",
+        "hygiene"
+      ],
+      "sources": [
+        {
+          "title": "Krašto apsaugos ministerija – Jei krizė arba karas: kaip elgtis (2024), p. 10",
+          "url": "https://www.versme.elektrenai.lm.lt/images/Dokumentai/krize/Jei_kriz%C4%97_arba_karas_kaip_elgtis_lietuvi%C5%B3_kalba_compressed.pdf"
+        }
+      ]
+    },
+    {
+      "id": "communication",
+      "lt": {
+        "title": "Neveikia telefonas ir internetas",
+        "steps": [
+          "Įsijunkite LRT RADIJĄ FM radijo imtuve – krizės metu jis perduoda oficialią valstybės informaciją.",
+          "Savo miesto LRT RADIJO dažnį žinokite iš anksto ir turėkite radijui atsarginių baterijų.",
+          "Skambinti 112 galima ir be SIM kortelės ar sąskaitos likučio, net iš užrakinto telefono.",
+          "Artimiesiems skambinkite numeriais, kuriuos įsidėmėjote.",
+          "Jei nepavyksta susisiekti, eikite į sutartą susitikimo vietą."
+        ]
+      },
+      "en": {
+        "title": "Phone and internet down",
+        "steps": [
+          "Turn on LRT RADIJAS on an FM radio – in a crisis it carries official state information.",
+          "Know your town's LRT RADIJAS frequency in advance and keep spare batteries for the radio.",
+          "You can call 112 even without a SIM card or credit, and from a locked phone.",
+          "Call your relatives on the numbers you memorised.",
+          "If you can't reach your family, go to your agreed meeting place."
+        ]
+      },
+      "topics": [
+        "communication"
+      ],
+      "sources": [
+        {
+          "title": "LRT – LRT RADIJO, LRT OPUS, LRT KLASIKA stočių dažniai",
+          "url": "https://apie.lrt.lt/naudinga-informacija/lrt-radiju-dazniai"
+        },
+        {
+          "title": "Bendrasis pagalbos centras – Kaip skambinti 112",
+          "url": "https://112.lt/skambinimas-numeriu-112/kaip-skambinti"
+        },
+        {
+          "title": "Krašto apsaugos ministerija – Jei krizė arba karas: kaip elgtis (2024), p. 6, 8",
+          "url": "https://www.versme.elektrenai.lm.lt/images/Dokumentai/krize/Jei_kriz%C4%97_arba_karas_kaip_elgtis_lietuvi%C5%B3_kalba_compressed.pdf"
+        }
+      ],
+      "radio": true
+    },
+    {
+      "id": "warning",
+      "lt": {
+        "title": "Sirenos ir perspėjimai",
+        "steps": [
+          "Pulsuojantis 3 minučių sirenos signalas reiškia „Dėmesio visiems“: gresia arba jau susidarė ekstremalioji situacija, arba vyksta patikrinimas ar pratybos.",
+          "Nepanikuokite: iš karto įsijunkite LRT radiją ar televiziją, išklausykite pranešimą ir vykdykite nurodymus.",
+          "Kiti signalai skelbiami balsu ir įvardija pavojų – cheminį, radiacinį, potvynio, uragano ar oro pavojų. Vykdykite tuo metu pateiktus nurodymus.",
+          "Gavę perspėjimo pranešimą telefone, jį perskaitykite ir vadovaukitės nurodymais.",
+          "Patikrinkite, ar jūsų telefonas nustatytas priimti perspėjimo pranešimus.",
+          "Be ypatingos priežasties neišvykite iš namų.",
+          "Perspėkite artimuosius ir kaimynus.",
+          "Išgirdę „Perspėjimo sistemos patikrinimas“, išlikite ramūs ir pasakykite šalia esantiems, kad tai patikrinimas."
+        ]
+      },
+      "en": {
+        "title": "Siren or public warning",
+        "steps": [
+          "A pulsing siren lasting 3 minutes means 'Attention everyone': an emergency is coming or has happened, or it is a test or exercise.",
+          "Don't panic: switch on LRT radio or TV at once, listen to the message and do what it says.",
+          "Other signals are spoken and name the danger – chemical, radiation, flood, hurricane or air raid. Follow the instructions given at the time.",
+          "If a warning arrives on your phone, read it and follow its instructions.",
+          "Make sure your phone is set to receive warning messages.",
+          "Don't leave home without a pressing reason.",
+          "Warn your relatives and neighbours.",
+          "If you hear 'Warning system test', stay calm and tell people nearby that it is a test."
+        ]
+      },
+      "map": "shelter",
+      "topics": [
+        "civil-protection"
+      ],
+      "sources": [
+        {
+          "title": "LT72 (PAGD) – Sirenos ir civilinės saugos signalai",
+          "url": "https://lt72.lt/civilines-saugos-signalai-kaip-elgtis-juos-isgirdus/"
+        },
+        {
+          "title": "Krašto apsaugos ministerija – Jei krizė arba karas: kaip elgtis (2024), p. 14",
+          "url": "https://www.versme.elektrenai.lm.lt/images/Dokumentai/krize/Jei_kriz%C4%97_arba_karas_kaip_elgtis_lietuvi%C5%B3_kalba_compressed.pdf"
+        },
+        {
+          "title": "PAGD – Prevencinė akcija „Žinojimas saugo“ (2022), skaidrės 9–10",
+          "url": "https://ftp.joniskis.lt/data/public/uploads/2022/05/zinojimas_saugo.pdf"
+        },
+        {
+          "title": "LHMT – Pasiruoškite ekstremaliems orams",
+          "url": "https://www.meteo.lt/kita/pasiruoskite-ekstremaliems-orams/"
+        }
+      ],
+      "radio": true
+    },
+    {
+      "id": "shelter",
+      "lt": {
+        "title": "Slėpimasis",
+        "steps": [
+          "Paskelbus oro pavojų (jį skelbia tik Lietuvos kariuomenė, tai gali būti ir dronai), eikite į saugią vietą ar priedangą ir įsijunkite LRT.",
+          "Gavę nurodymą slėptis, apsirenkite, pasiimkite išvykimo krepšį ir skubėkite į nurodytą priedangą.",
+          "Prieš išeidami atjunkite nenaudojamus elektros prietaisus, užsukite vandens ir dujų sklendes.",
+          "Jei liekate namuose, išjunkite šviesą, užtraukite užuolaidas, langų stiklus apklijuokite lipnia juosta ir įsileiskite augintinius.",
+          "Slėpkitės kambaryje be langų arba rūsyje; tinka ir mūrinio namo apatinis aukštas.",
+          "Jei slepiatės rūsyje, praneškite apie tai kaimynams arba draugams.",
+          "Jei namuose nesaugu, eikite į artimiausią kolektyvinės apsaugos statinį.",
+          "Artimiausias priedangas ir kolektyvinės apsaugos statinius rodo LT72 programėlė ir šis žemėlapis."
+        ]
+      },
+      "en": {
+        "title": "Taking shelter",
+        "steps": [
+          "When an air-raid alert is given (only the Armed Forces issue it; it can also mean drones), go to a safe place or shelter and switch on LRT.",
+          "If told to take shelter, get dressed, take your go-bag and hurry to the designated shelter.",
+          "Before leaving, unplug unused appliances and turn off the water and gas.",
+          "If you stay home, turn off the lights, draw the curtains, tape the window glass and bring your pets inside.",
+          "Shelter in a windowless room or the basement; the lowest floor of a masonry building also works.",
+          "If you shelter in the basement, let neighbours or friends know.",
+          "If home isn't safe, go to the nearest collective protection building.",
+          "The LT72 app and this map show the nearest shelters and collective protection buildings."
+        ]
+      },
+      "map": "shelter",
+      "topics": [
+        "shelter",
+        "civil-protection"
+      ],
+      "sources": [
+        {
+          "title": "LT72 (PAGD) – Sirenos ir civilinės saugos signalai",
+          "url": "https://lt72.lt/civilines-saugos-signalai-kaip-elgtis-juos-isgirdus/"
+        },
+        {
+          "title": "Krašto apsaugos ministerija – Jei krizė arba karas: kaip elgtis (2024), p. 7, 16–17",
+          "url": "https://www.versme.elektrenai.lm.lt/images/Dokumentai/krize/Jei_kriz%C4%97_arba_karas_kaip_elgtis_lietuvi%C5%B3_kalba_compressed.pdf"
+        },
+        {
+          "title": "PAGD – Prevencinė akcija „Žinojimas saugo“ (2022), skaidrės 13, 18",
+          "url": "https://ftp.joniskis.lt/data/public/uploads/2022/05/zinojimas_saugo.pdf"
+        },
+        {
+          "title": "LT72 programėlė (Vidaus reikalų ministerija)",
+          "url": "https://apps.apple.com/app/lt72/id6739331942"
+        }
+      ],
+      "radio": true
+    },
+    {
+      "id": "evacuation",
+      "lt": {
+        "title": "Evakuacija",
+        "steps": [
+          "Atidžiai klausykite pranešimo ir užsirašykite evakuacijos vietą, kryptį ir surinkimo punktą.",
+          "Išjunkite elektrą, užsukite dujų ir vandens sklendes, uždarykite langus ir užrakinkite duris.",
+          "Asmens tapatybės kortelę arba pasą visada turėkite su savimi.",
+          "Pasiimkite išvykimo krepšį.",
+          "Apsirenkite apsaugančiais drabužiais: ilgos kelnės, neperšlampama striukė, guminiai batai, kepurė.",
+          "Važiuokite rekomenduojamais maršrutais ir netrumpinkite kelio nežinomais keliais.",
+          "Jei neturite savo transporto, eikite į artimiausią surinkimo punktą.",
+          "Praneškite šeimai, kad evakuojatės."
+        ]
+      },
+      "en": {
+        "title": "Evacuation",
+        "steps": [
+          "Listen carefully to the announcement and write down the destination, direction and assembly point.",
+          "Switch off the electricity, turn off the gas and water, close the windows and lock the door.",
+          "Always carry your ID card or passport.",
+          "Take your go-bag.",
+          "Wear protective clothes: long trousers, a waterproof jacket, rubber boots and a hat.",
+          "Drive the recommended routes and don't take shortcuts on unfamiliar roads.",
+          "Without your own transport, go to the nearest assembly point.",
+          "Tell your family you are evacuating."
+        ]
+      },
+      "topics": [
+        "civil-protection"
+      ],
+      "sources": [
+        {
+          "title": "Krašto apsaugos ministerija – Jei krizė arba karas: kaip elgtis (2024), p. 18–19",
+          "url": "https://www.versme.elektrenai.lm.lt/images/Dokumentai/krize/Jei_kriz%C4%97_arba_karas_kaip_elgtis_lietuvi%C5%B3_kalba_compressed.pdf"
+        },
+        {
+          "title": "PAGD – Prevencinė akcija „Žinojimas saugo“ (2022), skaidrės 16–17",
+          "url": "https://ftp.joniskis.lt/data/public/uploads/2022/05/zinojimas_saugo.pdf"
+        }
+      ]
+    },
+    {
+      "id": "storm",
+      "lt": {
+        "title": "Audra ir uraganas",
+        "steps": [
+          "Atidžiai išklausykite informaciją ir vykdykite nurodymus; turėkite nešiojamąjį radijo imtuvą.",
+          "Likite viduje, langus laikykite uždarytus.",
+          "Pritvirtinkite arba suneškite į vidų daiktus, kuriuos gali nunešti vėjas.",
+          "Langų stiklus apklijuokite lipnia juosta, užtraukite užuolaidas, įsileiskite augintinius ir, jei galite, pereikite į kambarį be langų.",
+          "Laikykitės kuo toliau nuo langų.",
+          "Lauke nestovėkite po aukštais medžiais, prie reklaminių stendų ir elektros linijų; audros metu nesinaudokite mobiliuoju telefonu.",
+          "Per perkūniją venkite pavienių medžių, metalinių stulpų ir vandens.",
+          "Mieste slėpkitės gyvenamųjų namų laiptinėse ar kitose priedangose."
+        ]
+      },
+      "en": {
+        "title": "Storm",
+        "steps": [
+          "Listen carefully to the information and follow the instructions; keep a portable radio at hand.",
+          "Stay indoors with the windows shut.",
+          "Secure or bring in anything the wind could carry away.",
+          "Tape the window glass, draw the curtains, bring pets inside and, if you can, move to a windowless room.",
+          "Keep as far from windows as you can.",
+          "Outdoors, don't stand under tall trees or near billboards and power lines; don't use your mobile phone during the storm.",
+          "In a thunderstorm, avoid lone trees, metal poles and water.",
+          "In a town, shelter in the stairwells of apartment buildings or other shelters."
+        ]
+      },
+      "topics": [
+        "hazards"
+      ],
+      "sources": [
+        {
+          "title": "LT72 (PAGD) – Sirenos ir civilinės saugos signalai",
+          "url": "https://lt72.lt/civilines-saugos-signalai-kaip-elgtis-juos-isgirdus/"
+        },
+        {
+          "title": "LHMT – Pasiruoškite ekstremaliems orams",
+          "url": "https://www.meteo.lt/kita/pasiruoskite-ekstremaliems-orams/"
+        }
+      ],
+      "radio": true
+    },
+    {
+      "id": "flood",
+      "lt": {
+        "title": "Potvynis",
+        "steps": [
+          "Daiktus namuose sukelkite kuo aukščiau.",
+          "Pasirūpinkite plaukiojimo priemonėmis ir guminiais batais.",
+          "Turėkite bent 10 parų ilgai negendančio maisto, vaistų, geriamojo vandens, degtukų, žvakių, telefoną ir radijo imtuvą.",
+          "Kylant vandeniui, pereikite į viršutinį aukštą.",
+          "Venkite kelionių ir nevažiuokite užlietomis gatvėmis.",
+          "Jei evakuojatės, užsukite vandens ir dujų sklendes ir išjunkite elektrą.",
+          "Pasiimkite dokumentus, pinigus, vertybes, maisto ir vaistų, užrakinkite duris ir uždarykite langus."
+        ]
+      },
+      "en": {
+        "title": "Flood",
+        "steps": [
+          "Move your belongings as high as you can.",
+          "Have something to float on and rubber boots ready.",
+          "Keep at least 10 days of long-life food, medicines, drinking water, matches, candles, a phone and a radio.",
+          "As the water rises, go upstairs.",
+          "Avoid travelling and don't drive through flooded streets.",
+          "If you evacuate, turn off the water and gas and switch off the electricity.",
+          "Take documents, money, valuables, food and medicines, lock the doors and close the windows."
+        ]
+      },
+      "topics": [
+        "hazards",
+        "water"
+      ],
+      "sources": [
+        {
+          "title": "LT72 (PAGD) – Sirenos ir civilinės saugos signalai",
+          "url": "https://lt72.lt/civilines-saugos-signalai-kaip-elgtis-juos-isgirdus/"
+        },
+        {
+          "title": "LHMT – Pasiruoškite ekstremaliems orams",
+          "url": "https://www.meteo.lt/kita/pasiruoskite-ekstremaliems-orams/"
+        }
+      ]
+    },
+    {
+      "id": "call-112",
+      "lt": {
+        "title": "Pagalbos iškvietimas (112)",
+        "steps": [
+          "Rinkite tik 1-1-2 – numeris veikia be SIM kortelės, be sąskaitos likučio ir iš užrakinto telefono.",
+          "Pasakykite, kas atsitiko, ir tikslų adresą arba orientyrus.",
+          "Atsakykite į klausimus ir nebaikite pokalbio, kol jums nepasakys.",
+          "Nenutraukite skambučio ir neskambinkite iš naujo – prarasite vietą eilėje.",
+          "Skambučio metu jūsų buvimo vieta perduodama automatiškai.",
+          "Operatoriai kalba lietuviškai, rusiškai, lenkiškai ir angliškai.",
+          "SMS žinutę į 112 siųskite tik tada, jei negalite kalbėti."
+        ]
+      },
+      "en": {
+        "title": "Calling for help (112)",
+        "steps": [
+          "Dial just 1-1-2 – it works without a SIM card or credit, and from a locked phone.",
+          "Say what happened and give the exact address or landmarks.",
+          "Answer the questions and don't hang up until you are told to.",
+          "Don't hang up and redial – you would lose your place in the queue.",
+          "Your location is sent during the call.",
+          "Operators speak Lithuanian, Russian, Polish and English.",
+          "Text 112 only if you can't speak."
+        ]
+      },
+      "map": "hospital",
+      "topics": [
+        "first-aid"
+      ],
+      "sources": [
+        {
+          "title": "Bendrasis pagalbos centras – Kaip skambinti 112",
+          "url": "https://112.lt/skambinimas-numeriu-112/kaip-skambinti"
+        },
+        {
+          "title": "Bendrasis pagalbos centras – DUK",
+          "url": "https://112.lt/duk/"
+        }
+      ]
+    }
+  ],
+  "supplies": {
+    "days": 3,
+    "lt": {
+      "title": "Namų atsargos",
+      "intro": "Pasiruoškite išgyventi pirmąsias 3 dienas, kol valstybės institucijos atkurs būtiniausias paslaugas: maisto ir vandens turėkite šeimai bent 3 paroms. Rinkitės įprastus produktus, laikykite juos sausoje, tamsioje vietoje ir sekite galiojimo datas."
+    },
+    "en": {
+      "title": "Home supplies",
+      "intro": "Be ready to get through the first 3 days until the state restores essential services: keep food and water for your household for at least 3 days. Choose food you normally eat, store it somewhere dry and dark, and check the expiry dates."
+    },
+    "groups": [
+      {
+        "id": "water",
+        "lt": "Vanduo",
+        "en": "Water",
+        "items": [
+          {
+            "id": "water-3days",
+            "lt": "Apie 9–12 litrų vandens vienam žmogui 3 paroms",
+            "en": "About 9–12 litres of water per person for 3 days"
+          },
+          {
+            "id": "water-filter",
+            "lt": "Kelioninis vandens filtras arba vandens valymo tabletės",
+            "en": "Travel water filter or purification tablets"
+          }
+        ]
+      },
+      {
+        "id": "food",
+        "lt": "Maistas",
+        "en": "Food",
+        "items": [
+          {
+            "id": "food-nocook",
+            "lt": "Maistas, kurį galima valgyti be vandens ir nešildytą",
+            "en": "Food you can eat without water or heating"
+          },
+          {
+            "id": "food-meat",
+            "lt": "Mėsos konservai",
+            "en": "Tinned meat"
+          },
+          {
+            "id": "food-freeze",
+            "lt": "Liofilizuotas maistas",
+            "en": "Freeze-dried food"
+          },
+          {
+            "id": "food-dried-meat",
+            "lt": "Džiovinta mėsa",
+            "en": "Dried meat"
+          },
+          {
+            "id": "food-mixes",
+            "lt": "Baltymų ir angliavandenių mišiniai",
+            "en": "Protein and carbohydrate mixes"
+          },
+          {
+            "id": "food-nuts",
+            "lt": "Riešutai arba chalva",
+            "en": "Nuts or halva"
+          },
+          {
+            "id": "food-choc",
+            "lt": "Juodasis šokoladas",
+            "en": "Dark chocolate"
+          },
+          {
+            "id": "food-bars",
+            "lt": "Javainių ir baltyminiai batonėliai",
+            "en": "Cereal and protein bars"
+          },
+          {
+            "id": "food-crisp",
+            "lt": "Džiovinti duonos traškučiai ir grūdų trapučiai",
+            "en": "Dried bread and crispbread"
+          },
+          {
+            "id": "food-fruit",
+            "lt": "Džiovinti vaisiai",
+            "en": "Dried fruit"
+          },
+          {
+            "id": "food-oats",
+            "lt": "Avižiniai dribsniai",
+            "en": "Oat flakes"
+          },
+          {
+            "id": "food-baby",
+            "lt": "Ilgai galiojantis maistas kūdikiams",
+            "en": "Long-life baby food"
+          },
+          {
+            "id": "food-pet",
+            "lt": "Sausas maistas augintiniams",
+            "en": "Dry pet food"
+          }
+        ]
+      },
+      {
+        "id": "medicine",
+        "lt": "Pirmoji pagalba ir vaistai",
+        "en": "First aid and medicines",
+        "items": [
+          {
+            "id": "med-kit",
+            "lt": "Standartinis pirmosios pagalbos rinkinys (kaip automobilyje) kiekvienam šeimos nariui",
+            "en": "A standard first-aid kit (like a car kit) for each family member"
+          },
+          {
+            "id": "med-tourniquet",
+            "lt": "2 turniketai kiekvienam šeimos nariui",
+            "en": "2 tourniquets for each family member"
+          },
+          {
+            "id": "med-pain",
+            "lt": "Vaistai nuo skausmo ir karščiavimo, pvz., ibuprofenas ar paracetamolis",
+            "en": "Pain and fever medicine, such as ibuprofen or paracetamol"
+          },
+          {
+            "id": "med-stomach",
+            "lt": "Vaistai nuo viduriavimo, vidurių užkietėjimo ir padidėjusio skrandžio rūgštingumo",
+            "en": "Medicines for diarrhoea, constipation and excess stomach acid"
+          },
+          {
+            "id": "med-allergy",
+            "lt": "Vaistai nuo alergijos",
+            "en": "Allergy medicine"
+          },
+          {
+            "id": "med-antiseptic",
+            "lt": "Antiseptikas",
+            "en": "Antiseptic"
+          },
+          {
+            "id": "med-rx",
+            "lt": "Kasdien vartojami vaistai; senjorams – bent mėnesiui",
+            "en": "Everyday medicines; for older people, at least a month's supply"
+          }
+        ]
+      },
+      {
+        "id": "home",
+        "lt": "Namuose",
+        "en": "At home",
+        "items": [
+          {
+            "id": "cash",
+            "lt": "Grynieji pinigai, geriausia smulkiais banknotais",
+            "en": "Cash, ideally in small notes"
+          },
+          {
+            "id": "powerbank",
+            "lt": "Įkraunamos išorinės baterijos ir akumuliatoriai",
+            "en": "Rechargeable power banks and batteries"
+          },
+          {
+            "id": "multitool",
+            "lt": "Daugiafunkcis įrankis-peilis",
+            "en": "Multi-tool knife"
+          },
+          {
+            "id": "light",
+            "lt": "Žibintuvėliai ir žvakės",
+            "en": "Torches and candles"
+          },
+          {
+            "id": "matches",
+            "lt": "Degtukai arba žiebtuvėliai",
+            "en": "Matches or lighters"
+          },
+          {
+            "id": "stove",
+            "lt": "Kelioninė dujinė viryklė",
+            "en": "Camping gas stove"
+          },
+          {
+            "id": "radio",
+            "lt": "Radijo imtuvas su atsarginėmis baterijomis",
+            "en": "Radio with spare batteries"
+          },
+          {
+            "id": "extinguisher",
+            "lt": "Gesintuvas",
+            "en": "Fire extinguisher"
+          },
+          {
+            "id": "blankets",
+            "lt": "Šiltos antklodės ir miegmaišiai",
+            "en": "Warm blankets and sleeping bags"
+          }
+        ]
+      },
+      {
+        "id": "go-bag",
+        "lt": "Išvykimo krepšys: privaloma",
+        "en": "Go-bag: essential",
+        "items": [
+          {
+            "id": "bag-food",
+            "lt": "Maisto davinys 3 paroms",
+            "en": "Food for 3 days"
+          },
+          {
+            "id": "bag-water",
+            "lt": "Vanduo 3 paroms",
+            "en": "Water for 3 days"
+          },
+          {
+            "id": "bag-filter",
+            "lt": "Vandens valymo filtras arba tabletės",
+            "en": "Water filter or purification tablets"
+          },
+          {
+            "id": "bag-kit",
+            "lt": "Pirmosios pagalbos rinkinys ir vandenilio peroksido tirpalas",
+            "en": "First-aid kit and hydrogen peroxide"
+          },
+          {
+            "id": "bag-sleep",
+            "lt": "Miegmaišis arba tvirtas pledas",
+            "en": "Sleeping bag or a sturdy blanket"
+          },
+          {
+            "id": "bag-clothes",
+            "lt": "Būtiniausių drabužių komplektas",
+            "en": "A set of essential clothes"
+          },
+          {
+            "id": "bag-docs",
+            "lt": "Svarbiausi dokumentai, grynieji pinigai, juvelyrika",
+            "en": "Key documents, cash and jewellery"
+          }
+        ]
+      },
+      {
+        "id": "go-bag-more",
+        "lt": "Išvykimo krepšys: svarbu",
+        "en": "Go-bag: important",
+        "items": [
+          {
+            "id": "bag-pouches",
+            "lt": "Vandeniui atsparūs dėklai pinigams, juvelyrikai ir dokumentams",
+            "en": "Waterproof pouches for cash, jewellery and documents"
+          },
+          {
+            "id": "bag-headlamp",
+            "lt": "Galvos žibintuvėlis su atsarginiais elementais",
+            "en": "Head torch with spare batteries"
+          },
+          {
+            "id": "bag-radio",
+            "lt": "Radijo imtuvas su atsarginiais elementais",
+            "en": "Radio with spare batteries"
+          },
+          {
+            "id": "bag-tool",
+            "lt": "Daugiafunkcis įrankis-peilis",
+            "en": "Multi-tool knife"
+          },
+          {
+            "id": "bag-fire",
+            "lt": "Degtukai ar žiebtuvėlis vandeniui atsparioje dėžutėje",
+            "en": "Matches or a lighter in a waterproof box"
+          },
+          {
+            "id": "bag-power",
+            "lt": "Išorinė baterija telefonui ir krovimo laidas",
+            "en": "Power bank and charging cable"
+          },
+          {
+            "id": "bag-photos",
+            "lt": "Atspausdintos artimųjų nuotraukos",
+            "en": "Printed photos of your relatives"
+          }
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "title": "Krašto apsaugos ministerija – Jei krizė arba karas: kaip elgtis (2024), p. 4, 6–11",
+        "url": "https://www.versme.elektrenai.lm.lt/images/Dokumentai/krize/Jei_kriz%C4%97_arba_karas_kaip_elgtis_lietuvi%C5%B3_kalba_compressed.pdf"
+      },
+      {
+        "title": "PAGD – Prevencinė akcija „Žinojimas saugo“ (2022), skaidrės 15",
+        "url": "https://ftp.joniskis.lt/data/public/uploads/2022/05/zinojimas_saugo.pdf"
+      }
+    ]
+  },
+  "radio": {
+    "lt": {
+      "title": "Radijas",
+      "intro": "Nelaimės ar krizės metu LRT RADIJAS perduoda oficialią valstybės institucijų informaciją: perspėjimus, evakuacijos nurodymus ir saugumo rekomendacijas. Išgirdę sirenas, įsijunkite LRT radiją ar televiziją. Savo miesto dažnį sužinokite iš anksto ir turėkite FM radijo imtuvą su baterijomis; jei artimiausio dažnio negirdėti, bandykite kitą."
+    },
+    "en": {
+      "title": "Radio",
+      "intro": "In a disaster or crisis, LRT RADIJAS carries official information from the state: warnings, evacuation orders and safety advice. When you hear sirens, switch on LRT radio or TV. Learn your town's frequency in advance and keep a battery FM radio; if the nearest frequency can't be heard, try another."
+    },
+    "stations": [
+      {
+        "name": "LRT RADIJAS",
+        "source": "LRT",
+        "lang": {
+          "lt": "lietuvių kalba",
+          "en": "in Lithuanian"
+        },
+        "as_of": "2026-11",
+        "areas": [
+          [
+            "Alytus",
+            104.6
+          ],
+          [
+            "Anykščiai",
+            101.9
+          ],
+          [
+            "Biržai",
+            100.8
+          ],
+          [
+            "Dieveniškės",
+            107.2
+          ],
+          [
+            "Druskininkai",
+            102.3
+          ],
+          [
+            "Ignalina",
+            104.2
+          ],
+          [
+            "Joniškis",
+            89.4
+          ],
+          [
+            "Jurbarkas",
+            91.6
+          ],
+          [
+            "Kalvarija",
+            104.8
+          ],
+          [
+            "Kaunas",
+            102.1
+          ],
+          [
+            "Kėdainiai",
+            93.3
+          ],
+          [
+            "Kybartai",
+            102.4
+          ],
+          [
+            "Klaipėda",
+            102.8
+          ],
+          [
+            "Laukuva",
+            88.5
+          ],
+          [
+            "Lazdijai",
+            88.0
+          ],
+          [
+            "Marijampolė",
+            105.2
+          ],
+          [
+            "Mažeikiai",
+            93.3
+          ],
+          [
+            "Nida",
+            106.8
+          ],
+          [
+            "Panevėžys",
+            107.5
+          ],
+          [
+            "Plungė",
+            88.0
+          ],
+          [
+            "Raseiniai",
+            100.7
+          ],
+          [
+            "Rokiškis",
+            96.3
+          ],
+          [
+            "Skuodas",
+            99.3
+          ],
+          [
+            "Šiauliai",
+            100.9
+          ],
+          [
+            "Šilutė",
+            93.9
+          ],
+          [
+            "Tauragė",
+            98.8
+          ],
+          [
+            "Telšiai",
+            93.0
+          ],
+          [
+            "Ukmergė",
+            102.8
+          ],
+          [
+            "Utena",
+            107.4
+          ],
+          [
+            "Varėna",
+            100.7
+          ],
+          [
+            "Vilnius",
+            89.0
+          ],
+          [
+            "Visaginas",
+            102.9
+          ]
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "title": "LRT – LRT RADIJO, LRT OPUS, LRT KLASIKA stočių dažniai",
+        "url": "https://apie.lrt.lt/naudinga-informacija/lrt-radiju-dazniai"
+      },
+      {
+        "title": "LT72 (PAGD) – Sirenos ir civilinės saugos signalai",
+        "url": "https://lt72.lt/civilines-saugos-signalai-kaip-elgtis-juos-isgirdus/"
+      },
+      {
+        "title": "PAGD – Prevencinė akcija „Žinojimas saugo“ (2022), skaidrės 9–10",
+        "url": "https://ftp.joniskis.lt/data/public/uploads/2022/05/zinojimas_saugo.pdf"
+      }
+    ]
+  }
+}

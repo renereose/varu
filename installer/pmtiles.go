@@ -145,11 +145,17 @@ type Cut struct {
 
 // planCut keeps every tile at overview zooms and the tiles touching area
 // at all zooms.
-func (a *Archive) planCut(area Area) *Cut {
+func (a *Archive) planCut(area Area) *Cut { return a.plan(&area) }
+
+// planAll keeps every tile: a country taken whole, to be merged with others.
+func (a *Archive) planAll() *Cut { return a.plan(nil) }
+
+// plan is planCut, or with a nil area every tile.
+func (a *Archive) plan(area *Area) *Cut {
 	type span struct{ x0, x1, y0, y1 uint32 }
 	spans := map[uint8]span{}
 	inside := func(z uint8, x, y uint32) bool {
-		if z <= overviewZoom {
+		if area == nil || z <= overviewZoom {
 			return true
 		}
 		s, ok := spans[z]
@@ -213,22 +219,49 @@ func (a *Archive) planCut(area Area) *Cut {
 // write fetches the planned tiles and writes the new archive to dest,
 // via dest.part. progress is told about every byte fetched.
 func (c *Cut) write(dest string, centerLat, centerLon float64, progress func(int64)) error {
-	root, leaves := pmtiles.BuildDirs(c.entries)
-	h := c.src.Header
-	var dataLen, addressed uint64
-	for _, off := range c.contents {
-		dataLen += uint64(c.lengths[off])
+	return writeCuts(dest, []*Cut{c}, centerLat, centerLon, progress)
+}
+
+// writeCuts writes the tiles of several cuts (each from its own archive,
+// the home country's first) as one archive: the union of their tiles, in
+// tile order. Where two archives hold the same tile (along a border) the
+// earlier one's is kept. The new file takes its metadata and format from
+// the first and its bounds and zooms from them all.
+func writeCuts(dest string, cuts []*Cut, centerLat, centerLon float64, progress func(int64)) error {
+	h := cuts[0].src.Header
+	h.MinZoom, h.MaxZoom = 255, 0
+	bases := make([]uint64, len(cuts))
+	var dataLen, contents uint64
+	for i, c := range cuts {
+		sh := c.src.Header
+		if sh.TileType != h.TileType || sh.TileComp != h.TileComp {
+			return errors.New("the maps are not in the same format")
+		}
+		h.MinLonE7, h.MinLatE7 = min(h.MinLonE7, sh.MinLonE7), min(h.MinLatE7, sh.MinLatE7)
+		h.MaxLonE7, h.MaxLatE7 = max(h.MaxLonE7, sh.MaxLonE7), max(h.MaxLatE7, sh.MaxLatE7)
+		if len(c.contents) > 0 {
+			h.MinZoom, h.MaxZoom = min(h.MinZoom, c.minZoom), max(h.MaxZoom, c.maxZoom)
+		}
+		bases[i] = dataLen
+		for _, off := range c.contents {
+			dataLen += uint64(c.lengths[off])
+		}
+		contents += uint64(len(c.contents))
 	}
-	for _, e := range c.entries {
+	entries := mergeEntries(cuts, bases)
+	var addressed uint64
+	for _, e := range entries {
 		addressed += uint64(e.RunLength)
 	}
+
+	root, leaves := pmtiles.BuildDirs(entries)
+	meta := cuts[0].src.Meta
 	h.RootOffset, h.RootLength = pmtiles.HeaderLen, uint64(len(root))
-	h.MetaOffset, h.MetaLength = h.RootOffset+h.RootLength, uint64(len(c.src.Meta))
+	h.MetaOffset, h.MetaLength = h.RootOffset+h.RootLength, uint64(len(meta))
 	h.LeafOffset, h.LeafLength = h.MetaOffset+h.MetaLength, uint64(len(leaves))
 	h.DataOffset, h.DataLength = h.LeafOffset+h.LeafLength, dataLen
-	h.Addressed, h.Entries, h.Contents = addressed, uint64(len(c.entries)), uint64(len(c.contents))
+	h.Addressed, h.Entries, h.Contents = addressed, uint64(len(entries)), contents
 	h.Clustered, h.InternalComp = true, pmtiles.Gzip
-	h.MinZoom, h.MaxZoom = c.minZoom, c.maxZoom
 	h.CenterZoom = 11
 	h.CenterLonE7, h.CenterLatE7 = int32(centerLon*1e7), int32(centerLat*1e7)
 
@@ -241,11 +274,67 @@ func (c *Cut) write(dest string, centerLat, centerLon float64, progress func(int
 		return err
 	}
 	defer f.Close()
-	for _, b := range [][]byte{h.Bytes(), root, c.src.Meta, leaves} {
+	for _, b := range [][]byte{h.Bytes(), root, meta, leaves} {
 		if _, err := f.Write(b); err != nil {
 			return err
 		}
 	}
+	for _, c := range cuts {
+		if err := c.copyData(f, progress); err != nil {
+			return err
+		}
+	}
+	if err := f.Close(); err != nil {
+		return err
+	}
+	return os.Rename(part, dest)
+}
+
+// mergeEntries joins the cuts' entries into one list in tile order, with
+// each cut's data offsets moved to where its data lands (bases). A tile in
+// several cuts is taken from the first; the other's data is still written,
+// a few tiles along a border.
+func mergeEntries(cuts []*Cut, bases []uint64) []pmtiles.Entry {
+	type cursor struct{ i, run int }
+	at := make([]cursor, len(cuts))
+	next := func(k int) (uint64, bool) {
+		c := at[k]
+		if c.i >= len(cuts[k].entries) {
+			return 0, false
+		}
+		return cuts[k].entries[c.i].TileID + uint64(c.run), true
+	}
+	var out []pmtiles.Entry
+	for {
+		first, found := -1, false
+		var id uint64
+		for k := range cuts {
+			if v, ok := next(k); ok && (!found || v < id) {
+				id, first, found = v, k, true
+			}
+		}
+		if !found {
+			return out
+		}
+		e := cuts[first].entries[at[first].i]
+		off := bases[first] + e.Offset
+		if n := len(out); n > 0 && out[n-1].Offset == off && out[n-1].TileID+uint64(out[n-1].RunLength) == id {
+			out[n-1].RunLength++
+		} else {
+			out = append(out, pmtiles.Entry{TileID: id, Offset: off, Length: e.Length, RunLength: 1})
+		}
+		for k := range cuts {
+			if v, ok := next(k); ok && v == id {
+				if at[k].run++; at[k].run >= int(cuts[k].entries[at[k].i].RunLength) {
+					at[k].i, at[k].run = at[k].i+1, 0
+				}
+			}
+		}
+	}
+}
+
+// copyData fetches the cut's tile data and appends it to w in order.
+func (c *Cut) copyData(w io.Writer, progress func(int64)) error {
 	// One range request at a time, and a failed run starts the
 	// map again; fetch chunks in parallel if this proves slow.
 	next := 0
@@ -260,13 +349,10 @@ func (c *Cut) write(dest string, centerLat, centerLon float64, progress func(int
 		progress(int64(len(data)))
 		for ; next < len(c.contents) && c.contents[next] < ch[0]+ch[1]; next++ {
 			off := c.contents[next] - ch[0]
-			if _, err := f.Write(data[off : off+uint64(c.lengths[c.contents[next]])]); err != nil {
+			if _, err := w.Write(data[off : off+uint64(c.lengths[c.contents[next]])]); err != nil {
 				return err
 			}
 		}
 	}
-	if err := f.Close(); err != nil {
-		return err
-	}
-	return os.Rename(part, dest)
+	return nil
 }

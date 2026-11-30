@@ -2,10 +2,10 @@
 // search in this book, and to the library. In a shadow root, so the book's
 // own styles cannot touch it.
 
-import { pref, t } from "/js/common.js";
+import { currentLanguage, t } from "/js/common.js";
 
-const saved = pref("lang");
-const lang = saved || (navigator.language || "en").slice(0, 2);
+const manifest = await fetch("/manifest.json").then((res) => (res.ok ? res.json() : {})).catch(() => ({}));
+const lang = currentLanguage(manifest);
 
 const host = document.createElement("varu-bar");
 const root = host.attachShadow({ mode: "closed" });

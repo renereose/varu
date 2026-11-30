@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"compress/gzip"
 	"encoding/json"
+	"net/url"
 	"os"
 	"path/filepath"
 	"strings"
@@ -26,6 +27,7 @@ const placesFile = "varu-places\t1\n" +
 	"a\t3\t26.70000\t58.37000\t1\tÕie tn 1\n" +
 	"a\t3\t26.70000\t58.37000\t1\tAia tn 225\n" +
 	"a\t3\t26.70000\t58.37000\t1\tKastani tn 22\n" +
+	"a\t3\t26.70000\t58.37000\t1\tGedimino pr. 9\n" +
 	"p\t0\t26.72000\t58.38000\t5000\tTartu linn\n" +
 	"p\t0\t26.90000\t58.40000\t50\tTartu vald\n"
 
@@ -67,6 +69,7 @@ func TestPlaceSearch(t *testing.T) {
 		{"tartu", &[2]float64{26.9, 58.4}, "Tartu vald | ,Tartu linn | "},                               // right there
 		{"tartu", &[2]float64{24.5, 58.38}, "Tartu linn | ,Tartu vald | "},                              // about as far: the bigger
 		{"kastani", nil, "Kastani tn 22 | Tartu linn, Tartu maakond"},
+		{"gedimino prospektas 9", nil, "Gedimino pr. 9 | Tartu linn, Tartu maakond"},
 		{"  ", nil, ""},
 	} {
 		if got := strings.Join(find(c.q, c.near), ","); got != c.want {
@@ -99,6 +102,40 @@ func TestPlacesAPI(t *testing.T) {
 	}
 	if res, _ := get(t, h, "/api/places?q=x&near=nonsense", nil); res.StatusCode != 400 {
 		t.Errorf("bad near: %d", res.StatusCode)
+	}
+}
+
+// A drive with two countries searches both files as one, each keeping its
+// own contexts.
+func TestPlacesTwoFiles(t *testing.T) {
+	const latvia = "varu-places\t1\n" +
+		"c\t\n" +
+		"c\tSigulda, Siguldas novads\n" +
+		"p\t0\t24.85900\t57.15400\t900\tSigulda\n" +
+		"s\t1\t24.85500\t57.15200\t10\tRaunas iela\n"
+	root := newDrive(t)
+	os.WriteFile(filepath.Join(root, "maps", "ee.places"), gzipped(t, placesFile), 0o644)
+	os.WriteFile(filepath.Join(root, "maps", "lv.places"), gzipped(t, latvia), 0o644)
+	os.WriteFile(filepath.Join(root, "manifest.json"),
+		[]byte(`{"places":{"file":"maps/ee.places","files":["maps/ee.places","maps/lv.places"]}}`), 0o644)
+	h := NewHandler(Config{Root: root})
+	for q, want := range map[string]string{
+		"sigulda":         "Sigulda | ",
+		"raunas":          "Raunas iela | Sigulda, Siguldas novads",
+		"pärnu":           "Pärnu linn | Pärnu maakond",
+		"rüütli 12 tartu": "Rüütli tn 12 | Tartu linn, Tartu maakond",
+	} {
+		_, body := get(t, h, "/api/places?q="+url.QueryEscape(q), nil)
+		var found []placeResult
+		if err := json.Unmarshal([]byte(body), &found); err != nil || len(found) == 0 || found[0].Name+" | "+found[0].Context != want {
+			t.Errorf("%q: %s, want first %q", q, body, want)
+		}
+	}
+	// A file that is not on the drive is skipped, the rest still searched.
+	os.Remove(filepath.Join(root, "maps", "lv.places"))
+	h = NewHandler(Config{Root: root})
+	if _, body := get(t, h, "/api/places?q=tartu", nil); !strings.Contains(body, "Tartu linn") {
+		t.Errorf("with one file missing: %s", body)
 	}
 }
 

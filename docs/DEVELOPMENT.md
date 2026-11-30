@@ -155,10 +155,12 @@ again instead of being downloaded and built anew. Anything missing there is
 still built. They are uploaded with the release all the same, because each
 app downloads from its own release.
 
-After the release, the web app is built from the first country's drive
+After the release, the web app is built from every country's drive
 and published on GitHub Pages (`web/publish.sh`): the `gh-pages` branch is
 replaced by one commit with just the site, and GitHub serves it at
-https://renereose.github.io/varu/. GitHub publishes each push with its own
+https://renereose.github.io/varu/. The parts that do not fit there go to
+data sites named after each country, `varu-lv`, `varu-fi-2`, … (see
+[The web app](#the-web-app)). GitHub publishes each push with its own
 "pages build and deployment" job; there is no workflow file in this
 repository.
 
@@ -215,7 +217,7 @@ greyed-out Library card.
 | Map tiles | [Protomaps](https://protomaps.com) daily build of OpenStreetMap, cut to the region with `pmtiles extract` | `maps` |
 | Road network | The [Geofabrik](https://download.geofabrik.de) OpenStreetMap extract (`[routing]` in the region file, about 125 MB to download), turned into `maps/<id>.graph` by `router/cmd/varu-graph` | `routing` |
 | Places | OpenStreetMap via the Overpass API, one query per layer, or an official list published as GeoJSON (`geojson =` in the region file) | `pois` |
-| Addresses for search | The Estonian address register's (ADS) monthly extract of valid addresses (`[places]` in the region file, about 30 MB to download), turned into `maps/<id>.places` by `builder/places.py`; streets, settlements and municipalities are derived from the addresses | `places` |
+| Addresses for search | Estonia: the address register's (ADS) monthly extract of valid addresses (`[places] ads =` in the region file, about 30 MB to download). Other countries: the addresses and named places in the `[routing]` OpenStreetMap extract (`[places] osm = true`), listed by `router/cmd/varu-addresses`. Either is turned into `maps/<id>.places` by `builder/places.py`; streets, settlements and municipalities are derived from the addresses | `places` |
 | Wikipedia and reference works | ZIM archives from the [Kiwix catalogue](https://library.kiwix.org) | `library` |
 | Documents | URLs listed in the region file | `documents` |
 | Map renderer, fonts, icons | MapLibre GL JS, PMTiles, Protomaps basemaps, pinned and checksummed in `sources.toml` | `app` |
@@ -228,11 +230,22 @@ browser's private storage (the Origin Private File System), and a service
 worker answers the app's pages from there, so it works offline and can be
 added to the home screen.
 
-- `web/build.sh build/ee site/` turns a built drive into the site: the
-  install page, `sw.js`, and `data/<region>/` with the drive's app, map,
-  layers, road network and places (not the library). Files over 48 MB are
-  split into parts, since GitHub Pages refuses files over 100 MB, and
-  `files.json` lists every file with its size and hash.
+- `web/build.sh site/ v0.1.12 build/ee build/lv …` turns built drives into
+  the site: the install page, `sw.js`, `data/regions.json` (the countries,
+  the first the default) and `data/<region>/` for each, with the drive's
+  app, map, layers, road network and places (not the library). Files over
+  48 MB are split into parts, since GitHub Pages refuses files over
+  100 MB, and `files.json` lists every file with its size and hash.
+- GitHub Pages also refuses a site over 1 GB, and the four countries come
+  to about 3.7 GB. So the main site (900 MB) holds the small files and the
+  first country; each other country's parts go to data sites of its own
+  beside it, `site-lv/`, `site-fi/`, `site-fi-2/`, … (950 MB each). Each is
+  published as its own Pages site, from the repository `varu-lv`,
+  `varu-fi`, `varu-fi-2`, …, which GitHub serves at
+  https://renereose.github.io/varu-lv/: the same origin as the app, so it
+  reads them at `../varu-lv/` with no CORS. A country's `files.json` names
+  its sites in `sites` and, for a file with parts outside the main site,
+  says in `at` which site holds each part.
 - The launcher itself runs in the browser: `launcher/wasm.go` builds it for
   `GOOS=js`, and `sw.js` gives Go a small read-only file system over the
   saved files. Directions, address search and the map are the same code as
@@ -242,15 +255,42 @@ added to the home screen.
   switches over by rewriting `.state`, so Varu keeps working throughout and
   an interrupted download carries on. Files no longer named are removed the
   next time the app opens.
+- Step 1 offers each country in `regions.json`, one or more: those a link
+  asks for (`?region=lv`, `?regions=lv,ee`), else those installed, else
+  the browser's language's. Home is the first ticked in the list's order.
+  Installing other countries replaces those saved, the old files going at
+  the next status like an update's leftovers.
+- With more than one country, `.state` adds `regions` (home first) and
+  lists each country's files under `<region>/` (`lv/maps/lv.pmtiles`).
+  They are saved under their own path and hash all the same, so adding or
+  dropping a country, or going back to one, downloads only what is new.
+  Only home brings the app, `varu.wasm` and `version` (the same in every
+  country); the others bring their manifest, `app/guides.json`, layers and
+  maps. When the launcher starts, `sw.js` makes one drive of them as the
+  desktop installer would: the home country's app, every country's
+  `maps/`, its guide as `app/guides/<region>.json`, each place layer with
+  the features of all (an object on a border once), and a manifest that
+  lists the countries, their languages and every road network and places
+  file. Only the manifest and the layers are made in memory; the rest is
+  read from the saved files. The map gets a file per country
+  (`map.files`), which `map.js` draws as a source each, home on top.
 - In step 2 people may leave out the street map (with its layers), address
   search and directions; `.state` remembers it, so updates respect it. The
   launcher's `/manifest.json` leaves out parts whose files are missing, so
   the pages hide them. Small files download eight at a time.
 - `update.js` runs in the app's pages: when Varu opens with internet it
-  compares `files.json` with what is saved. Up to 50 MB (new app code, a
+  compares each saved country's `files.json` with what is saved. Up to 50 MB (new app code, a
   new road network) updates on its own with a small banner; a new map asks
   first, as the phone may be on mobile data. There are no push
   notifications: those would need a server.
+- A new `sw.js` does not take over while a page loads through the old
+  one: the browser stops the old worker the moment it is idle, and a
+  request that reaches it just then is never answered (Chrome then hangs
+  the page). So it waits, and takes over when the install page is drawn
+  (installing and "Open Varu" wait for it), when every Varu page has gone
+  to the background (`update.js` asks; on a phone, the moment an app left
+  open for days is idle), when "Reload" is pressed after an update, or
+  when no Varu page is open.
 - `varu.wasm` is built reproducibly (`-trimpath -buildvcs=false -buildid=`)
   and reads the version from a `version` file, so a release that leaves the
   Go code alone does not make phones download it again.
@@ -262,26 +302,36 @@ added to the home screen.
   registers the same `sw.js` for that folder, and there it reads the site's
   `data/` over the network instead of saved files, small files whole and
   large ones in 256 KB pieces with HTTP Range requests. Nothing is saved.
+  `live/<region>/` is that country (`live/lv/map.html`); anything else
+  under `live/`, such as `live/ready.html#radio` from before there were
+  countries, is redirected to the first country's. One country's launcher
+  runs at a time: a page of another starts that one instead.
   The pages get `data-live`, so they say "online" instead of "stored on
-  this device", and a banner that links to the install page.
-  `live.html` is also the site's `404.html`, so a link to a page under
-  `live/` in a browser that has not run Varu yet starts it and opens that page.
+  this device", and a banner that links to the install page with that
+  country chosen. `live.html` is also the site's `404.html`, so a link to
+  a page under `live/` in a browser that has not run Varu yet starts it
+  and opens that page.
 
 Not in the web app: the library (too large for browser storage, for now)
 and sharing over Wi-Fi (a browser can't run a server). Browsers may clear
 saved sites when the device runs low on space; the page asks for
 persistent storage and says when it was not granted.
 
-To try it: `sh web/build.sh build/ee /tmp/site/varu`, then
+To try it: `sh web/build.sh /tmp/site/varu dev build/ee build/lv`, then
 `python3 -m http.server -d /tmp/site 8730` and open
 `http://localhost:8730/varu/` (a service worker needs HTTPS or localhost).
-`live/` needs a server that answers Range requests, as GitHub Pages does;
-Python's doesn't.
+With data sites (`/tmp/site/varu-lv/` …) the same parent folder serves
+them at the same relative path as on GitHub Pages. `live/` needs a server
+that answers Range requests, as GitHub Pages does; Python's doesn't.
 
 ## Adding a region
 
-Copy `regions/ee.toml`, then change the id, country code, bounding box, place
-layers, library list and documents. Run it with `--dry-run` first, then
+Copy `regions/ee.toml` (or `regions/lv.toml`, which uses OpenStreetMap for
+address search), then change the id, country code, bounding box, place
+layers, library list and documents. A new country also needs an emergency
+guide in `regions/guides/` (or none: leave `guides` out) and a source for
+address search. Large countries may need a lower `maxzoom`: Finland's map is
+1.7 GB at 14 and 3.1 GB at 15, and a release file may not pass 2 GB. Run it with `--dry-run` first, then
 `--only maps,pois` to check the map before the long downloads.
 
 Interface text lives in `viewer/js/common.js`. To add a language, add a block
@@ -301,9 +351,12 @@ Two content files sit next to the pages and ship with the app:
   `go test -run TestTopics ./launcher` checks the file; with
   `VARU_ZIM_DIR=~/.cache/varu/zim` it also checks every article exists in the
   books there, which `release.sh` does after indexing them.
-- `viewer/guides.json`: the emergency guide's steps, radio frequencies and
-  home-supplies list, written for Varu from the official sources each entry
-  names. Keep steps in plain words and re-check the sources when they change.
+- `regions/guides/<name>.json`: a country's emergency guide (steps, radio
+  frequencies, home-supplies list), written for Varu from the official sources
+  each entry names. A region file picks one with `guides = "ee"`, and the
+  builder copies it to `app/guides.json`; a region without one shows "no
+  emergency guides" there. Keep steps in plain words and re-check the sources
+  when they change.
 
 ## Licensing
 

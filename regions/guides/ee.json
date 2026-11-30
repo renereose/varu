@@ -1005,6 +1005,7 @@
     "stations": [
       {
         "name": "Vikerraadio",
+        "source": "ERR",
         "lang": {
           "et": "eesti keeles",
           "en": "in Estonian"
@@ -1100,6 +1101,7 @@
       },
       {
         "name": "Raadio 4",
+        "source": "ERR",
         "lang": {
           "et": "vene keeles",
           "en": "in Russian"

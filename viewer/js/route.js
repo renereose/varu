@@ -2,7 +2,8 @@
 //
 // Destination: "Route here" from a right-click or long-press on the map, or
 // from a place popup. Start: an explicit "Start here", else a GPS fix from
-// the last 5 minutes, else the home the installer recorded.
+// the last 5 minutes (asked for when there is none), else the home the
+// installer recorded.
 
 import * as maplibregl from "../vendor/maplibre-gl.mjs";
 import { store, stored, t } from "./common.js";
@@ -13,9 +14,12 @@ const MODE_KEY = "varu.routeMode";
 const GPS_MAX_AGE = 5 * 60 * 1000;
 const LONG_PRESS_MS = 550;
 const SNAP_NOTE_M = 30;
-const ERRORS = ["startTooFar", "endTooFar", "notConnected", "noGraph"];
+const ERRORS = ["startTooFar", "endTooFar", "notConnected", "noGraph", "otherCountry"];
 // "Nearest" compares this many places, closest as the crow flies, by road.
 const NEAREST_TRIES = 5;
+const LOCATE_MS = 8000;
+// After a position that did not come (not one refused), wait this long before asking again.
+const NO_FIX_RETRY_MS = 60 * 1000;
 
 /** Returns { buttons(lngLat, done), nearest(places, about) }, or null without road data. */
 export function setUpRouting(map, { manifest, lang, geolocate, dark }) {
@@ -35,12 +39,16 @@ export function setUpRouting(map, { manifest, lang, geolocate, dark }) {
   let gps = null;
   let request = null;
   let current = null; // the route on the map, a GeoJSON Feature
+  let noFix = null; // why the last position did not come: "locationOff" or "locationNoFix"
+  let noFixAt = 0;
+  let run = 0; // the latest update() or nearest(); an older one stops when it wakes
   const startButton = document.getElementById("route-start");
   const startMarker = new maplibregl.Marker({ color: "#5d6963" });
   const destMarker = new maplibregl.Marker({ color: "#1565c0" });
 
   geolocate.on("geolocate", (pos) => {
     gps = { at: Date.now(), lngLat: [pos.coords.longitude, pos.coords.latitude] };
+    noFix = null;
   });
   // The location button, while it follows you, moves the map itself.
   let tracking = false;
@@ -77,14 +85,38 @@ export function setUpRouting(map, { manifest, lang, geolocate, dark }) {
     }
   }
   // summary is a line of text, or [duration, distance] for a route found.
-  const say = (text, extra = []) => {
+  const say = (text, extra = [], busy = false) => {
     panel.hidden = false;
     showHead();
+    summary.classList.toggle("busy", busy);
     summary.replaceChildren(...(Array.isArray(text)
       ? [Object.assign(document.createElement("strong"), { textContent: text[0] }), " ", text[1]]
       : [text]));
     notes.replaceChildren(...extra.map((line) => Object.assign(document.createElement("p"), { textContent: line })));
   };
+
+  // Asks for a position when a route needs one and none is fresh, so
+  // directions work as soon as location is turned on, button or not.
+  function locate() {
+    const fresh = gps && Date.now() - gps.at < GPS_MAX_AGE;
+    if (start || fresh) return Promise.resolve();
+    if (!navigator.geolocation) { noFix = "locationOff"; return Promise.resolve(); }
+    if (noFix === "locationNoFix" && Date.now() - noFixAt < NO_FIX_RETRY_MS) return Promise.resolve();
+    return new Promise((resolve) => navigator.geolocation.getCurrentPosition((pos) => {
+      gps = { at: Date.now(), lngLat: [pos.coords.longitude, pos.coords.latitude] };
+      noFix = null;
+      resolve();
+    }, (err) => {
+      noFix = err.code === 1 ? "locationOff" : "locationNoFix";
+      noFixAt = Date.now();
+      resolve();
+    }, { enableHighAccuracy: true, timeout: LOCATE_MS, maximumAge: GPS_MAX_AGE }));
+  }
+  // Where the route starts, and why not from where you are.
+  const fromNotes = (origin) => [
+    ...(origin ? [t(lang, origin.key)] : []),
+    ...(noFix && origin?.key !== "fromPoint" && origin?.key !== "fromGps" ? [t(lang, noFix)] : []),
+  ];
 
   function from() {
     if (start) return { lngLat: start, key: "fromPoint" };
@@ -94,14 +126,20 @@ export function setUpRouting(map, { manifest, lang, geolocate, dark }) {
   }
 
   async function update() {
+    const mine = ++run;
     request?.abort();
     setLine(null);
     current = null;
     startButton.hidden = true;
+    if (!dest) {
+      const origin = from();
+      return say(t(lang, "needDestination"), origin ? [t(lang, origin.key)] : []);
+    }
+    say(t(lang, "routing"), [], true);
+    await locate();
+    if (mine !== run) return;
     const origin = from();
-    if (!dest) return say(t(lang, "needDestination"), origin ? [t(lang, origin.key)] : []);
-    if (!origin) return say(t(lang, "needStart"));
-    say(t(lang, "routing"));
+    if (!origin) return say(t(lang, "needStart"), fromNotes(null));
     request = new AbortController();
     const point = ([lon, lat]) => `${lat.toFixed(6)},${lon.toFixed(6)}`;
     try {
@@ -114,7 +152,7 @@ export function setUpRouting(map, { manifest, lang, geolocate, dark }) {
       if (nav.active()) return; // it says what is left itself
       startButton.hidden = false;
       const p = body.properties;
-      const extra = [t(lang, origin.key)];
+      const extra = fromNotes(origin);
       if (p.ferry) extra.push(t(lang, "routeFerry"));
       const snapped = Math.max(p.snap_from_m, p.snap_to_m);
       if (snapped > SNAP_NOTE_M) extra.push(t(lang, "snapNote").replace("{n}", formatDistance(snapped, lang)));
@@ -125,12 +163,11 @@ export function setUpRouting(map, { manifest, lang, geolocate, dark }) {
       const over = window.matchMedia("(max-width: 719px)").matches ? document.querySelector(".map-find").offsetHeight : 0;
       map.fitBounds(bounds, { padding: { top: pad + over, left: pad, right: pad, bottom: pad + panel.offsetHeight }, maxZoom: 16 });
     } catch (err) {
-      if (err.name !== "AbortError") say(t(lang, "noRoute"));
+      if (err.name !== "AbortError" && mine === run) say(t(lang, "noRoute"));
     }
   }
 
   function routeTo(lngLat, name = null, kind = null) {
-    map.fire("userroute");
     dest = lngLat;
     destName = name;
     about = kind;
@@ -139,13 +176,13 @@ export function setUpRouting(map, { manifest, lang, geolocate, dark }) {
   }
 
   function startFrom(lngLat) {
-    map.fire("userroute");
     start = lngLat;
     startMarker.setLngLat(start).addTo(map);
     update();
   }
 
   function clear() {
+    run++;
     if (nav.active()) nav.stop();
     request?.abort();
     current = null;
@@ -252,10 +289,13 @@ export function setUpRouting(map, { manifest, lang, geolocate, dark }) {
     startButton.hidden = true;
     about = kind;
     destName = null;
-    const origin = from();
-    if (!origin) return say(t(lang, "needStart"));
+    const mine = ++run;
     if (!places.length) return say(t(lang, "noRoute"));
-    say(t(lang, "routing"));
+    say(t(lang, "routing"), [], true);
+    await locate();
+    if (mine !== run) return;
+    const origin = from();
+    if (!origin) return say(t(lang, "needStart"), fromNotes(null));
     const [x, y] = origin.lngLat;
     const k = Math.cos((y * Math.PI) / 180);
     // Flat-earth distance, fine for ranking within a country.
@@ -266,6 +306,7 @@ export function setUpRouting(map, { manifest, lang, geolocate, dark }) {
       fetch(`api/route?from=${point(origin.lngLat)}&to=${point(p.lngLat)}&mode=${mode}`)
         .then((res) => (res.ok ? res.json() : null))
         .then((body) => body?.properties?.distance_m ?? Infinity, () => Infinity)));
+    if (mine !== run) return;
     const best = near[lengths.indexOf(Math.min(...lengths))];
     routeTo(best.lngLat, best.name, kind);
   }

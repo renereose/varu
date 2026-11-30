@@ -34,7 +34,8 @@ class PoiSpec:
     label: dict[str, str]
     default: bool = False
     # Instead of OpenStreetMap tags: an official list served as GeoJSON points
-    # in WGS84, and which of its fields become the popup's name, address ...
+    # in WGS84 (or a paged list of items with a "location" point), and which
+    # of its fields ("name.fi" for a nested one) become the popup's name, address ...
     geojson: str | None = None
     properties: dict[str, str] = field(default_factory=dict)
 
@@ -67,6 +68,8 @@ class Region:
     attribution: tuple[str, ...] = field(default_factory=tuple)
     osm_extract: str | None = None  # [routing]: the OpenStreetMap extract the road network is built from
     places_ads: str | None = None  # [places]: the Estonian address register's extract list, for search
+    places_osm: bool = False  # [places]: search from the OpenStreetMap extract of [routing] instead
+    guides: str | None = None  # the emergency guide: regions/guides/<guides>.json
 
 
 def _require(table: dict, key: str, where: str):
@@ -157,7 +160,7 @@ def _parse_documents(items: list) -> tuple[DocumentSpec, ...]:
     return tuple(out)
 
 
-def parse_region(data: dict) -> Region:
+def parse_region(data: dict, repo: Path = Path(__file__).resolve().parent.parent) -> Region:
     # TOML trap: a top-level key written below a [[table]] belongs to that table.
     for section in ("pois", "library", "documents"):
         if data.get(section) and "attribution" in data[section][-1]:
@@ -179,11 +182,28 @@ def parse_region(data: dict) -> Region:
         if not (isinstance(osm_extract, str) and osm_extract.startswith("https://") and osm_extract.endswith(".osm.pbf")):
             raise ConfigError("[routing] osm_extract must be an https:// link to an .osm.pbf file")
 
-    places_ads = None
+    places_ads, places_osm = None, False
     if "places" in data:
-        places_ads = _require(data["places"], "ads", "[places]")
-        if not (isinstance(places_ads, str) and places_ads.startswith("https://")):
-            raise ConfigError("[places] ads must be an https:// link to the address register's extract list")
+        table = data["places"]
+        if ("ads" in table) == ("osm" in table):
+            raise ConfigError("[places] needs exactly one of ads = \"https://…\" or osm = true")
+        if "ads" in table:
+            places_ads = table["ads"]
+            if not (isinstance(places_ads, str) and places_ads.startswith("https://")):
+                raise ConfigError("[places] ads must be an https:// link to the address register's extract list")
+        else:
+            places_osm = table["osm"]
+            if places_osm is not True:
+                raise ConfigError("[places] osm must be true (or leave it out)")
+            if osm_extract is None:
+                raise ConfigError("[places] osm = true reads the [routing] extract, so the region needs [routing]")
+
+    guides = data.get("guides")
+    if guides is not None:
+        if not (isinstance(guides, str) and _ID.match(guides)):
+            raise ConfigError("guides must be the name of a file in regions/guides/, such as \"ee\"")
+        if not (repo / "regions" / "guides" / f"{guides}.json").is_file():
+            raise ConfigError(f"guides = \"{guides}\": there is no regions/guides/{guides}.json")
 
     library = []
     for i, item in enumerate(data.get("library", [])):
@@ -202,6 +222,8 @@ def parse_region(data: dict) -> Region:
         attribution=tuple(data.get("attribution", [])),
         osm_extract=osm_extract,
         places_ads=places_ads,
+        places_osm=places_osm,
+        guides=guides,
     )
 
 
@@ -218,7 +240,7 @@ def load_region(ref: str, repo: Path) -> Region:
             data = tomllib.load(handle)
         except tomllib.TOMLDecodeError as err:
             raise ConfigError(f"{path}: {err}") from err
-    return parse_region(data)
+    return parse_region(data, repo)
 
 
 def load_sources(repo: Path) -> dict:

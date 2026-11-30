@@ -7,6 +7,7 @@
 (() => {
   "use strict";
   const scope = document.currentScript.dataset.scope;
+  const region = document.currentScript.dataset.live;
   const AUTO = 50e6; // bytes fetched without asking
   const QUIET_MS = 10 * 60 * 1000; // between checks, unless one is under way
   const STRINGS = {
@@ -87,12 +88,12 @@
     if (before.migrated) navigator.serviceWorker.controller.postMessage("reload");
     const last = Number(stored("varu.updateChecked")) || 0;
     if (!before.installed || (!before.pending && Date.now() - last < QUIET_MS)) return worker.terminate();
-    const manifest = await fetch("manifest.json").then((r) => r.json()).catch(() => null);
-    const list = manifest && await fetch(`${scope}data/${manifest.region}/files.json`, { cache: "no-store" })
-      .then((r) => (r.ok ? r.json() : null)).catch(() => null);
-    if (!list) return worker.terminate();
+    // Every country saved, home first.
+    const lists = await Promise.all(before.regions.map((id) => fetch(`${scope}data/${id}/files.json`, { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null)).catch(() => null)));
+    if (!lists.length || lists.includes(null)) return worker.terminate();
     store("varu.updateChecked", String(Date.now()));
-    const { update, pending } = await ask({ status: true, list });
+    const { update, pending } = await ask({ status: true, lists });
     if (!update) return worker.terminate();
     if (update > AUTO && !pending) {
       const go = await new Promise((resolve) => show(t("available", { size: size(update) }),
@@ -127,19 +128,45 @@
         return;
       }
       navigator.serviceWorker.controller?.postMessage("reload");
-      show(t("done"), [[t("reload"), true, () => location.reload()]]);
+      show(t("done"), [[t("reload"), true, reload]]);
       setTimeout(hide, 10000);
     };
-    worker.postMessage({ base: new URL(`${scope}data/${manifest.region}/`, location.href).href, list });
+    worker.postMessage({ regions: lists.map((list) => ({ base: new URL(`${scope}data/${list.region}/`, location.href).href, list })) });
   }
 
-  // Varu online (live/): no updates to check, only the way to install it.
+  // Varu online (live/<region>/): no updates to check, only the way to
+  // install it, that country chosen.
   function live() {
     try { if (sessionStorage.getItem("varu.liveClosed")) return; } catch { /* private mode */ }
     show(t("live"), [
       [t("close"), false, () => { hide(); try { sessionStorage.setItem("varu.liveClosed", "1"); } catch { /* private mode */ } }],
-      [t("install"), true, () => { location.href = scope; }],
+      [t("install"), true, () => { location.href = `${scope}?region=${encodeURIComponent(region)}`; }],
     ]);
+  }
+
+  // A new version of sw.js waits to take over until no page is loading
+  // through it (sw.js): ask it when this page goes to the background,
+  // which on a phone is the moment an app open for days is idle. Not when
+  // the page is left for another, which is then loading.
+  let registration = null;
+  let leaving = false;
+  navigator.serviceWorker?.getRegistration().then((r) => { registration = r; }, () => {});
+  addEventListener("pagehide", () => { leaving = true; });
+  addEventListener("pageshow", () => { leaving = false; });
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden" && !leaving) registration?.waiting?.postMessage("takeOver");
+  });
+  // Reloading after an update: with the new sw.js too, if one is waiting.
+  async function reload() {
+    const waiting = (await navigator.serviceWorker?.getRegistration().catch(() => null))?.waiting;
+    if (waiting) {
+      await new Promise((resolve) => {
+        navigator.serviceWorker.addEventListener("controllerchange", resolve, { once: true });
+        setTimeout(resolve, 5000);
+        waiting.postMessage("takeOverNow");
+      });
+    }
+    location.reload();
   }
 
   // After the page has drawn, so the check never slows it down.

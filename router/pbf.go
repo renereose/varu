@@ -101,9 +101,12 @@ func (w *wire) varints(typ int, dst []uint64) []uint64 {
 
 // pbfHandler receives what a pass needs; a nil function skips that element
 // type. Coordinates are in 1e-7 degrees. tag looks up one of the way's tags.
+// A pass that sets taggedNode gets the node's tags too and node is ignored;
+// the tags are decoded only then, so position-only passes stay fast.
 type pbfHandler struct {
-	node func(id int64, lat, lon int32)
-	way  func(id int64, refs func() []int64, tag func(key string) string)
+	node       func(id int64, lat, lon int32)
+	taggedNode func(id int64, lat, lon int32, tag func(key string) string)
+	way        func(id int64, refs func() []int64, tag func(key string) string)
 }
 
 const (
@@ -274,8 +277,8 @@ func readPrimitiveBlock(data []byte, h pbfHandler) error {
 			switch {
 			case f == 1 && t == 2:
 				return errors.New("osm extract: plain nodes are not supported (only dense nodes)")
-			case f == 2 && t == 2 && h.node != nil:
-				if err := readDense(gw.bytes(), latOff, lonOff, coord, h.node); err != nil {
+			case f == 2 && t == 2 && (h.node != nil || h.taggedNode != nil):
+				if err := readDense(gw.bytes(), latOff, lonOff, coord, strs, h); err != nil {
 					return err
 				}
 			case f == 3 && t == 2 && h.way != nil:
@@ -293,8 +296,8 @@ func readPrimitiveBlock(data []byte, h pbfHandler) error {
 	return nil
 }
 
-func readDense(data []byte, latOff, lonOff int64, coord func(off, v int64) int32, node func(int64, int32, int32)) error {
-	var ids, lats, lons []uint64
+func readDense(data []byte, latOff, lonOff int64, coord func(off, v int64) int32, strs [][]byte, h pbfHandler) error {
+	var ids, lats, lons, kv []uint64
 	w := wire{b: data}
 	for f, t, ok := w.next(); ok; f, t, ok = w.next() {
 		switch f {
@@ -304,6 +307,12 @@ func readDense(data []byte, latOff, lonOff int64, coord func(off, v int64) int32
 			lats = w.varints(t, lats)
 		case 9:
 			lons = w.varints(t, lons)
+		case 10:
+			if h.taggedNode != nil {
+				kv = w.varints(t, kv)
+			} else {
+				w.skip(t)
+			}
 		default:
 			w.skip(t)
 		}
@@ -312,11 +321,39 @@ func readDense(data []byte, latOff, lonOff int64, coord func(off, v int64) int32
 		return errors.New("osm extract: damaged dense nodes")
 	}
 	var id, lat, lon int64
+	var next int // kv holds each node's key/value pairs, ended by a 0
 	for i := range ids {
 		id += zigzag(ids[i])
 		lat += zigzag(lats[i])
 		lon += zigzag(lons[i])
-		node(id, coord(latOff, lat), coord(lonOff, lon))
+		if h.taggedNode == nil {
+			h.node(id, coord(latOff, lat), coord(lonOff, lon))
+			continue
+		}
+		start := next
+		for next < len(kv) && kv[next] != 0 {
+			next += 2
+		}
+		if next >= len(kv) && start < len(kv) || next > len(kv) {
+			return errors.New("osm extract: damaged dense node tags")
+		}
+		pairs := kv[start:next]
+		if next < len(kv) {
+			next++
+		}
+		for _, s := range pairs {
+			if s >= uint64(len(strs)) {
+				return errors.New("osm extract: damaged dense node tags")
+			}
+		}
+		h.taggedNode(id, coord(latOff, lat), coord(lonOff, lon), func(key string) string {
+			for j := 0; j+1 < len(pairs); j += 2 {
+				if string(strs[pairs[j]]) == key {
+					return string(strs[pairs[j+1]])
+				}
+			}
+			return ""
+		})
 	}
 	return nil
 }
