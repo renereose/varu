@@ -49,10 +49,24 @@ function initBadge(lang) {
     badge.replaceWith(el);
   };
   if (!badge) return;
+  if (web && "live" in web) liveCountries(lang, web, badge);
   if (web && "live" in web) make(`${web.scope}?region=${encodeURIComponent(web.live)}`, "installApp", "installApp", "download", true);
   else if (web) make(`${web.scope}?manage`, "installed", "manageInstall", "check");
   else if (window.VaruAndroid?.downloads) make(() => window.VaruAndroid.downloads(), "installed", "downloads", "check");
   else if (window.VaruDesktop?.manage) make(() => window.VaruDesktop.manage(), "installed", "downloads", "check");
+}
+
+// Varu online runs one country at a time: a switch to the others.
+async function liveCountries(lang, web, badge) {
+  const list = await fetch(`${web.scope}data/regions.json`).then((res) => res.json()).catch(() => null);
+  if (!list?.regions || list.regions.length < 2) return;
+  const select = Object.assign(document.createElement("select"), { className: "country-switch" });
+  select.setAttribute("aria-label", t(lang, "guideCountry"));
+  for (const r of list.regions) {
+    select.append(new Option(pick(lang, r.name).replace(/^Varu\s*[–-]\s*/, ""), r.id, false, r.id === web.live));
+  }
+  select.addEventListener("change", () => { location.href = `${web.scope}live/${select.value}/`; });
+  document.querySelector(".topbar-end")?.prepend(select);
 }
 
 // System, Light or Dark on a wide screen; on a phone one button that flips

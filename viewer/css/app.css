@@ -244,6 +244,12 @@ h1, h2, h3 { line-height: 1.15; margin: 0; letter-spacing: -0.01em; }
 .install-badge::before { display: none; }
 .install-badge .i { width: 15px; height: 15px; }
 .install-badge.live { background: var(--accent); color: var(--accent-ink); }
+.country-switch {
+  padding: 6px 10px; border: 1px solid var(--line); border-radius: 999px;
+  background: var(--surface); color: var(--ink); font: inherit; font-size: 13px; font-weight: 600;
+}
+/* A narrow phone has no room for the name beside the country switch: the logo stays. */
+@media (max-width: 400px) { .topbar:has(.country-switch) .brand strong { display: none; } }
 
 .langs { display: flex; padding: 3px; border-radius: 8px; background: var(--surface-alt); }
 .langs:empty { display: none; }

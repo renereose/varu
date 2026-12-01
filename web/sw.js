@@ -56,19 +56,23 @@ async function shell(request) {
 // Varu online: live/<region>/ for each country in data/regions.json.
 let regions = null;
 async function live(request, url) {
-  let ids;
+  let list;
   try {
-    ids = await (regions ??= fetch(`${SITE}data/regions.json`, { cache: "no-cache" })
+    list = await (regions ??= fetch(`${SITE}data/regions.json`, { cache: "no-cache" })
       .then((res) => (res.ok ? res.json() : Promise.reject(new Error(`${res.status} for regions.json`))))
-      .then((list) => list.regions.map((r) => r.id)));
+      .then((list) => list.regions));
   } catch (err) {
     regions = null;
     return new Response(`Varu could not start: ${err?.message ?? err}`, { status: 503 });
   }
   const rest = url.pathname.slice(scope.length);
   const first = rest.split("/")[0];
-  // live/, and links from before there were countries: the first one.
-  if (!ids.includes(first)) return Response.redirect(new URL(`${scope}${ids[0]}/${rest}${url.search}`, location.href).href, 302);
+  // live/, and links from before there were countries: the country whose
+  // language the browser speaks, else the first one.
+  if (!list.some((r) => r.id === first)) {
+    const own = (self.navigator.languages ?? []).map((l) => list.find((r) => r.languages?.[0] === l.slice(0, 2))).find(Boolean);
+    return Response.redirect(new URL(`${scope}${(own ?? list[0]).id}/${rest}${url.search}`, location.href).href, 302);
+  }
   if (rest === first) return Response.redirect(new URL(`${scope}${first}/${url.search}`, location.href).href, 302);
   return app(request, url, first);
 }
