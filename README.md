@@ -47,8 +47,9 @@ and needs the internet only once, to download everything.
 
 Varu is an independent project, not made by or connected to any government
 or rescue service. Varu itself sends nothing anywhere. The downloads come
-from GitHub (releases and GitHub Pages), which, like any website, sees your
-IP address.
+from GitHub (the apps and their data); the web app and Varu online get the
+map and road data from Cloudflare. Like any website, these see your IP
+address.
 
 <table>
   <tr>

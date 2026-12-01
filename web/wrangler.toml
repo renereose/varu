@@ -1,0 +1,11 @@
+# The Worker that serves the country data (data-worker.js) from the R2
+# bucket web/publish.sh uploads it to, at https://varu-data.<account's
+# subdomain>.workers.dev/.
+name = "varu-data"
+main = "data-worker.js"
+compatibility_date = "2024-03-01"
+workers_dev = true
+
+[[r2_buckets]]
+binding = "DATA"
+bucket_name = "varu-data"
