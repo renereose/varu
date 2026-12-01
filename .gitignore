@@ -19,3 +19,6 @@ __pycache__/
 ._*
 .idea/
 .vscode/
+
+# Cloudflare (web/publish.sh): wrangler's local state
+.wrangler/

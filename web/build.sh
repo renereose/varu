@@ -6,20 +6,20 @@
 # site/ then holds the install page, its service worker, data/regions.json
 # (the countries, the first the default) and data/<region>/ for each: the
 # drive's app, manifest, map layers, map, road network and places (not the
-# library), plus varu.wasm (the launcher compiled for the browser). Files
-# over 48 MB are split into parts (.0, .1, …) because GitHub Pages refuses
-# files over 100 MB; files.json lists them with their sizes and hashes.
+# library), plus varu.wasm (the launcher compiled for the browser), each
+# listed in files.json with its size and hash.
 #
-# GitHub Pages also refuses a site over 1 GB. The first country and the
-# small files go in site/ (900 MB); every other country's parts go in data
-# sites of its own, site-<region>/, site-<region>-2/, … (950 MB each),
-# published as the Pages sites varu-<region>, varu-<region>-2, … beside it. A country's files.json lists its sites in "sites" (as
-# ../varu-lv/ from site/) and, for a file not all in site/, says in "at"
-# which one holds each part.
+# Files up to 4 MB stay in site/, on GitHub Pages. Larger ones (the map,
+# roads, places, varu.wasm) go in site-r2/<region>/ in 48 MB parts (.0, .1,
+# …), uploaded by web/publish.sh to the R2 bucket that web/data-worker.js
+# serves at $VARU_DATA (the Worker's address; ../varu-r2/ for a local test
+# server). files.json names that address in "sites" and, for a file in
+# parts, says in "at" that each part is there. (sw.js reads a file up to 4
+# MB whole from site/, so the limit is the same there.)
 #
-# Serve site/ at any path, over HTTPS (or localhost), with the data sites
-# beside it.
+# Serve site/ at any path, over HTTPS (or localhost).
 set -eu
+data=${VARU_DATA:-https://varu-data.renereose.workers.dev/}
 usage="usage: sh web/build.sh <site> <version> <drive> [<drive> …]"
 site=${1:?$usage}
 version=${2:?$usage}
@@ -49,12 +49,14 @@ wasm="$site/varu.wasm.tmp"
 (cd "$here/../launcher" && GOOS=js GOARCH=wasm go build -trimpath -buildvcs=false -ldflags "-s -w -buildid=" -o "$wasm" .)
 printf '%s\n' "$version" > "$site/version.tmp"
 
-python3 - "$site" "$wasm" "$site/version.tmp" "$here/../regions" "$@" <<'EOF'
+python3 - "$site" "$wasm" "$site/version.tmp" "$here/../regions" "$data" "$@" <<'EOF'
 import glob, hashlib, json, os, shutil, sys, tomllib
 
-site, wasm, version, configs, *drives = sys.argv[1:]
+site, wasm, version, configs, data_url, *drives = sys.argv[1:]
 PART = 48 * 1024 * 1024
-MAIN, DATA = 900_000_000, 950_000_000 # bytes per site; GitHub Pages allows 1 GB
+SMALL = 4 * 1024 * 1024 # as in sw.js
+MAIN = 900_000_000 # bytes; GitHub Pages allows 1 GB
+r2 = f"{site}-r2"
 
 def walk(top):
     for base, _, names in os.walk(top):
@@ -89,38 +91,11 @@ for drive in drives:
         f["size"] = os.path.getsize(f["src"])
     regions.append({"manifest": manifest, "files": files})
 
-# Small files all go in the main site, and the first country's parts; each
-# other country's parts fill sites of its own, in file order.
 small = sum(os.path.getsize(p) for p in walk(site) if not p.endswith(".tmp"))
-small += sum(f["size"] for r in regions for f in r["files"] if f["size"] <= PART)
+small += sum(f["size"] for r in regions for f in r["files"] if f["size"] <= SMALL)
 if small > MAIN:
     sys.exit(f"web: the small files alone come to {small / 1e6:.0f} MB, over the main site's {MAIN / 1e6:.0f} MB")
-extra = [] # every data site's folder
-for i, r in enumerate(regions):
-    region = r["manifest"]["region"]
-    room = [MAIN - small if i == 0 else 0] # index 0 is the main site
-    k = 0
-    for f in (f for f in r["files"] if f["size"] > PART):
-        f["at"] = []
-        for at in range(0, f["size"], PART):
-            n = min(PART, f["size"] - at)
-            while room[k] < n:
-                k += 1
-                if k == len(room):
-                    room.append(DATA)
-            room[k] -= n
-            f["at"].append(k)
-    if i == 0 and len(room) > 1:
-        sys.exit(f"web: {region} must fit entirely in the main site, the first country: give it more room")
-    names = [region + (f"-{n}" if n > 1 else "") for n in range(1, len(room))]
-    r["sites"] = [""] + [f"../varu-{name}/" for name in names]
-    r["dirs"] = [site] + [f"{site}-{name}" for name in names]
-    for d in glob.glob(f"{site}-{region}") + glob.glob(f"{site}-{region}-[0-9]*"):
-        shutil.rmtree(d)
-    for d in r["dirs"][1:]:
-        os.makedirs(d)
-        open(os.path.join(d, ".nojekyll"), "w").close()
-        extra.append(d)
+shutil.rmtree(r2, ignore_errors=True)
 
 listed = []
 for r in regions:
@@ -134,24 +109,24 @@ for r in regions:
         dest = os.path.join(out, rel)
         os.makedirs(os.path.dirname(dest), exist_ok=True)
         with open(f["src"], "rb") as src:
-            if size <= PART:
+            if size <= SMALL:
                 data = src.read()
                 digest.update(data)
                 open(dest, "wb").write(data)
             else:
-                for i, k in enumerate(f["at"]):
+                for i in range(-(-size // PART)):
                     chunk = src.read(PART)
                     digest.update(chunk)
-                    part = f"{dest}.{i}" if k == 0 else os.path.join(r["dirs"][k], region, f"{rel}.{i}")
+                    part = os.path.join(r2, region, f"{rel}.{i}")
                     os.makedirs(os.path.dirname(part), exist_ok=True)
                     open(part, "wb").write(chunk)
-        entry = {"path": rel, "size": size, "hash": digest.hexdigest()[:16], "parts": len(f.get("at", []))}
-        if any(f.get("at", [])):
-            entry["at"] = f["at"]
+        entry = {"path": rel, "size": size, "hash": digest.hexdigest()[:16], "parts": 0 if size <= SMALL else -(-size // PART)}
+        if entry["parts"]:
+            entry["at"] = [1] * entry["parts"]
         files.append(entry)
     name = manifest.get("name", {})
     name = {k: v.split("–")[-1].strip() for k, v in (name.items() if isinstance(name, dict) else [("en", name)])}
-    json.dump({"region": region, "name": name, "partSize": PART, "sites": r["sites"], "files": files},
+    json.dump({"region": region, "name": name, "partSize": PART, "sites": ["", data_url], "files": files},
               open(os.path.join(out, "files.json"), "w"), ensure_ascii=False, indent=1)
     total = sum(f["size"] for f in files)
     listed.append({"id": region, "name": name, "languages": manifest.get("languages", []), "size": total,
@@ -163,6 +138,6 @@ os.remove(version)
 for tmp in glob.glob(os.path.join(site, "manifest-*.tmp")):
     os.remove(tmp)
 
-for n, path in enumerate([site] + extra):
-    print(f"web: {sum(os.path.getsize(p) for p in walk(path)) / 1e6:.0f} MB in {path}{'' if n else ' (the main site)'}")
+for path in (site, r2):
+    print(f"web: {sum(os.path.getsize(p) for p in walk(path)) / 1e6:.0f} MB in {path}")
 EOF

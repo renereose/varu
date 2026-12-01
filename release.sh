@@ -1,7 +1,8 @@
 #!/bin/sh
 # Builds every release file on this Mac and publishes them as a GitHub
-# release, and the web app on GitHub Pages (web/publish.sh); no workflows
-# of our own.
+# release, and the web app on GitHub Pages with its map data on Cloudflare
+# R2 (web/publish.sh, which needs wrangler logged in); no workflows of our
+# own.
 #
 #   sh release.sh v0.1.2              build, tag and publish
 #   sh release.sh v0.1.2 --dry-run    build only; the files end up in dist/
@@ -44,6 +45,9 @@ pass=$(security find-generic-password -a "$USER" -s "Varu Android release keysto
   fail "the release key's password is not in the Keychain"
 command -v pmtiles >/dev/null || fail "install pmtiles first: brew install pmtiles"
 command -v lipo >/dev/null || fail "run this on a Mac (the macOS app needs lipo)"
+# The web app's map data goes to Cloudflare R2 (web/publish.sh): check now, not after the GitHub release.
+[ -n "$dry" ] || wrangler r2 bucket list 2>/dev/null | grep -q '"varu-data"' ||
+  fail "wrangler cannot reach the R2 bucket varu-data: wrangler login (the Cloudflare account with it)"
 
 make test
 

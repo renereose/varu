@@ -47,8 +47,9 @@ ega kasutajakontosid ning internetti on vaja vaid üks kord, et kõik alla laadi
 
 Varu on sõltumatu projekt: seda pole teinud ega sellega pole seotud ükski
 riigiasutus ega päästeteenistus. Varu ise ei saada kuhugi midagi.
-Allalaadimised tulevad GitHubist (väljalasked ja GitHub Pages), mis näeb sinu
-IP-aadressi nagu iga teinegi veebileht.
+Allalaadimised tulevad GitHubist (rakendused ja nende andmed); veebirakendus
+ja Varu veebis saavad kaardi- ja teeandmed Cloudflare'ist. Nagu iga
+veebileht, näevad need sinu IP-aadressi.
 
 <table>
   <tr>

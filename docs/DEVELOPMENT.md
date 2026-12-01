@@ -158,9 +158,8 @@ app downloads from its own release.
 After the release, the web app is built from every country's drive
 and published on GitHub Pages (`web/publish.sh`): the `gh-pages` branch is
 replaced by one commit with just the site, and GitHub serves it at
-https://renereose.github.io/varu/. The parts that do not fit there go to
-data sites named after each country, `varu-lv`, `varu-fi-2`, … (see
-[The web app](#the-web-app)). GitHub publishes each push with its own
+https://renereose.github.io/varu/. Before it, the large files go to
+Cloudflare R2 (see [The web app](#the-web-app)). GitHub publishes each push with its own
 "pages build and deployment" job; there is no workflow file in this
 repository.
 
@@ -233,19 +232,18 @@ added to the home screen.
 - `web/build.sh site/ v0.1.12 build/ee build/lv …` turns built drives into
   the site: the install page, `sw.js`, `data/regions.json` (the countries,
   the first the default) and `data/<region>/` for each, with the drive's
-  app, map, layers, road network and places (not the library). Files over
-  48 MB are split into parts, since GitHub Pages refuses files over
-  100 MB, and `files.json` lists every file with its size and hash.
-- GitHub Pages also refuses a site over 1 GB, and the four countries come
-  to about 3.7 GB. So the main site (900 MB) holds the small files and the
-  first country; each other country's parts go to data sites of its own
-  beside it, `site-lv/`, `site-fi/`, `site-fi-2/`, … (950 MB each). Each is
-  published as its own Pages site, from the repository `varu-lv`,
-  `varu-fi`, `varu-fi-2`, …, which GitHub serves at
-  https://renereose.github.io/varu-lv/: the same origin as the app, so it
-  reads them at `../varu-lv/` with no CORS. A country's `files.json` names
-  its sites in `sites` and, for a file with parts outside the main site,
-  says in `at` which site holds each part.
+  app, map, layers, road network and places (not the library), and
+  `files.json` lists every file with its size and hash.
+- The four countries come to about 3.7 GB, more than GitHub Pages allows
+  (1 GB a site, 100 GB of traffic a month). So only files up to 4 MB stay
+  on Pages; the larger ones (map, roads, places, `varu.wasm`) go in 48 MB
+  parts to `site-r2/<region>/`, which `web/publish.sh` uploads to the
+  Cloudflare R2 bucket `varu-data`, uploading only parts whose file
+  changed. The Worker `web/data-worker.js` (deployed by `publish.sh`,
+  with `wrangler` logged in to that Cloudflare account) serves the bucket
+  at https://varu-data.renereose.workers.dev/, with range requests and
+  CORS for the app's own pages. A country's `files.json` names that
+  address in `sites`, and `at` says each part is there.
 - The launcher itself runs in the browser: `launcher/wasm.go` builds it for
   `GOOS=js`, and `sw.js` gives Go a small read-only file system over the
   saved files. Directions, address search and the map are the same code as
@@ -317,12 +315,13 @@ and sharing over Wi-Fi (a browser can't run a server). Browsers may clear
 saved sites when the device runs low on space; the page asks for
 persistent storage and says when it was not granted.
 
-To try it: `sh web/build.sh /tmp/site/varu dev build/ee build/lv`, then
-`python3 -m http.server -d /tmp/site 8730` and open
-`http://localhost:8730/varu/` (a service worker needs HTTPS or localhost).
-With data sites (`/tmp/site/varu-lv/` …) the same parent folder serves
-them at the same relative path as on GitHub Pages. `live/` needs a server
-that answers Range requests, as GitHub Pages does; Python's doesn't.
+To try it: `VARU_DATA=../varu-r2/ sh web/build.sh /tmp/site/varu dev
+build/ee build/lv`, then `python3 -m http.server -d /tmp/site 8730` and
+open `http://localhost:8730/varu/` (a service worker needs HTTPS or
+localhost). The large files are then read from `/tmp/site/varu-r2/`
+beside it instead of from R2. Without `VARU_DATA` the build points at R2,
+which answers pages from localhost too. `live/` needs a server that
+answers Range requests; Python's doesn't.
 
 ## Adding a region
 
