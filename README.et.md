@@ -40,6 +40,11 @@ seadmetes, nii et see töötab täiesti ilma internetita:
 Varu on tasuta ja avatud lähtekoodiga. See ei jälgi sind, sel pole reklaame
 ega kasutajakontosid ning internetti on vaja vaid üks kord, et kõik alla laadida.
 
+Varu on sõltumatu projekt: seda pole teinud ega sellega pole seotud ükski
+riigiasutus ega päästeteenistus. Varu ise ei saada kuhugi midagi.
+Allalaadimised tulevad GitHubist (väljalasked ja GitHub Pages), mis näeb sinu
+IP-aadressi nagu iga teinegi veebileht.
+
 <table>
   <tr>
     <td align="center" width="33%"><img src="docs/images/et/home.jpg" width="240" alt="Varu avaleht"><br><sub>Avaleht</sub></td>
@@ -254,7 +259,9 @@ Varu avaneb avalehega. Arvutis viib ülemine riba **Kaardile**,
 **Raamatukokku** ja **Hädaolukorra juhendisse**, telefonis on need all
 vahekaartidena. Paneelil **Hädaolukorras** on **Helista 112**, **Lähim
 varjumiskoht** (kaart koos teekonnaga lähimasse avalikku varjumiskohta;
-Soomes ainult Helsingi ja Kauniaineni omadesse) ja
+Soomes paneelil nuppu Lähim varjumiskoht pole, sest kaardil on ainult
+Helsingi ja Kauniaineni varjumiskohad, kuid **Leia lähim** kaardil töötab
+iga kihiga) ja
 **Mida teha kohe** (hädaolukorra juhend). Allpool on näha, mis selles seadmes
 on, ja kaardiandmete kuupäev, et teaksid, kui värsked need on. Otsingukast
 otsib kõigist raamatukogu raamatutest.
@@ -285,7 +292,9 @@ valitud olukord avaneb selle kõrval; telefonis on need kaartidena ja 112 on
   Päästeamet, Siseministeerium, Terviseamet ja Häirekeskus; Lätis
   kaitseministeerium ja riiklik tuletõrje- ja päästeteenistus (VUGD); Leedus
   tuletõrje- ja päästeamet (PAGD) ja kaitseministeerium (KAM); Soomes
-  Suomi.fi, häirekeskus (Hätäkeskuslaitos) ja päästeteenistused.
+  Suomi.fi, häirekeskus (Hätäkeskuslaitos) ja päästeteenistused. Juhiste tekst on Varu enda
+  kokkuvõte igal kaardil nimetatud ametlikust juhisest; kui need erinevad, on
+  õige ametlik allikas.
 - **Raadio**: millise sageduse peale keerata patarei- või autoraadio, kui
   elekter või side kaob, iga saatja sagedusega. Eestis Vikerraadio (eesti
   keeles) ja Raadio 4 (vene keeles) ERR-i enda andmetest, Lätis Latvijas
@@ -313,7 +322,8 @@ Kui seadmes on mitu riiki, on igal oma juhend: juhendi lehel valib lüliti
   üleriigilist nimekirja ei avalda, nii et seal on kaardil ainult Helsingi ja
   Kauniaineni avalikud varjendid ning vaikimisi välja lülitatud kiht
   vabatahtlike poolt OpenStreetMapi kantud varjenditega, mis võivad olla
-  vanad või suletud.
+  vanad või suletud. Kaardil olev varjumiskoht võib olla lukus või
+  pole veel kasutusvalmis. Ametiasutused teatavad, millised on avatud.
 - **Leia lähim** (otsingukasti all) leiab lähima varjumiskoha, haigla,
   joogivee või apteegi **mööda teid**, mitte linnulennult, nii et jõgi või meri
   ei saada sind pikka ringi tegema. Iga sisse lülitatud kiht saab sinna ka
@@ -384,6 +394,7 @@ varjumiskoht (**Tartu Ülikooli Kliinikum**).
   valgus, side, hügieen, tööriistad ja parandamine, orienteerumine, ohud ning
   elanikkonnakaitse. Otsides tulevad sobivad neist esimesena, tähisega ★.
 - Pikemad sõnad leiavad ka teisi vorme: *tallinn* leiab *Tallinnas*.
+- Meditsiinientsüklopeedia ei asenda arsti. Hädaolukorras helista 112.
 
 ### Jagamine teiste telefonidega
 
@@ -531,7 +542,10 @@ kui hakkab, kirjutame siia lähemalt.
 - Telefon leiab oma asukoha **GPS-iga ilma interneti ja mobiilsideta**.
   Lae telefon ja akupank aegsasti täis ning hoia telefon energiasäästurežiimis.
 - Varu andmed on **hetkeseis**: avalehel on näha nende kuupäev. Kohad
-  võivad olla suletud või kolinud. Kontrolli kohapeal.
+  võivad olla suletud või kolinud. Kontrolli kohapeal. Kaardil olev
+  varjumiskoht võib olla lukus või pole veel kasutusvalmis: ametiasutused
+  teatavad, millised on avatud. Varu ei anna garantiid, et selle teave on
+  täielik või õige.
 - **Järgi ametiasutuste juhiseid.** Kui need on kättesaadavad, on nende
   juhised esikohal: raadios (jaamad on hädaolukorra juhendi osas **Raadio**)
   ja Eestis interneti olemasolul aadressil [kriis.ee](https://www.kriis.ee).
@@ -619,6 +633,10 @@ pärit koopia ei saa äppi asendada.
 | Vikipeedia iga riigi keeles, WikiMed | Vikipeedia, pakendanud [Kiwix](https://kiwix.org) | CC BY-SA |
 | Post Disaster Resource Library | [Kiwix](https://library.kiwix.org) | iga dokumendi enda oma |
 | Varu ise | see repositoorium | [MIT](LICENSE) |
+
+Varu teisendab need nimekirjad oma vormingusse ja jätab alles ainult need
+väljad, mida ta näitab. Varus sisalduva tarkvara litsentsitekstid on pulgal
+kaustas `licenses` ja avalehe allosas lingitud kui „Litsentsid”.
 
 Kohtade andmeid hoiavad korras vabatahtlikud ning need võivad olla valed või
 puudulikud. Kui kaardil on midagi puudu või valesti, saad selle kõigi jaoks

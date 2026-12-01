@@ -5,6 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Varu</title>
 <meta name="description" content="Offline maps, shelters and emergency guidance, saved on your device.">
+<meta property="og:title" content="Varu">
+<meta property="og:description" content="Maps, shelters and a library that keep working when the internet doesn't.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="@SITE@">
+<meta property="og:image" content="@SITE@og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Varu: maps, shelters and a library that keep working when the internet doesn't. Estonia, Latvia, Lithuania, Finland.">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
@@ -109,6 +118,7 @@ button:disabled { cursor: default; }
 .setup { display: grid; grid-template-columns: minmax(0, 1fr) 300px; align-items: start; gap: 28px; }
 .step { display: flex; flex-direction: column; gap: 20px; }
 .head { display: flex; flex-direction: column; gap: 6px; }
+.step > .btn { align-self: flex-start; }
 .intro { display: flex; gap: 12px; padding: 16px; border-radius: 12px; background: var(--accent-soft); }
 .intro .i { width: 20px; height: 20px; margin-top: 2px; color: var(--accent); }
 .choices { display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 0; list-style: none; }
@@ -281,6 +291,7 @@ button:disabled { cursor: default; }
     <div>
       <div class="step" data-step="1">
         <p class="intro"><svg data-icon="wifi-off"></svg><span data-t="lead"></span></p>
+        <button type="button" class="btn" id="add-app-early" hidden><svg data-icon="download"></svg><span data-t="addApp"></span></button>
         <div class="head"><h1 data-t="countryTitle"></h1><p class="hint" data-t="countryHint"></p></div>
         <ul id="regions" class="choices"></ul>
         <p class="hint" id="home-note" hidden></p>

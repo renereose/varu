@@ -183,7 +183,8 @@
           "Slėpkitės kambaryje be langų arba rūsyje; tinka ir mūrinio namo apatinis aukštas.",
           "Jei slepiatės rūsyje, praneškite apie tai kaimynams arba draugams.",
           "Jei namuose nesaugu, eikite į artimiausią kolektyvinės apsaugos statinį.",
-          "Artimiausias priedangas ir kolektyvinės apsaugos statinius rodo LT72 programėlė ir šis žemėlapis."
+          "Artimiausias priedangas ir kolektyvinės apsaugos statinius rodo LT72 programėlė ir šis žemėlapis.",
+          "Žemėlapyje pažymėta priedanga gali būti užrakinta arba nepasirengusi. Kurios atidarytos, skelbia valdžios institucijos."
         ]
       },
       "en": {
@@ -196,7 +197,8 @@
           "Shelter in a windowless room or the basement; the lowest floor of a masonry building also works.",
           "If you shelter in the basement, let neighbours or friends know.",
           "If home isn't safe, go to the nearest collective protection building.",
-          "The LT72 app and this map show the nearest shelters and collective protection buildings."
+          "The LT72 app and this map show the nearest shelters and collective protection buildings.",
+          "A shelter on the map may be locked or not ready. The authorities announce which ones are open."
         ]
       },
       "map": "shelter",

@@ -40,6 +40,11 @@ own devices, so they work with no internet at all:
 Varu is free and open source. It doesn't track you, has no ads or accounts,
 and needs the internet only once, to download everything.
 
+Varu is an independent project, not made by or connected to any government
+or rescue service. Varu itself sends nothing anywhere. The downloads come
+from GitHub (releases and GitHub Pages), which, like any website, sees your
+IP address.
+
 <table>
   <tr>
     <td align="center" width="33%"><img src="docs/images/en/home.jpg" width="240" alt="Varu's start page"><br><sub>The start page</sub></td>
@@ -255,7 +260,9 @@ Varu opens to its start page. On a computer the bar at the top leads to the
 **Map**, the **Library** and the **Emergency guide**; on a phone they are tabs
 at the bottom. The **In an emergency** panel has **Call 112**, **Nearest
 shelter** (the map, with the route to the closest public shelter; in Finland
-only Helsinki's and Kauniainen's) and **What
+the panel has no Nearest shelter button, since the map only has Helsinki's and
+Kauniainen's shelters, but **Find nearest** on the map still works with any
+layer) and **What
 to do now** (the emergency guide). Below: what is on this device, and the date
 of the map data, so you know how fresh it is. The search box looks through
 every book in the library.
@@ -288,7 +295,8 @@ are cards, with 112 in a red banner on top.
   the Ministry of Defence and the State Fire and Rescue Service (VUGD); in
   Lithuania the Fire and Rescue Department (PAGD) and the Ministry of National
   Defence (KAM); in Finland Suomi.fi, the Emergency Response Centre Agency and
-  the rescue services.
+  the rescue services. The cards are Varu's own summary of the official
+  guidance named on each card; where they differ, the official source is right.
 - **Radio**: where to tune a battery or car radio when power or phones are
   down, with each transmitter's frequency. In Estonia Vikerraadio (in
   Estonian) and Raadio 4 (in Russian), from ERR's own list; in Latvia
@@ -317,6 +325,8 @@ With several countries on the device, each has its own guide: the
   publishes no national list, so its map has only the public shelters of
   Helsinki and Kauniainen, plus a layer that's off by default: shelters
   mapped by volunteers in OpenStreetMap, which may be old or closed.
+  A shelter on the map may be locked or not ready. The authorities announce
+  which ones are open.
 - **Find nearest** (under the search box) finds the closest shelter, hospital,
   water or pharmacy **by road**, not in a straight line, so a river or the sea
   doesn't send you the long way round. A layer you switch on gets a button
@@ -386,6 +396,8 @@ a hospital or shelter (**Tartu Ülikooli Kliinikum**).
   communication, hygiene, tools and repair, navigation, hazards and civil
   protection. When you search, matching ones come first, marked ★.
 - Longer words also find their other forms: *tallinn* finds *Tallinnas*.
+- The medical encyclopedia is not a substitute for a doctor. In an emergency,
+  call 112.
 
 ### Sharing with other phones
 
@@ -533,7 +545,9 @@ yet; this section will grow when it does.
   Charge your phone and a power bank in good time, and keep the phone on
   low power mode.
 - Varu's information is a **snapshot**: the start page shows its date.
-  Places may have closed or moved. Check on site.
+  Places may have closed or moved. Check on site. A shelter on the map may
+  be locked or not ready: the authorities announce which ones are open.
+  Varu comes with no guarantee that its information is complete or correct.
 - **Follow the authorities.** When they can be reached, their instructions
   come first: on the radio (the stations under **Radio** in the emergency
   guide), and in Estonia at [kriis.ee](https://www.kriis.ee) when the
@@ -622,6 +636,10 @@ anywhere else can't replace the app.
 | Wikipedia in each country's language, WikiMed | Wikipedia, packaged by [Kiwix](https://kiwix.org) | CC BY-SA |
 | Post Disaster Resource Library | [Kiwix](https://library.kiwix.org) | each document's own |
 | Varu itself | this repository | [MIT](LICENSE) |
+
+Varu converts these lists to its own format and keeps only the fields it
+shows. The licence texts of the software Varu includes are in the `licenses`
+folder on the drive, and linked as "Licences" at the bottom of the start page.
 
 Place data is kept up by volunteers and can be wrong or incomplete. If
 something on the map is missing or wrong, you can fix it for everyone at

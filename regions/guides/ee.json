@@ -262,6 +262,7 @@
         "steps": [
           "Kodus või tööl jää hoonesse ja mine keldrisse või akendeta ruumi.",
           "Tänaval mine lähimasse hoonesse või varjumiskohta (oranž silt sinise kolmnurgaga).",
+          "Kaardil märgitud varjumiskoht võib olla lukus või pole veel valmis. Avatud kohtadest teatavad ametivõimud.",
           "Vali ruum, kus sinu ja välisõhu vahel on vähemalt kaks seina.",
           "Sule uksed, aknad ja ventilatsioon.",
           "Hoia akendest eemale; vajadusel poe klaasikildude eest laua alla.",
@@ -275,6 +276,7 @@
         "steps": [
           "At home or work, stay inside and go to a basement or windowless room.",
           "On the street, go to the nearest building or public shelter (orange sign, blue triangle).",
+          "A shelter on the map may be locked or not ready. The authorities announce which ones are open.",
           "Pick a room with at least two walls between you and the outside.",
           "Close doors, windows and ventilation.",
           "Keep away from windows; if needed, get under a table to shield you from glass.",

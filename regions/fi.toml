@@ -42,7 +42,7 @@ osm = true
 # any of them is included.
 
 [[pois]]
-id = "shelter"
+id = "shelter-helsinki"
 color = "#4e342e"
 default = true
 label = { en = "Public shelters (Helsinki, Kauniainen)", fi = "Yleiset väestönsuojat (Helsinki, Kauniainen)" }

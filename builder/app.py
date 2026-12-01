@@ -54,6 +54,9 @@ def step_app(ctx: Context) -> None:
         "",
     ]
     (licenses / "THIRD-PARTY.txt").write_text("\n".join(notices), encoding="utf-8")
+    # The drive-root folder is for people; the app carries its own copy so the
+    # web app and the Android app, which ship only app/, can show the texts too.
+    shutil.copytree(licenses, app / "licenses", dirs_exist_ok=True)
 
 
 def extract_members(archive: Path, wanted: dict[str, Path]) -> None:
