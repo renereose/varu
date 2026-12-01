@@ -58,12 +58,12 @@ let regions = null;
 async function live(request, url) {
   let list;
   try {
-    list = await (regions ??= fetch(`${SITE}data/regions.json`, { cache: "no-cache" })
-      .then((res) => (res.ok ? res.json() : Promise.reject(new Error(`${res.status} for regions.json`))))
+    list = await (regions ??= retry(`${SITE}data/regions.json`, { cache: "no-cache" }, "regions.json")
+      .then((res) => res.json())
       .then((list) => list.regions));
   } catch (err) {
     regions = null;
-    return new Response(`Varu could not start: ${err?.message ?? err}`, { status: 503 });
+    return failed(request, err);
   }
   const rest = url.pathname.slice(scope.length);
   const first = rest.split("/")[0];
@@ -75,6 +75,43 @@ async function live(request, url) {
   }
   if (rest === first) return Response.redirect(new URL(`${scope}${first}/${url.search}`, location.href).href, 302);
   return app(request, url, first);
+}
+
+// GitHub Pages now and then answers 503 when asked quickly, and a phone's
+// connection drops for a moment: try again, four times in all. Offline,
+// there is no point.
+async function retry(url, init, name) {
+  for (let tries = 1; ; tries++) {
+    const res = await fetch(url, init).catch((err) => { if (tries === 4 || !self.navigator.onLine) throw err; });
+    if (res?.ok) return res;
+    await res?.body?.cancel(); // else it holds the connection
+    if (res && (tries === 4 || (res.status < 500 && res.status !== 429))) throw new Error(`${res.status} for ${name}`);
+    await new Promise((resolve) => setTimeout(resolve, 500 * 2 ** tries));
+  }
+}
+
+// Varu online could not start: for a page, a page in the browser's
+// language that says so, tries again when the connection is back, and
+// points to the install page; for anything else, the reason.
+const FAILED = {
+  en: ["Varu could not start", "Varu online needs an internet connection. Check it and try again.", "Try again", "Install Varu to use it without the internet"],
+  et: ["Varu ei käivitunud", "Varu veebis vajab internetiühendust. Kontrolli ühendust ja proovi uuesti.", "Proovi uuesti", "Paigalda Varu, et kasutada seda ilma internetita"],
+  lv: ["Varu neizdevās palaist", "Varu tiešsaistē ir vajadzīgs interneta savienojums. Pārbaudiet to un mēģiniet vēlreiz.", "Mēģināt vēlreiz", "Instalējiet Varu, lai to lietotu bez interneta"],
+  lt: ["Varu nepavyko paleisti", "Varu internete reikia interneto ryšio. Patikrinkite jį ir bandykite dar kartą.", "Bandyti dar kartą", "Įdiekite Varu, kad naudotumėte be interneto"],
+  fi: ["Varu ei käynnistynyt", "Varu verkossa tarvitsee internetyhteyden. Tarkista yhteys ja yritä uudelleen.", "Yritä uudelleen", "Asenna Varu, niin voit käyttää sitä ilman internetiä"],
+};
+function failed(request, err) {
+  const reason = String(err?.message ?? err);
+  if (request.mode !== "navigate") return new Response(`Varu could not start: ${reason}`, { status: 503 });
+  const lang = (self.navigator.languages ?? []).map((l) => l.slice(0, 2)).find((l) => FAILED[l]) ?? "en";
+  const [title, text, again, install] = FAILED[lang];
+  const esc = (s) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
+  return new Response(`<!doctype html><html lang="${lang}"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Varu</title><style>:root{color-scheme:light dark;font:16px/1.5 system-ui,sans-serif}body{max-width:32rem;margin:15vh auto;padding:0 16px}
+button{font:inherit;padding:8px 16px;margin:8px 0 24px}small{opacity:.6}</style>
+<h1>${esc(title)}</h1><p>${esc(text)}</p><button onclick="location.reload()">${esc(again)}</button>
+<p><a href="${SITE}">${esc(install)}</a></p><p><small>${esc(reason)}</small></p>
+<script>addEventListener("online", () => location.reload())</script>`, { status: 503, headers: { "Content-Type": "text/html; charset=utf-8" } });
 }
 
 // ---------- the drive ----------
@@ -111,7 +148,7 @@ async function app(request, url, region) {
     go = await starts;
   } catch (err) {
     if (started === starts) started = null;
-    if (LIVE) return new Response(`Varu could not start: ${err?.message ?? err}`, { status: 503 });
+    if (LIVE) return failed(request, err);
     return Response.redirect(scope, 302); // nothing installed (yet): the install page
   }
   const path = `/${url.pathname.slice(APP.length)}${url.search}`;
@@ -278,9 +315,7 @@ function joinManifests(manifests, has, counts) {
 async function siteFiles(region) {
   const base = `${SITE}data/${region}/`;
   const root = new URL(SITE, location.href);
-  const res = await fetch(`${base}files.json`, { cache: "no-cache" });
-  if (!res.ok) throw new Error(`${res.status} for files.json`);
-  const list = await res.json();
+  const list = await (await retry(`${base}files.json`, { cache: "no-cache" }, "files.json")).json();
   const BLOCK = 256 * 1024;
   const SMALL = 4 * 1024 * 1024;
   const blocks = new Map(); // "path@n" -> Promise<ArrayBuffer>, oldest first
@@ -290,16 +325,7 @@ async function siteFiles(region) {
     const url = `${base}${path}`;
     // Part i: in the region's folder, or on a data site beside the main one (web/build.sh).
     const partURL = (i) => ((file.at?.[i] ?? 0) === 0 ? `${url}.${i}` : new URL(`${list.sites[file.at[i]]}${region}/${path}.${i}`, root).href);
-    // GitHub Pages now and then answers 503 when asked quickly: try again.
-    const get = async (url, init) => {
-      for (let tries = 1; ; tries++) {
-        const res = await fetch(url, init).catch((err) => { if (tries === 4) throw err; });
-        if (res?.ok) return res.arrayBuffer();
-        await res?.body?.cancel(); // else it holds the connection
-        if (res && (tries === 4 || (res.status < 500 && res.status !== 429))) throw new Error(`${res.status} for ${file.path}`);
-        await new Promise((resolve) => setTimeout(resolve, 500 * 2 ** tries));
-      }
-    };
+    const get = async (url, init) => (await retry(url, init, file.path)).arrayBuffer();
     let whole = null;
     const block = (n) => {
       const key = `${file.path}@${n}`;
