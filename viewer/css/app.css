@@ -244,12 +244,18 @@ h1, h2, h3 { line-height: 1.15; margin: 0; letter-spacing: -0.01em; }
 .install-badge::before { display: none; }
 .install-badge .i { width: 15px; height: 15px; }
 .install-badge.live { background: var(--accent); color: var(--accent-ink); }
-.country-switch {
-  padding: 6px 10px; border: 1px solid var(--line); border-radius: 999px;
-  background: var(--surface); color: var(--ink); font: inherit; font-size: 13px; font-weight: 600;
+/* Varu online: the country beside "Varu" is a switch to the others (shell.js). */
+.brand-group { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.brand-group .region { display: none; }
+.live-country { position: relative; display: flex; align-items: center; padding-left: 10px; border-left: 1px solid var(--line); color: var(--muted); }
+.live-country:hover { color: var(--ink); }
+.live-country select {
+  appearance: none; -webkit-appearance: none; border: 0; border-radius: 6px; background: none; color: inherit;
+  font: inherit; font-size: 15px; font-weight: 500; line-height: 18px; padding: 2px 20px 2px 0; cursor: pointer;
 }
+.live-country .i { position: absolute; right: 0; width: 15px; height: 15px; pointer-events: none; }
 /* A narrow phone has no room for the name beside the country switch: the logo stays. */
-@media (max-width: 400px) { .topbar:has(.country-switch) .brand strong { display: none; } }
+@media (max-width: 400px) { .brand-group .brand strong { display: none; } }
 
 .langs { display: flex; padding: 3px; border-radius: 8px; background: var(--surface-alt); }
 .langs:empty { display: none; }

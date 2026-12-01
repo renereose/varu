@@ -60,13 +60,20 @@ function initBadge(lang) {
 async function liveCountries(lang, web, badge) {
   const list = await fetch(`${web.scope}data/regions.json`).then((res) => res.json()).catch(() => null);
   if (!list?.regions || list.regions.length < 2) return;
-  const select = Object.assign(document.createElement("select"), { className: "country-switch" });
+  const select = document.createElement("select");
   select.setAttribute("aria-label", t(lang, "guideCountry"));
   for (const r of list.regions) {
     select.append(new Option(pick(lang, r.name).replace(/^Varu\s*[–-]\s*/, ""), r.id, false, r.id === web.live));
   }
   select.addEventListener("change", () => { location.href = `${web.scope}live/${select.value}/`; });
-  document.querySelector(".topbar-end")?.prepend(select);
+  // In place of the country's name beside "Varu": "Varu | Estonia ⌄".
+  const brand = document.querySelector(".topbar .brand");
+  if (!brand) return;
+  const group = Object.assign(document.createElement("div"), { className: "brand-group" });
+  const wrap = Object.assign(document.createElement("span"), { className: "live-country" });
+  wrap.append(select, icon("chevron-down"));
+  brand.replaceWith(group);
+  group.append(brand, wrap);
 }
 
 // System, Light or Dark on a wide screen; on a phone one button that flips
