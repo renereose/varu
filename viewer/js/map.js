@@ -14,7 +14,7 @@ const LABEL_FONT = ["Noto Sans Medium"];
 const OVERVIEW_ZOOM = 12; // matches overviewZoom in installer/pmtiles.go
 // Each layer's icon, by its id in the region file.
 const POI_ICONS = {
-  shelter: "shield", "shelter-osm": "shield", hospital: "hospital", pharmacy: "pill", water: "droplet", spring: "droplets",
+  shelter: "shield", "shelter-osm": "shield", "shelter-helsinki": "shield", hospital: "hospital", pharmacy: "pill", water: "droplet", spring: "droplets",
   clinic: "stethoscope", fuel: "fuel", food: "shopping-basket", police: "badge", rescue: "flame", border: "flag",
 };
 // "Find nearest" always offers these, and any other layer that is switched on.
