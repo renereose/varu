@@ -640,7 +640,8 @@ Varu ei saa abi saata. **Hädaolukorras helista 112.**
   (vaata [Kust andmed pärinevad](#-kust-andmed-pärinevad)). Anna teada neile
   ja ava ka GitHubis teema, et Varu saaks sellega arvestada.
 - **GitHubi kontot pole või tahad mulle otse kirjutada**: saada e-kiri
-  aadressile [rene@nodeswat.com](mailto:rene@nodeswat.com).
+  aadressile [rene@nodeswat.com](mailto:rene@nodeswat.com) või kirjuta mulle
+  [LinkedInis](https://www.linkedin.com/in/rene-reose-4952712a/).
 - **Turvaprobleem**: palun ära postita seda avalikult. Anna sellest privaatselt
   teada, nagu kirjeldatud failis [SECURITY.md](SECURITY.md).
 
