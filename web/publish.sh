@@ -26,8 +26,16 @@ owner=${slug%%/*}
 push() {
   tmp=$(mktemp -d)
   cp -R "$1"/. "$tmp"/
-  sha=$(cd "$tmp" && git init -q -b gh-pages && git add -A &&
-    git -c user.name="$name" -c user.email="$email" commit -q -m "Web app $version" &&
+  (cd "$tmp" && git init -q -b gh-pages && git add -A)
+  # Already published as it is (the same files make the same tree): nothing to upload.
+  live=$(gh api "repos/$2/commits/gh-pages" -q '.commit.tree.sha + " " + .sha' 2>/dev/null || true)
+  if [ -n "$live" ] && [ "${live% *}" = "$(git -C "$tmp" write-tree)" ]; then
+    sha=${live#* }
+    rm -rf "$tmp"
+    echo "Unchanged: $2"
+    return
+  fi
+  sha=$(cd "$tmp" && git -c user.name="$name" -c user.email="$email" commit -q -m "Web app $version" &&
     git push -q -f "$3" gh-pages && git rev-parse HEAD)
   rm -rf "$tmp"
   # Pushing gh-pages may turn Pages on by itself; otherwise ask for it.
