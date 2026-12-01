@@ -32,10 +32,12 @@ const date = (value, month) => {
 // The map's data date, from its build ("20261125").
 const mapBuild = /^(\d{4})(\d{2})(\d{2})$/.exec(manifest.map?.build ?? "");
 const mapDate = mapBuild ? `${mapBuild[1]}-${mapBuild[2]}-${mapBuild[3]}T12:00` : null;
-$("meta-wide").textContent = [t(lang, "heroStored"),
+// A phone using a computer's drive over Wi-Fi stores nothing itself.
+const stored = status.remote ? "heroStoredRemote" : "heroStored";
+$("meta-wide").textContent = [t(lang, stored),
   mapDate && t(lang, "heroMapDate").replace("{date}", date(mapDate, "long"))].filter(Boolean).join(" ");
 const region = pick(lang, manifest.name).replace(/^Varu\s*[–-]\s*/, "");
-$("meta-narrow").textContent = [region !== pick(lang, manifest.name) && region, t(lang, "heroStoredShort"),
+$("meta-narrow").textContent = [region !== pick(lang, manifest.name) && region, t(lang, `${stored}Short`),
   mapDate && date(mapDate, "short")].filter(Boolean).join(" · ");
 
 const pois = manifest.pois ?? [];

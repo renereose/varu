@@ -858,8 +858,9 @@ async function main() {
   }
   navigator.serviceWorker.register("sw.js").catch(() => {});
   s.installed = await readInstalled();
-  // Opened from the home screen with everything saved: straight to the app.
-  if (s.installed && standalone) {
+  // Opened from the home screen with everything saved: straight to the app,
+  // unless the app's Installed badge asked for this page (?manage).
+  if (s.installed && standalone && !new URLSearchParams(location.search).has("manage")) {
     location.replace("app/");
     return "left";
   }
