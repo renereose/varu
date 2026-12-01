@@ -26,6 +26,11 @@
   <img src="docs/images/et/map.jpg" alt="Varu kaart Tallinna kesklinnast: avalikud varjumiskohad, haiglad ja joogivesi, vasakul kaardikihtide nimekiri">
 </p>
 
+> [!IMPORTANT]
+> **Varu on uus ja alles testimisel.** Kõik ei pruugi veel sujuda, seega ära
+> looda hädaolukorras ainult sellele. Leidsid vea või midagi on puudu?
+> [Anna teada GitHubis](https://github.com/renereose/varu/issues).
+
 Kui kaob vool või mobiilside, lakkavad töötamast ka harjumuspärased äpid:
 veebikaardid, otsing, uudised. **Varu** hoiab kõige vajalikuma sinu enda
 seadmetes, nii et see töötab täiesti ilma internetita:
@@ -616,6 +621,28 @@ Laadi `Varu.apk` alla ainult selle projekti
 pärit koopia ei saa äppi asendada.
 
 </details>
+
+### Anna probleemist teada või võta ühendust
+
+Varu ei saa abi saata. **Hädaolukorras helista 112.**
+
+- **Midagi ei tööta** (äpp, paigaldaja, teejuhised, otsing, tõlge):
+  [ava GitHubis teema](https://github.com/renereose/varu/issues/new) ja kirjuta:
+  - riik ning seade ja süsteem (näiteks „Eesti, Android 15” või
+    „Läti, iPhone, Safari”);
+  - Varu versioon, mis on avalehe allosas;
+  - mida tegid, mida ootasid ja mis juhtus hoopis;
+  - võimalusel ekraanipilt.
+- **Koht kaardil on vale või puudu** (pood, tee, veevõtukoht): paranda see
+  kõigi jaoks [openstreetmap.org](https://www.openstreetmap.org)-is. Varu saab
+  muudatuse järgmise andmeuuendusega.
+- **Varjumiskoht on vale**: varjumiskohtade nimekirjad tulevad ametiasutustelt
+  (vaata [Kust andmed pärinevad](#-kust-andmed-pärinevad)). Anna teada neile
+  ja ava ka GitHubis teema, et Varu saaks sellega arvestada.
+- **GitHubi kontot pole või tahad mulle otse kirjutada**: saada e-kiri
+  aadressile [rene@nodeswat.com](mailto:rene@nodeswat.com).
+- **Turvaprobleem**: palun ära postita seda avalikult. Anna sellest privaatselt
+  teada, nagu kirjeldatud failis [SECURITY.md](SECURITY.md).
 
 ---
 
