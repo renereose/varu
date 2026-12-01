@@ -26,6 +26,11 @@
   <img src="docs/images/en/map.jpg" alt="Varu's map of central Tallinn: public shelters, hospitals and drinking water, with the list of map layers on the left">
 </p>
 
+> [!IMPORTANT]
+> **Varu is new and still being tested.** Expect rough edges, and don't rely on
+> it as your only source in an emergency. Found something wrong or missing?
+> [Tell us on GitHub](https://github.com/renereose/varu/issues).
+
 When the power or the mobile network goes down, the apps you rely on stop
 working: online maps, search, the news. **Varu** keeps the essentials on your
 own devices, so they work with no internet at all:

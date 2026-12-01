@@ -26,6 +26,11 @@
   <img src="docs/images/et/map.jpg" alt="Varu kaart Tallinna kesklinnast: avalikud varjumiskohad, haiglad ja joogivesi, vasakul kaardikihtide nimekiri">
 </p>
 
+> [!IMPORTANT]
+> **Varu on uus ja alles testimisel.** Kõik ei pruugi veel sujuda, seega ära
+> looda hädaolukorras ainult sellele. Leidsid vea või midagi on puudu?
+> [Anna teada GitHubis](https://github.com/renereose/varu/issues).
+
 Kui kaob vool või mobiilside, lakkavad töötamast ka harjumuspärased äpid:
 veebikaardid, otsing, uudised. **Varu** hoiab kõige vajalikuma sinu enda
 seadmetes, nii et see töötab täiesti ilma internetita:
