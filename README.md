@@ -644,7 +644,8 @@ Varu can't send help. **In an emergency, call 112.**
   [Where the information comes from](#-where-the-information-comes-from)).
   Tell them, and open an issue so Varu can follow it.
 - **No GitHub account, or something to tell me directly**: email
-  [rene@nodeswat.com](mailto:rene@nodeswat.com).
+  [rene@nodeswat.com](mailto:rene@nodeswat.com) or message me on
+  [LinkedIn](https://www.linkedin.com/in/rene-reose-4952712a/).
 - **A security problem**: please don't post it publicly. Report it privately
   as described in [SECURITY.md](SECURITY.md).
 
