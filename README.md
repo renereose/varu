@@ -625,6 +625,29 @@ anywhere else can't replace the app.
 
 </details>
 
+### Report a problem or get in touch
+
+Varu can't send help. **In an emergency, call 112.**
+
+- **Something doesn't work** (the app, the installer, directions, search, a
+  translation): [open an issue](https://github.com/renereose/varu/issues/new)
+  and say:
+  - the country and the device and system (for example "Finland, Android 15"
+    or "Latvia, iPhone, Safari");
+  - the Varu version, shown at the bottom of the start page;
+  - what you did, what you expected and what happened instead;
+  - a screenshot, if you can.
+- **A place on the map is wrong or missing** (a shop, a road, a water point):
+  fix it for everyone at [openstreetmap.org](https://www.openstreetmap.org).
+  Varu picks it up with its next data update.
+- **A shelter is wrong**: the shelter lists come from the authorities (see
+  [Where the information comes from](#-where-the-information-comes-from)).
+  Tell them, and open an issue so Varu can follow it.
+- **No GitHub account, or something to tell me directly**: email
+  [rene@nodeswat.com](mailto:rene@nodeswat.com).
+- **A security problem**: please don't post it publicly. Report it privately
+  as described in [SECURITY.md](SECURITY.md).
+
 ---
 
 ## 📖 Where the information comes from
