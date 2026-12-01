@@ -239,6 +239,11 @@ h1, h2, h3 { line-height: 1.15; margin: 0; letter-spacing: -0.01em; }
   white-space: nowrap;
 }
 .offline-badge::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+/* The badge as a button: Install (Varu online) or Installed (a way to update, change or remove it). */
+.install-badge { border: 0; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; text-decoration: none; }
+.install-badge::before { display: none; }
+.install-badge .i { width: 15px; height: 15px; }
+.install-badge.live { background: var(--accent); color: var(--accent-ink); }
 
 .langs { display: flex; padding: 3px; border-radius: 8px; background: var(--surface-alt); }
 .langs:empty { display: none; }

@@ -196,6 +196,10 @@ app.whenReady().then(() => {
 
   // The installer page, when it runs in this app (installer/wizard.html).
   const fromInstaller = (event) => mode === "installer" && isLocal(event.senderFrame?.url ?? "");
+  // The Installed badge on Varu's pages: the installer, to update or change this drive.
+  ipcMain.on("manage-install", (event) => {
+    if (mode === "viewer" && isLocal(event.senderFrame?.url ?? "")) go("installer");
+  });
   ipcMain.on("open-varu", (event, target) => {
     if (fromInstaller(event) && isDrive(target)) startViewer(target);
   });

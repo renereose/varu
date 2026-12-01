@@ -24,11 +24,35 @@ export async function initShell(manifest, lang, status) {
     return button;
   })));
   initTheme(lang);
+  initBadge(lang);
 
   status ??= await loadStatus();
   for (const link of document.querySelectorAll('[data-needs="map"]')) link.hidden = !manifest.map;
   for (const link of document.querySelectorAll('[data-needs="library"]')) link.hidden = !status.library;
   return status;
+}
+
+// The badge says what this copy of Varu is. Varu online: an Install button.
+// Installed as an app (the web app, Android, the desktop app): Installed, and a
+// tap leads to where it is updated, changed or removed. A drive opened in a
+// browser, or another device's drive over Wi-Fi: Offline ready.
+function initBadge(lang) {
+  const badge = document.querySelector(".offline-badge");
+  const web = document.querySelector("script[data-scope]")?.dataset; // sw.js adds it in the web app
+  const make = (action, label, tip, name, live = false) => {
+    const link = typeof action === "string";
+    const el = document.createElement(link ? "a" : "button");
+    el.className = `offline-badge install-badge${live ? " live" : ""}`;
+    el.title = t(lang, tip);
+    if (link) el.href = action; else { el.type = "button"; el.addEventListener("click", action); }
+    el.append(icon(name), t(lang, label));
+    badge.replaceWith(el);
+  };
+  if (!badge) return;
+  if (web && "live" in web) make(`${web.scope}?region=${encodeURIComponent(web.live)}`, "installApp", "installApp", "download", true);
+  else if (web) make(`${web.scope}?manage`, "installed", "manageInstall", "check");
+  else if (window.VaruAndroid?.downloads) make(() => window.VaruAndroid.downloads(), "installed", "downloads", "check");
+  else if (window.VaruDesktop?.manage) make(() => window.VaruDesktop.manage(), "installed", "downloads", "check");
 }
 
 // System, Light or Dark on a wide screen; on a phone one button that flips
