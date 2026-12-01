@@ -4,6 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Varu</title>
+<meta property="og:title" content="Varu online">
+<meta property="og:description" content="Maps, shelters and a library that keep working when the internet doesn't.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="@SITE@live/">
+<meta property="og:image" content="@SITE@og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Varu: maps, shelters and a library that keep working when the internet doesn't. Estonia, Latvia, Lithuania, Finland.">
+<meta name="twitter:card" content="summary_large_image">
 <style>
   :root { color-scheme: light dark; --bg: #fffdf8; --ink: #1b2420; --muted: #5d6762; }
   @media (prefers-color-scheme: dark) { :root { --bg: #1a211e; --ink: #e8ece9; --muted: #a3ada8; } }
@@ -28,17 +37,25 @@ const $ = (id) => document.getElementById(id);
 const path = location.pathname;
 const at = path.indexOf("/live/");
 const root = at >= 0 ? path.slice(0, at + 1) : `/${path.split("/")[1]}/`; // "/varu/"
-const et = /^et\b/.test(navigator.language);
+const TEXT = {
+  en: { start: "Starting Varu…", back: "Install Varu instead", fail: "This browser can't start Varu", try: "Try a recent Safari, Chrome, Edge or Firefox.", missing: "Page not found", open: "Open Varu" },
+  et: { start: "Varu käivitub…", back: "Paigalda Varu hoopis", fail: "See brauser ei saa Varut käivitada", try: "Proovi uut Safarit, Chrome'i, Edge'i või Firefoxi.", missing: "Lehte ei leitud", open: "Ava Varu" },
+  lv: { start: "Varu startē…", back: "Instalēt Varu tā vietā", fail: "Šis pārlūks nevar startēt Varu", try: "Izmēģiniet jaunu Safari, Chrome, Edge vai Firefox.", missing: "Lapa nav atrasta", open: "Atvērt Varu" },
+  lt: { start: "Paleidžiama Varu…", back: "Vietoj to įdiegti Varu", fail: "Ši naršyklė negali paleisti Varu", try: "Išbandykite naują Safari, Chrome, Edge arba Firefox.", missing: "Puslapis nerastas", open: "Atidaryti Varu" },
+  fi: { start: "Varu käynnistyy…", back: "Asenna Varu sen sijaan", fail: "Tämä selain ei voi käynnistää Varua", try: "Kokeile uutta Safaria, Chromea, Edgeä tai Firefoxia.", missing: "Sivua ei löydy", open: "Avaa Varu" },
+};
+// The language chosen in Varu (as install.js), else the browser's, else English.
+const saved = (document.cookie.match(/(?:^|; )varu_lang=([^;]*)/) || [])[1];
+const lang = [saved, ...(navigator.languages || [navigator.language])].map((l) => String(l).slice(0, 2)).find((l) => TEXT[l]) || "en";
+const text = TEXT[lang];
 $("icon").src = `${root}icon-192.png`;
 $("back").href = root;
-if (et) {
-  document.documentElement.lang = "et";
-  $("title").textContent = "Varu käivitub…";
-  $("back").textContent = "Paigalda Varu hoopis";
-}
+document.documentElement.lang = lang;
+$("title").textContent = text.start;
+$("back").textContent = text.back;
 const fail = () => {
-  $("title").textContent = et ? "See brauser ei saa Varut käivitada" : "This browser can't start Varu";
-  $("note").textContent = et ? "Proovi uut Safari, Chrome'i, Edge'i või Firefoxi." : "Try a recent Safari, Chrome, Edge or Firefox.";
+  $("title").textContent = text.fail;
+  $("note").textContent = text.try;
 };
 const once = () => {
   // Reload once; if this page comes back right away, Varu did not take over.
@@ -49,8 +66,8 @@ const once = () => {
   location.reload();
 };
 if (at < 0) {
-  $("title").textContent = et ? "Lehte ei leitud" : "Page not found";
-  $("back").textContent = et ? "Ava Varu" : "Open Varu";
+  $("title").textContent = text.missing;
+  $("back").textContent = text.open;
 } else if (!("serviceWorker" in navigator)) fail();
 else navigator.serviceWorker.register(`${root}sw.js`, { scope: `${root}live/` })
   .then(() => navigator.serviceWorker.ready)

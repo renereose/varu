@@ -38,6 +38,10 @@ touch "$site/.nojekyll" # GitHub Pages: serve files as they are
 cp "$here"/index.html "$here"/install.js "$here"/download.js "$here"/update.js "$here"/sw.js \
   "$here"/manifest.webmanifest "$here"/*.png "$site"/
 mkdir "$site/live" && cp "$here/live.html" "$site/live/index.html" && cp "$here/live.html" "$site/404.html"
+# Link previews need absolute URLs: https://<owner>.github.io/<repo>/, from the git remote.
+url=$(git -C "$here" remote get-url origin | sed -E 's|\.git$||; s|^.*[:/]([^/]+)/([^/]+)$|https://\1.github.io/\2/|')
+sed -i.bak "s|@SITE@|$url|g" "$site/index.html" "$site/live/index.html" "$site/404.html"
+rm "$site/index.html.bak" "$site/live/index.html.bak" "$site/404.html.bak"
 cp "$(go env GOROOT)/lib/wasm/wasm_exec.js" "$site"/
 wasm="$site/varu.wasm.tmp"
 # Reproducible: no build ID or VCS stamp, and the version goes in its own
