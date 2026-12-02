@@ -307,13 +307,14 @@ are cards, with 112 in a red banner on top.
   down, with each transmitter's frequency. In Estonia Vikerraadio (in
   Estonian) and Raadio 4 (in Russian), from ERR's own list; in Latvia
   Latvijas Radio 1, from LVRTC's list; in Lithuania LRT Radijas, from LRT's
-  list; in Finland Yle Radio Suomi, from Traficom's licence register. It is
-  printed with your plan.
+  list; in Finland Yle Radio Suomi, from Traficom's licence register. Pick
+  your nearest transmitter and it is printed with your plan.
 - **Home supplies**: a checklist for managing a week on your own. Ticks are
   kept on that device.
 - **My plan**: contacts, meeting places, where documents and medicines are.
-  Kept only on that device: press **Print my plan** and keep a paper copy as
-  well. The printout has the radio frequencies and the supplies list too.
+  Kept only on that device: press **Print** and keep a paper copy as well.
+  The page shows the sheet as it prints, with the transmitters you picked
+  under Radio.
 
 With several countries on the device, each has its own guide: the
 **Country** switch on the guide page picks whose guide you see.
