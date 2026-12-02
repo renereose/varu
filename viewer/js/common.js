@@ -175,6 +175,7 @@ const STRINGS = {
     planSheetPrinted: "Printed from Varu · {date}",
     planSheetHint: "This is how the printed page looks. It fits on one A4 sheet.",
     // Library
+    onDevice: "On this device",
     libLead: "Wikipedia and reference works, searchable without the internet.",
     libTotal: "{size} in total. Nothing is sent anywhere.",
     cancel: "Cancel",
@@ -490,6 +491,7 @@ const STRINGS = {
     planSheetPrinted: "Prinditud Varust · {date}",
     planSheetHint: "Nii näeb prinditud leht välja. See mahub ühele A4 lehele.",
     // Library
+    onDevice: "Selles seadmes",
     libLead: "Vikipeedia ja teatmeteosed, otsing töötab ka ilma internetita.",
     libTotal: "Kokku {size}. Midagi ei saadeta kuhugi.",
     cancel: "Tühista",
@@ -811,6 +813,7 @@ const STRINGS = {
     planSheetPrinted: "Izdrukāts no Varu · {date}",
     planSheetHint: "Šādi izskatās izdrukātā lapa. Tā ietilpst vienā A4 lapā.",
     // Library
+    onDevice: "Šajā ierīcē",
     libLead: "Vikipēdija un uzziņu izdevumi, meklēšana darbojas arī bez interneta.",
     libTotal: "Kopā {size}. Nekas netiek nekur sūtīts.",
     cancel: "Atcelt",
@@ -1132,6 +1135,7 @@ const STRINGS = {
     planSheetPrinted: "Atspausdinta iš Varu · {date}",
     planSheetHint: "Taip atrodo atspausdintas lapas. Jis telpa viename A4 lape.",
     // Library
+    onDevice: "Šiame įrenginyje",
     libLead: "Vikipedija ir žinynai, paieška veikia ir be interneto.",
     libTotal: "Iš viso {size}. Niekur nieko nesiunčiama.",
     cancel: "Atšaukti",
@@ -1447,6 +1451,7 @@ const STRINGS = {
     planSheetPrinted: "Tulostettu Varusta · {date}",
     planSheetHint: "Näin tulostettu sivu näyttää. Se mahtuu yhdelle A4-arkille.",
     // Library
+    onDevice: "Tällä laitteella",
     libLead: "Wikipedia ja hakuteokset, haku toimii myös ilman internetiä.",
     libTotal: "Yhteensä {size}. Mitään ei lähetetä minnekään.",
     cancel: "Peruuta",
