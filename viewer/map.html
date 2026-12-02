@@ -14,6 +14,7 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%230b5d4b' d='M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="css/tokens.css">
   <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/map.css">
 </head>
 <body class="map-page">
   <header class="site-header">
@@ -24,8 +25,8 @@
           <a href="map.html" aria-current="page" data-needs="map" data-i18n="navMap">Map</a>
           <a href="library/" data-needs="library" data-i18n="library">Library</a>
           <a href="ready.html" data-i18n="guideTitle">Emergency guide</a>
-          <a href="ready.html#plan" data-i18n="navMyPlan">My plan</a>
-          <a href="./#share" data-share data-i18n="navShare">Share</a>
+          <a href="plan.html" data-i18n="navMyPlan">My plan</a>
+          <a href="share.html" data-share data-i18n="navShare">Share</a>
         </nav>
         <div class="gnav-tools">
           <a class="icon-btn search-link" href="library/" data-needs="library" data-i18n-label="searchLibrary"><svg data-icon="search"></svg></a>
@@ -46,32 +47,89 @@
       </div>
     </div>
   </header>
-  <div class="map-area" id="map-area">
-    <div id="map" role="application" aria-label="Map"></div>
+  <main class="map-area" id="map-area">
+    <h1 class="sr-only" data-i18n="navMap">Map</h1>
+    <div id="map" role="application" data-i18n-label="navMap"></div>
 
-    <aside class="map-panel" id="panel">
+    <a class="call112 map-112" href="tel:112" data-i18n-label="call112"><svg data-icon="phone"></svg><span data-i18n="call112">Call 112</span></a>
+
+    <aside class="map-panel float-chip" id="panel" data-i18n-label="navMap">
+      <span class="sheet-grabber" aria-hidden="true"></span>
       <div class="map-find">
         <form id="search" class="map-search" role="search" hidden>
-          <a class="map-back" href="./" data-i18n-label="navHome"><svg data-icon="arrow-left"></svg></a>
-          <svg class="search-icon" data-icon="search"></svg>
-          <input id="search-input" type="search" enterkeyhint="search" autocomplete="off" spellcheck="false"
-            aria-controls="search-results" aria-expanded="false">
-          <svg class="search-icon-end" data-icon="search"></svg>
+          <div class="search-field">
+            <svg class="search-icon" data-icon="search"></svg>
+            <input id="search-input" type="search" enterkeyhint="search" autocomplete="off" spellcheck="false"
+              aria-controls="search-results" aria-expanded="false">
+            <button type="button" id="search-clear" class="search-clear" hidden data-i18n-label="clear"><svg data-icon="x"></svg></button>
+          </div>
+          <button type="button" id="search-cancel" class="search-cancel" hidden data-i18n="searchCancel">Cancel</button>
           <ul id="search-results" class="search-results" hidden></ul>
         </form>
-        <div id="nearest-box" class="nearest-box" hidden>
-          <p class="label" data-i18n="findNearest">Find nearest</p>
-          <div id="nearest-chips" class="chips"></div>
+        <div id="search-none" class="search-none" role="status" hidden>
+          <svg data-icon="search"></svg>
+          <p id="search-none-title" class="sn-title"></p>
+          <p id="search-none-body" class="sn-body"></p>
         </div>
       </div>
-      <section id="layers" class="layers-sheet" aria-labelledby="layers-title">
-        <div class="layers-head">
-          <h2 id="layers-title" class="label" data-i18n="mapLayers">Map layers</h2>
-          <button type="button" class="link" id="layers-hide" hidden data-i18n="hideAll">Hide all</button>
-          <button type="button" class="link" id="layers-more" aria-expanded="false" aria-controls="layer-list" hidden></button>
-        </div>
-        <ul id="layer-list" class="layer-list"></ul>
-      </section>
+
+      <div class="map-body" id="map-body">
+        <section id="place" class="place" aria-live="polite">
+          <div id="nearest-box" class="place-idle" hidden>
+            <p class="place-label" data-i18n="findNearest">Find nearest</p>
+            <div id="nearest-chips" class="chip-row"></div>
+          </div>
+
+          <div id="finland" class="place-note" hidden>
+            <p class="place-eyebrow" data-i18n="finEyebrow">Shelters in Finland</p>
+            <p class="place-title" data-i18n="finTitle">No national shelter list</p>
+            <p class="place-meta"><span class="wide" data-i18n="finBodyWide">Finland doesn’t publish one, so Varu can’t point to the nearest. Many homes and workplaces have their own shelter: ask the building manager. Helsinki’s public shelters are on the map.</span><span class="narrow" data-i18n="finBodyNarrow">So Varu can’t point to the nearest. Many buildings have their own shelter: ask the building manager.</span></p>
+            <a class="place-link" href="ready.html#situation-shelter"><span data-i18n="finLink">What to do: taking shelter</span><svg data-icon="chevron-right"></svg></a>
+          </div>
+
+          <div id="route-panel" class="route-panel" hidden>
+            <button type="button" id="route-clear" class="route-close" data-i18n-label="clearRoute"><svg data-icon="x"></svg></button>
+            <div class="place-text">
+              <p id="route-kind" class="place-eyebrow"></p>
+              <p id="route-name" class="place-title"></p>
+              <p id="route-meta" class="place-meta"></p>
+            </div>
+            <div class="place-skeleton" aria-hidden="true">
+              <span class="sk-title"></span><span class="sk-sub"></span><span class="sk-mode"></span>
+              <span class="sk-buttons"><span></span><span></span></span>
+            </div>
+            <p id="route-summary" class="route-summary"></p>
+            <div class="seg route-modes" role="group">
+              <button type="button" data-mode="foot"><svg data-icon="footprints"></svg><span data-i18n="walk">Walk</span></button>
+              <button type="button" data-mode="car"><svg data-icon="car"></svg><span data-i18n="drive">Drive</span></button>
+            </div>
+            <div class="place-buttons">
+              <button type="button" id="route-start" class="btn btn-primary route-start" hidden><svg id="route-start-icon" data-icon="footprints"></svg><span data-i18n="directions">Directions</span><span id="route-dist" class="route-dist num"></span></button>
+              <button type="button" id="route-retry" class="btn btn-primary route-retry" hidden data-i18n="shareRetry">Try again</button>
+              <button type="button" id="route-all" class="btn route-all" hidden></button>
+              <button type="button" id="route-end" class="btn btn-primary route-end" data-i18n="navEnd">End</button>
+            </div>
+            <div id="route-notes" class="route-notes"></div>
+            <p class="route-safety" data-i18n="routeSafety">Estimate from OpenStreetMap. Follow road signs.</p>
+          </div>
+
+          <div id="also" class="also" hidden>
+            <p class="place-label" data-i18n="alsoNearby">Also nearby</p>
+            <ul id="also-list" class="also-list"></ul>
+          </div>
+        </section>
+
+        <section id="layers" class="layers" aria-labelledby="layers-title">
+          <div class="layers-head">
+            <h2 id="layers-title" class="place-label" data-i18n="layersHead">Layers</h2>
+            <button type="button" class="link" id="layers-hide" hidden data-i18n="hideAll">Hide all</button>
+            <button type="button" class="link" id="layers-more" aria-expanded="false" aria-controls="layer-list" hidden></button>
+          </div>
+          <ul id="layer-list" class="layer-list"></ul>
+        </section>
+
+        <div id="layer-chips" class="chip-row layer-chips" role="group" data-i18n-label="mapLayers"></div>
+      </div>
     </aside>
 
     <section id="nav-banner" class="nav-banner" hidden aria-live="polite">
@@ -83,30 +141,13 @@
       </div>
     </section>
 
-    <section id="route-panel" class="route-panel" hidden aria-live="polite">
-      <div class="route-head">
-        <span id="route-icon" class="route-icon" hidden></span>
-        <div class="route-title">
-          <p id="route-kind" class="label"></p>
-          <p id="route-name" class="route-name"></p>
-        </div>
-        <button type="button" id="route-clear" class="route-close" data-i18n-label="clearRoute"><svg data-icon="x"></svg></button>
-      </div>
-      <p id="route-summary" class="route-summary"></p>
-      <div id="route-notes" class="route-notes"></div>
-      <div class="route-actions">
-        <div class="seg route-modes" role="group">
-          <button type="button" data-mode="foot"><svg data-icon="footprints"></svg><span data-i18n="walk">Walk</span></button>
-          <button type="button" data-mode="car"><svg data-icon="car"></svg><span data-i18n="drive">Drive</span></button>
-        </div>
-        <button type="button" id="route-start" class="btn btn-primary route-start" hidden><svg data-icon="navigation"></svg><span data-i18n="navStart">Start</span></button>
-        <button type="button" id="route-end" class="btn btn-primary route-end" data-i18n="navEnd">End</button>
-      </div>
-      <p class="route-safety" data-i18n="routeSafety">Estimate from OpenStreetMap. Follow road signs.</p>
-    </section>
+    <div id="map-status" class="map-status float-chip" role="status" aria-live="polite" hidden>
+      <div class="ms-row"><strong id="ms-label"></strong><span id="ms-note"></span></div>
+      <div class="ms-bar"><span id="ms-fill"></span></div>
+    </div>
 
     <p id="map-message" class="map-message" hidden></p>
-  </div>
+  </main>
 
   <nav class="tabbar" aria-label="Varu">
     <a href="./"><svg data-icon="house"></svg><span data-i18n="navHome">Home</span></a>

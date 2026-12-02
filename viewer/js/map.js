@@ -1,12 +1,13 @@
 import * as maplibregl from "../vendor/maplibre-gl.mjs";
-import { layers as basemapLayers, namedFlavor } from "../vendor/basemaps.mjs";
 import {
   applyStrings, currentLanguage, isDark, loadManifest, pick, store, stored, t,
 } from "./common.js";
 import { initShell } from "./shell.js";
 import { icon } from "./icons.js";
-import { setUpRouting } from "./route.js";
+import { layersFor } from "./mapstyle.js";
+import { pinElement, setUpRouting } from "./route.js";
 import { setUpSearch } from "./search.js";
+import { createSwitch, inlineError } from "./ui.js";
 
 const SOURCE = "basemap";
 const POI_STATE_KEY = "varu.pois";
@@ -19,13 +20,22 @@ const POI_ICONS = {
 };
 // "Find nearest" always offers these, and any other layer that is switched on.
 const NEAREST_ALWAYS = ["shelter", "hospital", "water", "pharmacy"];
+// The colour token of each layer's disc and marker; they have lifted values in dark.
+const DISC = {
+  shelter: "--disc-shelter", "shelter-helsinki": "--disc-shelter", hospital: "--disc-hospital", pharmacy: "--disc-pharmacy",
+  water: "--disc-water", fuel: "--disc-fuel", food: "--disc-grocery", police: "--disc-police", rescue: "--disc-rescue",
+};
+const SHELTERS = ["shelter", "shelter-helsinki"];
+const SHOWN_LAYERS = 8; // a wide screen lists this many layers until "Show all"
+const SLOW_MS = 400; // loading shows its status only if it takes longer than this
 
+const $ = (id) => document.getElementById(id);
 const manifest = await loadManifest();
 const lang = currentLanguage(manifest);
 applyStrings(lang);
 initShell(manifest, lang);
 
-const message = document.getElementById("map-message");
+const message = $("map-message");
 function showMessage(key) {
   message.textContent = t(lang, key);
   message.hidden = false;
@@ -34,10 +44,48 @@ function showMessage(key) {
 // Absolute URLs: MapLibre resolves sprites and glyphs in a worker, where
 // relative paths have no page to be relative to.
 const base = new URL("./", document.baseURI).href;
-const dark = isDark();
-// The map's colours are fixed when it loads; a new theme needs a fresh start.
-document.addEventListener("varu-theme", () => location.reload());
 let routing = null; // Route here / Start here, when the drive has road data
+
+// A layer's colour as CSS (for the page) and as a value (for the map, which cannot read variables).
+const poiCss = (poi) => (DISC[poi.id] ? `var(${DISC[poi.id]})` : poi.color);
+const poiColor = (poi) => (DISC[poi.id]
+  ? getComputedStyle(document.documentElement).getPropertyValue(DISC[poi.id]).trim() || poi.color : poi.color);
+const cssValue = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+
+// The phone's layers button: it opens the full list of layers in the sheet.
+class LayersControl {
+  onAdd() {
+    const area = $("map-area");
+    this.container = Object.assign(document.createElement("div"), { className: "maplibregl-ctrl maplibregl-ctrl-group map-layers-ctrl" });
+    const button = Object.assign(document.createElement("button"), { type: "button" });
+    button.title = t(lang, "mapLayers");
+    button.setAttribute("aria-label", button.title);
+    button.setAttribute("aria-expanded", "false");
+    button.setAttribute("aria-controls", "layers");
+    button.append(icon("layers"));
+    button.addEventListener("click", () => {
+      const open = area.classList.toggle("layers-open");
+      button.setAttribute("aria-expanded", String(open));
+    });
+    this.container.append(button);
+    return this.container;
+  }
+
+  onRemove() {
+    this.container.remove();
+  }
+}
+
+// Before the map is ready, "Find nearest" shows its heading over placeholders.
+const wantedId = new URLSearchParams(location.search).get("nearest");
+const wantedPoi = (manifest.pois ?? []).find((poi) => poi.id === wantedId);
+if (wantedPoi && manifest.map?.file) {
+  const label = pick(lang, wantedPoi.label) || wantedPoi.id;
+  $("route-kind").textContent = SHELTERS.includes(wantedPoi.id) ? t(lang, "nearestShelter") : t(lang, "readyNearest").replace("{name}", label);
+  $("route-panel").hidden = false;
+  $("route-panel").classList.add("is-loading");
+  $("place").setAttribute("aria-busy", "true");
+}
 
 if (!manifest.map?.file) {
   showMessage("noMap");
@@ -57,8 +105,6 @@ function startMap(mapInfo) {
     return { data: await res.json() };
   });
 
-  const flavor = dark ? "dark" : "light";
-
   const sources = {
     [SOURCE]: {
       type: "vector",
@@ -66,60 +112,83 @@ function startMap(mapInfo) {
       attribution: "© OpenStreetMap contributors · Protomaps",
     },
   };
-  let layers = basemapLayers(SOURCE, namedFlavor(flavor), { lang });
 
-  // Several countries' maps, a file each (the web app keeps them so): a
-  // source each, the others drawn first and the home country's (file) over
-  // them, so its tiles win where the countries' areas overlap. All the
-  // labels come above all the maps, the home country's placed first.
-  const others = (mapInfo.files ?? []).filter((file) => file !== mapInfo.file);
-  if (others.length) {
-    const stacks = [...others.map((file, i) => {
-      const source = `${SOURCE}-${i + 1}`;
-      sources[source] = { type: "vector", url: `pmtiles://${base}${file}` };
-      return source;
-    }), SOURCE];
-    const named = (source, list) => (source === SOURCE ? list : list.map((layer) => ({ ...layer, id: `${source}-${layer.id}` })));
-    const ground = stacks.flatMap((source) => named(source, basemapLayers(source, namedFlavor(flavor))))
-      .filter((layer) => layer.type !== "background");
-    const labels = stacks.flatMap((source) => named(source, basemapLayers(source, namedFlavor(flavor), { lang, labelsOnly: true })));
-    layers = [...layers.filter((layer) => layer.type === "background"), ...ground, ...labels];
-  }
+  // The basemap in light or dark: its colours are the design's, not an invert.
+  function buildStyle(dark) {
+    let layers = layersFor(SOURCE, dark, { lang });
 
-  // A map cut around home has street detail only near home; elsewhere it
-  // stops at OVERVIEW_ZOOM. Draw that overview, stretched, underneath, so
-  // zooming in outside the radius shows roads instead of a blank map.
-  if (Number.isFinite(manifest.home?.radius_km)) {
-    sources.overview = { type: "vector", tiles: [`pmtiles://${base}${mapInfo.file}/{z}/{x}/{y}`], maxzoom: OVERVIEW_ZOOM };
-    const overview = basemapLayers("overview", namedFlavor(flavor), { lang })
-      .filter((layer) => layer.type !== "symbol" && layer.type !== "background")
-      .map((layer) => ({ ...layer, id: `overview-${layer.id}`, minzoom: OVERVIEW_ZOOM + 1 }));
-    const background = layers.filter((layer) => layer.type === "background");
-    layers = [...background, ...overview, ...layers.filter((layer) => layer.type !== "background")];
+    // Several countries' maps, a file each (the web app keeps them so): a
+    // source each, the others drawn first and the home country's (file) over
+    // them, so its tiles win where the countries' areas overlap. All the
+    // labels come above all the maps, the home country's placed first.
+    const others = (mapInfo.files ?? []).filter((file) => file !== mapInfo.file);
+    if (others.length) {
+      const stacks = [...others.map((file, i) => {
+        const source = `${SOURCE}-${i + 1}`;
+        sources[source] = { type: "vector", url: `pmtiles://${base}${file}` };
+        return source;
+      }), SOURCE];
+      const named = (source, list) => (source === SOURCE ? list : list.map((layer) => ({ ...layer, id: `${source}-${layer.id}` })));
+      const ground = stacks.flatMap((source) => named(source, layersFor(source, dark)))
+        .filter((layer) => layer.type !== "background");
+      const labels = stacks.flatMap((source) => named(source, layersFor(source, dark, { lang, labelsOnly: true })));
+      layers = [...layers.filter((layer) => layer.type === "background"), ...ground, ...labels];
+    }
+
+    // A map cut around home has street detail only near home; elsewhere it
+    // stops at OVERVIEW_ZOOM. Draw that overview, stretched, underneath, so
+    // zooming in outside the radius shows roads instead of a blank map.
+    if (Number.isFinite(manifest.home?.radius_km)) {
+      sources.overview = { type: "vector", tiles: [`pmtiles://${base}${mapInfo.file}/{z}/{x}/{y}`], maxzoom: OVERVIEW_ZOOM };
+      const overview = layersFor("overview", dark, { lang })
+        .filter((layer) => layer.type !== "symbol" && layer.type !== "background")
+        .map((layer) => ({ ...layer, id: `overview-${layer.id}`, minzoom: OVERVIEW_ZOOM + 1 }));
+      const background = layers.filter((layer) => layer.type === "background");
+      layers = [...background, ...overview, ...layers.filter((layer) => layer.type !== "background")];
+    }
+
+    return {
+      version: 8,
+      glyphs: `${base}assets/fonts/{fontstack}/{range}.pbf`,
+      sprite: `${base}assets/sprites/v4/${dark ? "dark" : "light"}`,
+      sources,
+      layers,
+    };
   }
 
   const map = new maplibregl.Map({
     container: "map",
-    style: {
-      version: 8,
-      glyphs: `${base}assets/fonts/{fontstack}/{range}.pbf`,
-      sprite: `${base}assets/sprites/v4/${flavor}`,
-      sources,
-      layers,
-    },
+    style: buildStyle(isDark()),
     center: mapInfo.center ?? [0, 0],
     zoom: mapInfo.zoom ?? 6,
     maxZoom: 19,
     maxBounds: mapInfo.bounds ? padBounds(mapInfo.bounds, 1.5) : undefined,
     hash: true,
-    attributionControl: { compact: true },
+    attributionControl: false,
     locale: {
       "GeolocateControl.FindMyLocation": t(lang, "findMyLocation"),
       "GeolocateControl.LocationNotAvailable": t(lang, "locationUnavailable"),
     },
   });
+  // The fine print the design shows: how old the offline map is, and where it comes from.
+  const build = /^(\d{4})(\d{2})(\d{2})$/.exec(mapInfo.build ?? "");
+  const built = build && new Date(`${build[1]}-${build[2]}-${build[3]}T12:00`)
+    .toLocaleDateString(lang === "en" ? "en-GB" : lang, { day: "numeric", month: "short", year: "numeric" });
+  map.addControl(new maplibregl.AttributionControl({
+    compact: false,
+    customAttribution: built ? [t(lang, "mapOfflineFrom").replace("{date}", built)] : [],
+  }), "bottom-right");
+
+  // A new colour scheme: the other basemap, in the same place. The page's own
+  // layers (route, places) draw themselves again when the style is ready.
+  map.on("style.load", () => { styleReady = true; });
+  document.addEventListener("varu-theme", () => {
+    styleReady = false;
+    map.setStyle(buildStyle(isDark()), { diff: false });
+  });
 
   map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
+  map.addControl(new LayersControl(), "top-right");
   // Your position. A phone's GPS works offline; a laptop usually locates itself
   // online. Browsers allow it only on localhost, not on a drive shared with -lan.
   const geolocate = new maplibregl.GeolocateControl({
@@ -136,22 +205,27 @@ function startMap(mapInfo) {
   let failed = false;
   map.on("error", (event) => {
     console.error(event.error ?? event);
-    // Only a basemap that never loads deserves a full-screen message;
-    // a missing glyph range or a single bad tile does not.
+    // Only a basemap that never loads deserves a message; a missing glyph
+    // range or a single bad tile does not.
     if (!failed && !map.isStyleLoaded() && event.sourceId === SOURCE) {
       failed = true;
-      showMessage("mapError");
+      showLoadError();
     }
   });
 
   // The installer records the family's home; mark it so "nearest" is obvious.
   if (Number.isFinite(manifest.home?.lon) && Number.isFinite(manifest.home?.lat)) {
-    new maplibregl.Marker({ color: "#0b5d4b" }).setLngLat([manifest.home.lon, manifest.home.lat]).addTo(map);
+    new maplibregl.Marker({ element: pinElement(), anchor: "bottom" }).setLngLat([manifest.home.lon, manifest.home.lat]).addTo(map);
   }
+  const status = setUpStatus(map);
+  // The search box and the layers list are there at once (they come from the
+  // manifest); routing waits for the style.
+  const places = setUpPois(map, geolocate);
+  setUpSearch(map, { manifest, lang, base, routing: () => routing });
   map.on("load", () => {
-    routing = setUpRouting(map, { manifest, lang, geolocate, dark });
-    setUpSearch(map, { manifest, lang, base, routing });
-    setUpPois(map, geolocate);
+    routing = setUpRouting(map, { manifest, lang, geolocate });
+    places.ready();
+    status.tilesDone();
   });
   setUpSheet();
 
@@ -166,18 +240,72 @@ function padBounds([west, south, east, north], degrees) {
   ];
 }
 
+// The basemap could not load: the place card says so, with another go.
+function showLoadError() {
+  $("route-panel").hidden = true;
+  $("route-panel").classList.remove("is-loading");
+  $("place").removeAttribute("aria-busy");
+  $("place").prepend(inlineError({
+    title: t(lang, "mapError"),
+    action: { label: t(lang, "shareRetry"), onClick: () => location.reload() },
+  }));
+  $("map-status").hidden = true;
+}
+
+// ---------- Loading: a calm status, only if it takes a while ----------
+
+function setUpStatus(map) {
+  const chip = $("map-status");
+  const label = $("ms-label");
+  const note = $("ms-note");
+  const fill = $("ms-fill");
+  let requested = 0;
+  let loaded = 0;
+  let phase = "tiles";
+  let done = false;
+  const draw = () => {
+    label.textContent = t(lang, phase === "tiles" ? "mapLoading" : "mapLoadingShelters");
+    note.textContent = phase === "tiles" ? t(lang, "mapLoadingNote") : "";
+    fill.style.width = `${Math.round((phase === "tiles" ? (requested ? Math.min(loaded / requested, 0.95) : 0.05) : 0.97) * 100)}%`;
+  };
+  const finish = () => {
+    if (done) return;
+    done = true;
+    clearTimeout(timer);
+    chip.classList.add("is-leaving");
+    setTimeout(() => { chip.hidden = true; }, 200);
+  };
+  const timer = setTimeout(() => {
+    if (done) return;
+    draw();
+    chip.hidden = false;
+  }, SLOW_MS);
+  map.on("sourcedataloading", (event) => { if (event.tile && event.sourceId?.startsWith(SOURCE)) { requested++; draw(); } });
+  map.on("sourcedata", (event) => { if (event.tile && event.sourceId?.startsWith(SOURCE)) { loaded++; draw(); } });
+  // Once the map is idle, with its places drawn, there is nothing left to wait for.
+  map.on("idle", () => { if (phase === "shelters") finish(); });
+  return {
+    // The first draw is done; the layers of places come next.
+    tilesDone() {
+      phase = "shelters";
+      draw();
+      if (map.loaded()) finish();
+    },
+  };
+}
+
 // ---------- Places (hospitals, pharmacies, ...) ----------
 
 let tracking = false;
 
 function setUpPois(map, geolocate) {
-  const list = document.getElementById("layer-list");
+  const list = $("layer-list");
   const pois = manifest.pois ?? [];
   if (pois.length === 0) {
     list.append(Object.assign(document.createElement("li"), {
       className: "empty", textContent: t(lang, "noLayers"),
     }));
-    return;
+    return { ready() {} };
   }
 
   let saved = null;
@@ -186,98 +314,158 @@ function setUpPois(map, geolocate) {
   const enabled = new Set((Array.isArray(saved) ? saved : pois.filter((p) => p.default).map((p) => p.id))
     .filter((id) => pois.some((p) => p.id === id)));
 
+  // A region without a national shelter list (Finland) says so instead of offering "nearest".
+  const noShelterList = !pois.some((p) => p.id === "shelter") && pois.some((p) => p.id === "shelter-helsinki" || p.id === "shelter-osm");
+  $("finland").hidden = !noShelterList;
+
+  const dataOf = (row) => fetch(`${base}${row.poi.file}`).then((res) => res.json()).catch(() => null);
+  const features = (data) => (data?.features ?? []).filter((f) => f.geometry?.type === "Point");
+
+  // The whole layer, zoomed to fit: the card's "All 303 shelters".
+  async function showAll(row) {
+    setEnabled(row, true);
+    const bounds = new maplibregl.LngLatBounds();
+    for (const f of features(await dataOf(row))) bounds.extend(f.geometry.coordinates);
+    if (bounds.isEmpty()) return;
+    const wide = window.matchMedia("(min-width: 720px)").matches;
+    const panel = $("panel");
+    map.fitBounds(bounds, {
+      padding: wide ? { top: 60, bottom: 60, right: 100, left: panel.offsetWidth + 76 } : { top: 80, left: 40, right: 40, bottom: panel.offsetHeight + 40 },
+      maxZoom: 15, duration: 400,
+    });
+  }
+
   const showNearest = async (row) => {
-    if (!row.toggle.checked) {
-      row.toggle.checked = true;
-      row.toggle.dispatchEvent(new Event("change"));
-    }
-    const data = await fetch(`${base}${row.poi.file}`).then((res) => res.json()).catch(() => null);
-    routing.nearest((data?.features ?? []).map((f) => ({
+    setEnabled(row, true);
+    const data = await dataOf(row);
+    const address = (p) => [[p?.["addr:street"], p?.["addr:housenumber"]].filter(Boolean).join(" "), p?.["addr:city"]].filter(Boolean).join(", ");
+    routing.nearest(features(data).map((f) => ({
       lngLat: f.geometry.coordinates,
       name: f.properties?.[`name:${lang}`] || f.properties?.name || row.label,
-    })), { label: row.label, color: row.poi.color, icon: POI_ICONS[row.poi.id] });
+      address: address(f.properties),
+    })), {
+      id: row.poi.id, label: row.label, color: poiCss(row.poi), icon: POI_ICONS[row.poi.id],
+      count: data?.features?.length ?? row.poi.count ?? 0, all: () => showAll(row),
+    });
   };
+
   const rows = new Map();
-  const hideAll = document.getElementById("layers-hide");
-  const chips = document.getElementById("nearest-chips");
+  const hideAll = $("layers-hide");
+  const nearestChips = $("nearest-chips");
+  const layerChips = $("layer-chips");
+  const shortLabel = (poi, label) => {
+    const key = `mapShort_${poi.id}`;
+    const short = t(lang, key);
+    return short === key ? label : short;
+  };
+
+  // The one place a layer is turned on or off: the switch, the chip, the map and what is remembered.
+  function setEnabled(row, on) {
+    if (on === enabled.has(row.poi.id)) return;
+    if (on) enabled.add(row.poi.id); else enabled.delete(row.poi.id);
+    setPoiVisible(map, row.poi, on);
+    store(POI_STATE_KEY, JSON.stringify([...enabled]));
+    row.toggle.setChecked(on);
+    row.chip.setAttribute("aria-pressed", String(on));
+    refresh();
+  }
+
   const refresh = () => {
     hideAll.hidden = enabled.size === 0;
     if (!routing) return;
-    chips.replaceChildren(...[...rows.values()]
+    nearestChips.replaceChildren(...[...rows.values()]
       .filter((row) => NEAREST_ALWAYS.includes(row.poi.id) || enabled.has(row.poi.id))
       .map((row) => {
-        const chip = Object.assign(document.createElement("button"), { type: "button", className: "chip" });
-        chip.style.setProperty("--poi", row.poi.color);
+        const chip = Object.assign(document.createElement("button"), { type: "button", className: "map-chip" });
+        chip.style.setProperty("--poi", poiCss(row.poi));
         chip.setAttribute("aria-label", `${t(lang, "nearest")}: ${row.label}`);
-        chip.append(icon(POI_ICONS[row.poi.id] ?? "pin"), row.label);
+        chip.append(disc(row.poi, 20), shortLabel(row.poi, row.label));
         chip.addEventListener("click", () => showNearest(row));
         return chip;
       }));
-    document.getElementById("nearest-box").hidden = chips.children.length === 0;
+    $("nearest-box").hidden = nearestChips.children.length === 0 || noShelterList;
   };
 
   for (const poi of pois) {
     const label = pick(lang, poi.label) || poi.id;
-    const toggle = Object.assign(document.createElement("input"), {
-      type: "checkbox", checked: enabled.has(poi.id), className: "switch",
+    const volunteers = poi.id === "shelter-osm";
+    const toggle = createSwitch({
+      label, checked: enabled.has(poi.id), onChange: (on) => setEnabled(rows.get(poi.id), on),
     });
-    toggle.setAttribute("role", "switch");
-    const badge = Object.assign(document.createElement("span"), { className: "poi-badge" });
-    badge.style.background = poi.color;
-    if (POI_ICONS[poi.id]) badge.append(icon(POI_ICONS[poi.id]));
     const text = Object.assign(document.createElement("span"), { className: "layer-text" });
-    text.append(Object.assign(document.createElement("strong"), { textContent: label }),
-      Object.assign(document.createElement("span"), { textContent: poi.count?.toLocaleString(lang) ?? "" }));
-    const row = document.createElement("label");
-    row.append(badge, text, toggle);
-    const item = document.createElement("li");
-    item.append(row);
+    text.append(Object.assign(document.createElement("span"), { className: "layer-name", textContent: label }));
+    if (volunteers) text.append(Object.assign(document.createElement("small"), { textContent: t(lang, "finVolunteerNote") }));
+    const item = Object.assign(document.createElement("li"), { className: "layer-row" });
+    item.append(disc(poi, 22), text);
+    if (!volunteers && poi.count != null) {
+      item.append(Object.assign(document.createElement("span"), { className: "layer-count num", textContent: poi.count.toLocaleString(lang) }));
+    }
+    item.append(toggle);
     list.append(item);
 
-    rows.set(poi.id, { poi, toggle, label });
-    toggle.addEventListener("change", () => {
-      setPoiVisible(map, poi, toggle.checked);
-      if (toggle.checked) enabled.add(poi.id); else enabled.delete(poi.id);
-      store(POI_STATE_KEY, JSON.stringify([...enabled]));
-      refresh();
-    });
-    if (toggle.checked) setPoiVisible(map, poi, true);
+    // The same layer as a chip, for a phone's sheet.
+    const chip = Object.assign(document.createElement("button"), { type: "button", className: "map-chip" });
+    chip.style.setProperty("--poi", poiCss(poi));
+    chip.setAttribute("aria-pressed", String(enabled.has(poi.id)));
+    chip.setAttribute("aria-label", label);
+    chip.append(disc(poi, 20), shortLabel(poi, label));
+    chip.addEventListener("click", () => setEnabled(rows.get(poi.id), !enabled.has(poi.id)));
+    layerChips.append(chip);
+
+    rows.set(poi.id, { poi, toggle, chip, label });
   }
+  // The places that are on draw themselves when the style is ready, and again
+  // whenever a new basemap style (light or dark) drops them.
+  map.on("style.load", () => {
+    for (const row of rows.values()) if (enabled.has(row.poi.id)) setPoiVisible(map, row.poi, true);
+  });
   hideAll.addEventListener("click", () => {
-    for (const { toggle } of rows.values()) {
-      if (!toggle.checked) continue;
-      toggle.checked = false;
-      toggle.dispatchEvent(new Event("change"));
-    }
+    for (const row of rows.values()) setEnabled(row, false);
   });
   refresh();
   setUpMore(pois.length);
 
-  // map.html?nearest=<layer id>, from the start page and the emergency guide:
-  // show that layer and find the closest one. Without road data, just show
-  // the layer; without a location the route starts from home, or says so.
-  const wanted = rows.get(new URLSearchParams(location.search).get("nearest"));
-  if (wanted) openNearest(map, geolocate, wanted, showNearest);
+  return {
+    // Routing is there: the "Find nearest" chips, and what the link that brought us here asked for.
+    ready() {
+      refresh();
+      // map.html?nearest=<layer id>, from the start page and the emergency guide:
+      // show that layer and find the closest one. Without road data, just show
+      // the layer; without a location the route starts from home, or says so.
+      const wanted = rows.get(wantedId);
+      if (wanted) openNearest(map, geolocate, wanted, showNearest, showAll);
+    },
+  };
 }
 
-// On a phone the layers are a sheet at the bottom showing the first few;
-// "Show all" opens the rest. A route card takes its place. The map's own
-// buttons keep above whichever is showing (--below).
+// A coloured disc with the layer's icon, as in the design's lists and chips.
+function disc(poi, size) {
+  const el = Object.assign(document.createElement("span"), { className: "disc" });
+  el.style.setProperty("--size", `${size}px`);
+  el.style.background = poiCss(poi);
+  if (POI_ICONS[poi.id]) el.append(icon(POI_ICONS[poi.id]));
+  return el;
+}
+
+// On a phone the sheet at the bottom pushes the map's attribution and the
+// route toast up with it.
 function setUpSheet() {
-  const area = document.getElementById("map-area");
-  const sheet = document.getElementById("layers");
-  const route = document.getElementById("route-panel");
-  const below = new ResizeObserver(() => area.style.setProperty("--below",
-    `${Math.max(sheet.offsetHeight, route.hidden ? 0 : route.offsetHeight + 8)}px`));
-  below.observe(sheet);
-  below.observe(route);
+  const area = $("map-area");
+  const panel = $("panel");
+  const phone = window.matchMedia("(max-width: 719px)");
+  const place = () => {
+    const height = phone.matches ? panel.offsetHeight : 0;
+    area.style.setProperty("--below", `${height}px`);
+    area.style.setProperty("--toast-bottom", `${height + 12}px`);
+  };
+  new ResizeObserver(place).observe(panel);
+  phone.addEventListener("change", place);
 }
 
 function setUpMore(count) {
-  const sheet = document.getElementById("layers");
-  const more = document.getElementById("layers-more");
-  const SHOWN = 4;
-  if (count <= SHOWN) return;
+  const sheet = $("layers");
+  const more = $("layers-more");
+  if (count <= SHOWN_LAYERS) return;
   more.hidden = false;
   const show = (all) => {
     sheet.classList.toggle("all", all);
@@ -305,42 +493,41 @@ function reviveLocate(map) {
 }
 
 // Shows your position and asks for the nearest (which waits for a position itself).
-async function openNearest(map, geolocate, row, showNearest) {
-  const { poi, toggle } = row;
-  if (!toggle.checked) {
-    toggle.checked = true;
-    toggle.dispatchEvent(new Event("change"));
-  }
+async function openNearest(map, geolocate, row, showNearest, showAll) {
   if (!routing) {
-    const data = await fetch(`${base}${poi.file}`).then((res) => res.json()).catch(() => null);
-    const bounds = new maplibregl.LngLatBounds();
-    for (const f of data?.features ?? []) bounds.extend(f.geometry.coordinates);
-    if (!bounds.isEmpty()) map.fitBounds(bounds, { padding: 60, maxZoom: 15, duration: 0 });
+    // No road data: the layer fits the screen, and there is no route to wait for.
+    $("route-panel").hidden = true;
+    $("route-panel").classList.remove("is-loading");
+    $("place").removeAttribute("aria-busy");
+    showAll(row);
     return;
   }
   if (!tracking) geolocate.trigger();
   showNearest(row);
 }
 
-
 function setPoiVisible(map, poi, visible) {
   const source = `poi-${poi.id}`;
   const circle = `${source}-circle`;
   const label = `${source}-label`;
 
+  // Before the style is ready the places wait: style.load draws the ones that are on.
+  if (!styleReady) return;
   if (!map.getSource(source)) {
     if (!visible) return;
     // Loaded on first use so an unused layer costs nothing.
     map.addSource(source, { type: "geojson", data: `page://${poi.file}` });
+    const dark = isDark();
     map.addLayer({
       id: circle,
       type: "circle",
       source,
       paint: {
-        "circle-color": poi.color,
+        "circle-color": poiColor(poi),
         "circle-radius": ["interpolate", ["linear"], ["zoom"], 5, 2.5, 10, 5, 15, 8],
-        "circle-stroke-color": "#ffffff",
-        "circle-stroke-width": ["interpolate", ["linear"], ["zoom"], 5, 0.5, 12, 2],
+        // The ring keeps a dot readable on any ground.
+        "circle-stroke-color": dark ? "#f5f5f7" : "#ffffff",
+        "circle-stroke-width": ["interpolate", ["linear"], ["zoom"], 5, 0.5, 12, 1.5],
       },
     });
     map.addLayer({
@@ -357,15 +544,18 @@ function setPoiVisible(map, poi, visible) {
         "text-optional": true,
       },
       paint: {
-        // Same ink and background as app.css, so labels read on either map flavour.
-        "text-color": dark ? "#e9e6dd" : "#1b2420",
-        "text-halo-color": dark ? "#121715" : "#ffffff",
+        "text-color": cssValue("--text-primary"),
+        "text-halo-color": dark ? "#000000b3" : "#ffffffe6",
         "text-halo-width": 1.5,
       },
     });
-    map.on("click", circle, (event) => showPopup(map, poi, event.features[0]));
-    map.on("mouseenter", circle, () => { map.getCanvas().style.cursor = "pointer"; });
-    map.on("mouseleave", circle, () => { map.getCanvas().style.cursor = ""; });
+    // Listening once is enough: the layer id stays the same when the style is swapped.
+    if (!wired.has(poi.id)) {
+      wired.add(poi.id);
+      map.on("click", circle, (event) => showPopup(map, poi, event.features[0]));
+      map.on("mouseenter", circle, () => { map.getCanvas().style.cursor = "pointer"; });
+      map.on("mouseleave", circle, () => { map.getCanvas().style.cursor = ""; });
+    }
     return;
   }
 
@@ -373,6 +563,8 @@ function setPoiVisible(map, poi, visible) {
   map.setLayoutProperty(circle, "visibility", visibility);
   map.setLayoutProperty(label, "visibility", visibility);
 }
+const wired = new Set();
+let styleReady = false; // the basemap's style is loaded, so layers can be added
 
 function showPopup(map, poi, feature) {
   const props = feature.properties ?? {};
