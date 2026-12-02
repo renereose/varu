@@ -3,8 +3,9 @@
 #
 #   sh web/build.sh site/ v0.1.12 build/ee build/lv …
 #
-# site/ then holds the website (index.html), the install page (install/), its
-# service worker, data/regions.json
+# site/ then holds the website (index.html, and a page for each language in
+# et/, lv/, lt/ and fi/), robots.txt and sitemap.xml, the install page
+# (install/), its service worker, data/regions.json
 # (the countries, the first the default) and data/<region>/ for each: the
 # drive's app, manifest, map layers, map, road network and places (not the
 # library), plus varu.wasm (the launcher compiled for the browser), each
@@ -57,6 +58,10 @@ mkdir "$site/live" && cp "$here/live.html" "$site/live/index.html" && cp "$here/
 domain=varuapp.eu
 printf '%s\n' "$domain" > "$site/CNAME"
 url=https://$domain/
+# IndexNow (Bing and others learn of changed pages at once, web/publish.sh):
+# the key is public by design, the site has to show it at <key>.txt.
+indexnow=75b1a4aedf93bf54238cd8472337350e
+printf '%s\n' "$indexnow" > "$site/$indexnow.txt"
 # The GitHub repository, from the git remote: the download buttons link to it.
 repo=$(git -C "$here" remote get-url origin | sed -E 's|\.git$||; s|^.*[:/]([^/]+)/([^/]+)$|https://github.com/\1/\2|')
 sed -i.bak "s|@SITE@|$url|g" "$site/live/index.html" "$site/404.html"
@@ -163,3 +168,23 @@ EOF
 
 # The pages: the website and the installer, with the release's files and sizes.
 python3 "$here/render.py" "$site" "$url" "$version" "${VARU_DIST:-$here/../dist}" "$repo"
+
+# For search engines: everything but the apps' own files may be read, and the
+# sitemap lists the pages, each with the same page in the other languages.
+langs="en et lv lt fi"
+{
+  printf '%s\n' "User-agent: *" "Allow: /" "Disallow: /live/" "Disallow: /app/" "Disallow: /data/" "" "Sitemap: ${url}sitemap.xml"
+} > "$site/robots.txt"
+{
+  printf '%s\n' '<?xml version="1.0" encoding="UTF-8"?>' '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">'
+  for lang in $langs; do
+    [ "$lang" = en ] && path= || path=$lang/
+    printf '  <url>\n    <loc>%s%s</loc>\n' "$url" "$path"
+    for other in $langs; do
+      [ "$other" = en ] && opath= || opath=$other/
+      printf '    <xhtml:link rel="alternate" hreflang="%s" href="%s%s"/>\n' "$other" "$url" "$opath"
+    done
+    printf '    <xhtml:link rel="alternate" hreflang="x-default" href="%s"/>\n  </url>\n' "$url"
+  done
+  printf '  <url>\n    <loc>%sinstall/</loc>\n  </url>\n</urlset>\n' "$url"
+} > "$site/sitemap.xml"

@@ -57,12 +57,16 @@ const VaruSite = (() => {
     document.cookie = `varu_${name}=${encodeURIComponent(value)}; max-age=315360000; path=/; SameSite=Lax`;
     try { localStorage.setItem(`varu.${name}`, value); } catch { /* private mode */ }
   };
-  // The browser's languages: the first of them a page has strings for.
+  // A page for one language (/et/, …) says so in data-lang-page and keeps it;
+// otherwise the browser's languages: the first of them a page has strings for.
   const spoken = (navigator.languages?.length ? navigator.languages : [navigator.language ?? ""]).map((l) => l.slice(0, 2));
-  let lang = [pref("lang"), ...spoken].find((code) => SITE_STRINGS[code]) ?? "en";
+  let lang = [root.dataset.langPage, pref("lang"), ...spoken].find((code) => SITE_STRINGS[code]) ?? "en";
   const s = (key, vars = {}) => SITE_STRINGS[lang][key].replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? "");
 
   const $ = (id) => document.getElementById(id);
+  // The landing page says where the site's root is (data-root: "" at /, "../" at /et/).
+  const landing = root.dataset.root !== undefined;
+  const langUrl = (code) => `${root.dataset.root ?? ""}${code === "en" ? "" : `${code}/`}`;
   const isDark = () => (root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches);
 
   function draw() {
@@ -72,9 +76,16 @@ const VaruSite = (() => {
     const select = $("lang-select");
     select.replaceChildren(...Object.keys(LANG_NAMES).map((code) => Object.assign(document.createElement("option"), { value: code, textContent: code.toUpperCase(), selected: code === lang })));
     $("foot-langs").replaceChildren(...Object.entries(LANG_NAMES).map(([code, name]) => {
-      const b = Object.assign(document.createElement("button"), { type: "button", textContent: name, lang: code });
-      b.setAttribute("aria-pressed", String(code === lang));
-      b.addEventListener("click", () => choose(code));
+      // On the website each language has its own page: a real link to it.
+      const b = landing ? Object.assign(document.createElement("a"), { href: langUrl(code), textContent: name, lang: code, hreflang: code })
+        : Object.assign(document.createElement("button"), { type: "button", textContent: name, lang: code });
+      if (landing) {
+        if (code === lang) b.setAttribute("aria-current", "page");
+        b.addEventListener("click", (e) => { e.preventDefault(); choose(code); });
+      } else {
+        b.setAttribute("aria-pressed", String(code === lang));
+        b.addEventListener("click", () => choose(code));
+      }
       return b;
     }));
     const release = root.dataset.release;
@@ -82,8 +93,14 @@ const VaruSite = (() => {
     $("theme-select").value = root.dataset.theme ?? "system";
   }
   function choose(code) {
-    lang = code;
     setPref("lang", code);
+    // The website's landing page: another language is another page. The
+    // English one at / (or the one the visitor is on) just changes in place.
+    if (landing && code !== (root.dataset.langPage || "en")) {
+      location.href = langUrl(code);
+      return;
+    }
+    lang = code;
     draw();
     for (const fn of listeners) fn();
   }

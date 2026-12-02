@@ -36,6 +36,23 @@ const STRINGS = {
     installBrowser: "Install in this browser",
     usbEyebrow: "For someone without a computer", usbTitle: "Put it on a USB stick.\nHand it over.",
     usbBody: "The desktop app can write Varu to a USB stick, the library included. Give it to a parent, a neighbour or the village hall.",
+    metaTitle: "Varu: maps, shelters and a library that work without the internet",
+    metaDesc: "Maps, shelters, directions and emergency guidance, saved on your computer or phone. Free and open source. The internet is needed only once, to download.",
+    ogDesc: "Maps, shelters and a library that keep working when the internet doesn’t.",
+    ogAlt: "Varu: maps, shelters and a library that keep working when the internet doesn’t. Estonia, Latvia, Lithuania, Finland.",
+    faqTitle: "Questions and answers",
+    faq1q: "What is Varu?",
+    faq1a: "Varu is a free, open source map and emergency guide that works without the internet. It keeps maps, shelters, directions, a library and emergency guidance on your computer or phone.",
+    faq2q: "Does Varu work without the internet?",
+    faq2a: "Yes. The internet is needed only once, to download. After that the maps, shelters, directions and the emergency guide work offline.",
+    faq3q: "Is Varu free?",
+    faq3a: "Yes. Varu is free and open source. It has no ads or accounts and doesn’t track you.",
+    faq4q: "Which countries does Varu cover?",
+    faq4a: "Estonia, Latvia, Lithuania and Finland. Each country includes its map, places and directions, and you can choose more than one.",
+    faq5q: "Which devices does Varu run on?",
+    faq5a: "There are apps for Mac, Windows, Linux and Android, including Raspberry Pi 4 and 5. On an iPhone, iPad or any browser you can install Varu in the browser and add it to the Home Screen.",
+    faq6q: "Where do the maps and shelter data come from?",
+    faq6a: "Map data is from OpenStreetMap contributors, with the basemap by Protomaps. Public shelters come from the official lists of Estonia, Latvia and Lithuania. Finland has no national list, so Varu has the public shelters of Helsinki and Kauniainen.",
   },
   et: {
     eyebrow: "Vaba ja avatud lähtekoodiga",
@@ -69,6 +86,23 @@ const STRINGS = {
     installBrowser: "Paigalda sellesse brauserisse",
     usbEyebrow: "Neile, kellel pole arvutit", usbTitle: "Pane see mälupulgale.\nUlata see edasi.",
     usbBody: "Töölauarakendus saab Varu mälupulgale kirjutada, raamatukogu kaasa arvatud. Anna see vanemale, naabrile või külakeskusele.",
+    metaTitle: "Varu: kaardid, varjumiskohad ja raamatukogu, mis töötavad ilma internetita",
+    metaDesc: "Kaardid, varjumiskohad, teejuhised ja hädaolukorra juhend, salvestatud sinu arvutisse või telefoni. Tasuta ja avatud lähtekoodiga. Internetti on vaja ainult üks kord, allalaadimiseks.",
+    ogDesc: "Kaardid, varjumiskohad ja raamatukogu, mis töötavad edasi ka siis, kui internet kaob.",
+    ogAlt: "Varu: kaardid, varjumiskohad ja raamatukogu, mis töötavad edasi ka siis, kui internet kaob. Eesti, Läti, Leedu, Soome.",
+    faqTitle: "Küsimused ja vastused",
+    faq1q: "Mis on Varu?",
+    faq1a: "Varu on tasuta ja avatud lähtekoodiga kaart ja hädaolukorra juhend, mis töötab ilma internetita. See hoiab kaarte, varjumiskohti, teejuhiseid, raamatukogu ja hädaolukorra juhiseid sinu arvutis või telefonis.",
+    faq2q: "Kas Varu töötab ilma internetita?",
+    faq2a: "Jah. Internetti on vaja ainult üks kord, allalaadimiseks. Pärast seda töötavad kaardid, varjumiskohad, teejuhised ja hädaolukorra juhend ka ilma võrguta.",
+    faq3q: "Kas Varu on tasuta?",
+    faq3a: "Jah. Varu on tasuta ja avatud lähtekoodiga. Selles pole reklaami ega kontosid ning see ei jälgi sind.",
+    faq4q: "Milliste riikide jaoks Varu on?",
+    faq4a: "Eesti, Läti, Leedu ja Soome jaoks. Iga riik sisaldab oma kaarti, kohti ja teejuhiseid ning valida võib mitu.",
+    faq5q: "Millistel seadmetel Varu töötab?",
+    faq5a: "Rakendused on Macile, Windowsile, Linuxile ja Androidile, sealhulgas Raspberry Pi 4 ja 5 jaoks. iPhone’is, iPadis või mis tahes brauseris saab Varu paigaldada brauserisse ja lisada avakuvale.",
+    faq6q: "Kust pärinevad kaardi- ja varjumiskohtade andmed?",
+    faq6a: "Kaardiandmed pärinevad OpenStreetMapi kaastöölistelt, aluskaart on Protomapsilt. Avalikud varjumiskohad pärinevad Eesti, Läti ja Leedu ametlikest nimekirjadest. Soomel üleriigilist nimekirja pole, seepärast on Varus Helsingi ja Kauniaise avalikud varjumiskohad.",
   },
   lv: {
     eyebrow: "Bezmaksas ar atvērtu pirmkodu",
@@ -102,6 +136,23 @@ const STRINGS = {
     installBrowser: "Instalēt šajā pārlūkā",
     usbEyebrow: "Tiem, kam nav datora", usbTitle: "Ieliec to USB atmiņā.\nNodod tālāk.",
     usbBody: "Datora lietotne var ierakstīt Varu USB atmiņā, ieskaitot bibliotēku. Atdodiet to vecākiem, kaimiņam vai pagasta namam.",
+    metaTitle: "Varu: kartes, patvertnes un bibliotēka, kas darbojas bez interneta",
+    metaDesc: "Kartes, patvertnes, norādes un rīcība ārkārtas situācijā, saglabāti jūsu datorā vai tālrunī. Bezmaksas, ar atvērtu pirmkodu. Internets vajadzīgs tikai vienreiz, lai lejupielādētu.",
+    ogDesc: "Kartes, patvertnes un bibliotēka, kas darbojas arī tad, kad interneta nav.",
+    ogAlt: "Varu: kartes, patvertnes un bibliotēka, kas darbojas arī tad, kad interneta nav. Igaunija, Latvija, Lietuva, Somija.",
+    faqTitle: "Jautājumi un atbildes",
+    faq1q: "Kas ir Varu?",
+    faq1a: "Varu ir bezmaksas karte un rokasgrāmata ārkārtas situācijām ar atvērtu pirmkodu, kas darbojas bez interneta. Tas glabā kartes, patvertnes, norādes, bibliotēku un norādījumus ārkārtas situācijām jūsu datorā vai tālrunī.",
+    faq2q: "Vai Varu darbojas bez interneta?",
+    faq2a: "Jā. Internets vajadzīgs tikai vienreiz, lai lejupielādētu. Pēc tam kartes, patvertnes, norādes un rokasgrāmata ārkārtas situācijām darbojas bez interneta.",
+    faq3q: "Vai Varu ir bezmaksas?",
+    faq3a: "Jā. Varu ir bezmaksas un ar atvērtu pirmkodu. Tajā nav reklāmu un kontu, un tas jūs neseko.",
+    faq4q: "Kurām valstīm Varu ir pieejams?",
+    faq4a: "Igaunijai, Latvijai, Lietuvai un Somijai. Katra valsts ietver savu karti, vietas un norādes, un var izvēlēties vairākas.",
+    faq5q: "Kādās ierīcēs Varu darbojas?",
+    faq5a: "Lietotnes ir pieejamas Mac, Windows, Linux un Android, arī Raspberry Pi 4 un 5. iPhone, iPad vai jebkurā pārlūkā Varu var instalēt pārlūkā un pievienot sākuma ekrānam.",
+    faq6q: "No kurienes ir kartes un patvertņu dati?",
+    faq6a: "Kartes dati ir no OpenStreetMap veidotājiem, pamatkarte no Protomaps. Publiskās patvertnes ir no Igaunijas, Latvijas un Lietuvas oficiālajiem sarakstiem. Somijai valsts mēroga saraksta nav, tāpēc Varu ir Helsinku un Kauniainen publiskās patvertnes.",
   },
   lt: {
     eyebrow: "Nemokama, atviro kodo",
@@ -135,6 +186,23 @@ const STRINGS = {
     installBrowser: "Įdiegti šioje naršyklėje",
     usbEyebrow: "Tam, kas neturi kompiuterio", usbTitle: "Įdėkite į USB atmintinę.\nPadovanokite.",
     usbBody: "Kompiuterio programa gali įrašyti Varu į USB atmintinę, įskaitant biblioteką. Atiduokite tėvams, kaimynui ar kaimo bendruomenės namams.",
+    metaTitle: "Varu: žemėlapiai, priedangos ir biblioteka, veikiantys be interneto",
+    metaDesc: "Žemėlapiai, priedangos, nuorodos ir veiksmai ekstremaliosios situacijos metu, išsaugoti jūsų kompiuteryje ar telefone. Nemokama, atviro kodo. Internetas reikalingas tik vieną kartą, atsisiuntimui.",
+    ogDesc: "Žemėlapiai, priedangos ir biblioteka, kurie veikia ir tada, kai interneto nėra.",
+    ogAlt: "Varu: žemėlapiai, priedangos ir biblioteka, kurie veikia ir tada, kai interneto nėra. Estija, Latvija, Lietuva, Suomija.",
+    faqTitle: "Klausimai ir atsakymai",
+    faq1q: "Kas yra Varu?",
+    faq1a: "Varu yra nemokamas atviro kodo žemėlapis ir veiksmų ekstremaliosios situacijos metu vadovas, veikiantis be interneto. Žemėlapiai, priedangos, nuorodos, biblioteka ir ekstremaliųjų situacijų patarimai saugomi jūsų kompiuteryje ar telefone.",
+    faq2q: "Ar Varu veikia be interneto?",
+    faq2a: "Taip. Internetas reikalingas tik vieną kartą, atsisiuntimui. Po to žemėlapiai, priedangos, nuorodos ir vadovas veikia be interneto.",
+    faq3q: "Ar Varu nemokama?",
+    faq3a: "Taip. Varu yra nemokama ir atviro kodo. Joje nėra reklamos ir paskyrų, ji jūsų nestebi.",
+    faq4q: "Kokioms šalims skirta Varu?",
+    faq4a: "Estijai, Latvijai, Lietuvai ir Suomijai. Kiekviena šalis apima savo žemėlapį, vietas ir nuorodas, galima pasirinkti kelias.",
+    faq5q: "Kuriuose įrenginiuose veikia Varu?",
+    faq5a: "Programos skirtos Mac, Windows, Linux ir Android, taip pat Raspberry Pi 4 ir 5. iPhone, iPad ar bet kurioje naršyklėje Varu galima įdiegti naršyklėje ir pridėti prie pagrindinio ekrano.",
+    faq6q: "Iš kur gaunami žemėlapio ir priedangų duomenys?",
+    faq6a: "Žemėlapio duomenys yra iš OpenStreetMap bendraautorių, pagrindinis žemėlapis iš Protomaps. Viešos priedangos imamos iš oficialių Estijos, Latvijos ir Lietuvos sąrašų. Suomijoje šalies mastu sąrašo nėra, todėl Varu turi Helsinkio ir Kauniainen viešas priedangas.",
   },
   fi: {
     eyebrow: "Ilmainen ja avoin lähdekoodi",
@@ -168,6 +236,23 @@ const STRINGS = {
     installBrowser: "Asenna tähän selaimeen",
     usbEyebrow: "Jollekulle, jolla ei ole tietokonetta", usbTitle: "Laita se USB-tikulle.\nAnna eteenpäin.",
     usbBody: "Työpöytäsovellus voi kirjoittaa Varun USB-tikulle kirjasto mukaan lukien. Anna se vanhemmalle, naapurille tai kylätalolle.",
+    metaTitle: "Varu: kartat, suojat ja kirjasto, jotka toimivat ilman internetiä",
+    metaDesc: "Kartat, suojat, reittiohjeet ja hätätilanteiden ohjeet tallennettuna tietokoneellesi tai puhelimeesi. Ilmainen ja avoimen lähdekoodin. Internetiä tarvitaan vain kerran, lataamiseen.",
+    ogDesc: "Kartat, suojat ja kirjasto, jotka toimivat myös silloin, kun internet ei toimi.",
+    ogAlt: "Varu: kartat, suojat ja kirjasto, jotka toimivat myös silloin, kun internet ei toimi. Viro, Latvia, Liettua, Suomi.",
+    faqTitle: "Kysymyksiä ja vastauksia",
+    faq1q: "Mikä Varu on?",
+    faq1a: "Varu on ilmainen ja avoimen lähdekoodin kartta ja hätätilanteiden ohje, joka toimii ilman internetiä. Se pitää kartat, suojat, reittiohjeet, kirjaston ja hätäohjeet tietokoneellasi tai puhelimessasi.",
+    faq2q: "Toimiiko Varu ilman internetiä?",
+    faq2a: "Kyllä. Internetiä tarvitaan vain kerran, lataamiseen. Sen jälkeen kartat, suojat, reittiohjeet ja hätätilanteiden ohje toimivat ilman verkkoyhteyttä.",
+    faq3q: "Onko Varu ilmainen?",
+    faq3a: "Kyllä. Varu on ilmainen ja avoimen lähdekoodin. Siinä ei ole mainoksia tai tilejä, eikä se seuraa sinua.",
+    faq4q: "Mitä maita Varu kattaa?",
+    faq4a: "Viroa, Latviaa, Liettuaa ja Suomea. Jokainen maa sisältää oman karttansa, paikkansa ja reittiohjeensa, ja voit valita useamman.",
+    faq5q: "Millä laitteilla Varu toimii?",
+    faq5a: "Sovellukset ovat Macille, Windowsille, Linuxille ja Androidille, myös Raspberry Pi 4:lle ja 5:lle. iPhonessa, iPadissa tai missä tahansa selaimessa Varun voi asentaa selaimeen ja lisätä Koti-valikkoon.",
+    faq6q: "Mistä kartan ja suojien tiedot tulevat?",
+    faq6a: "Karttatiedot ovat OpenStreetMapin tekijöiltä, pohjakartta Protomapsilta. Yleiset suojat ovat Viron, Latvian ja Liettuan viranomaisten listoilta. Suomessa ei ole valtakunnallista listaa, joten Varussa ovat Helsingin ja Kauniaisten yleiset suojat.",
   },
 };
 const OS_NAMES = { mac: "Mac", windows: "Windows", linux: "Linux", android: "Android" };
@@ -196,7 +281,7 @@ const PRIMARY = { mac: "Varu-macOS.dmg", windows: "Varu-Setup-Windows.exe", linu
     for (const node of document.querySelectorAll("[data-t]")) node.textContent = t(node.dataset.t);
     for (const node of document.querySelectorAll("[data-tl]")) node.setAttribute("aria-label", t(node.dataset.tl));
     for (const node of document.querySelectorAll("[data-ta]")) node.alt = t(node.dataset.ta);
-    document.title = `Varu: ${t("title")}`;
+    document.title = t("metaTitle");
     const release = root.dataset.release;
     $("eyebrow").textContent = release ? `${t("eyebrow")} · ${release}` : t("eyebrow");
     if (release && root.dataset.built) {
@@ -226,7 +311,7 @@ const PRIMARY = { mac: "Varu-macOS.dmg", windows: "Varu-Setup-Windows.exe", linu
       const vars = { file: PRIMARY[os], size: size(bytes), v: release };
       note.textContent = bytes > 0 ? t(release ? "fileLineV" : "fileLine", vars) : PRIMARY[os];
     } else if (os === "ios") {
-      button.href = "install/";
+      button.href = `${root.dataset.root}install/`;
       label.textContent = t("dlIos");
       note.textContent = t("iosLine");
     } else {

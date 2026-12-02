@@ -82,3 +82,20 @@ fi
 
 push "$site" "$slug" "$origin"
 echo "Published the web app: $(gh api "repos/$slug/pages" -q .html_url)"
+
+# Tell Bing and the other IndexNow search engines about the pages in the
+# sitemap (the key file is in the site, web/build.sh). Only a warning when it
+# fails: the release is out either way.
+python3 - "$site" <<'EOF' || echo "publish: warning: IndexNow was not told (the search engines will find the pages themselves)" >&2
+import glob, json, os, re, sys, urllib.request
+
+site = sys.argv[1]
+host = open(os.path.join(site, "CNAME")).read().strip()
+key = next(re.fullmatch(r"([0-9a-f]{32})\.txt", os.path.basename(p)).group(1)
+           for p in glob.glob(os.path.join(site, "*.txt")) if re.fullmatch(r"[0-9a-f]{32}\.txt", os.path.basename(p)))
+urls = re.findall(r"<loc>([^<]+)</loc>", open(os.path.join(site, "sitemap.xml")).read())
+body = json.dumps({"host": host, "key": key, "keyLocation": f"https://{host}/{key}.txt", "urlList": urls}).encode()
+request = urllib.request.Request(os.environ.get("VARU_INDEXNOW", "https://api.indexnow.org/indexnow"), body,
+                                 {"Content-Type": "application/json; charset=utf-8", "User-Agent": "varu-publish"})
+print(f"IndexNow: {urllib.request.urlopen(request, timeout=30).status}, {len(urls)} pages")
+EOF

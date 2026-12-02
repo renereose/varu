@@ -12,12 +12,12 @@
 
 importScripts("wasm_exec.js");
 
-const SHELL = "varu-shell-v4";
+const SHELL = "varu-shell-v5";
 // The site's own pages, scripts, styles, fonts and photos, so the website and
 // the install page open without the internet once visited. (The photos at
 // other sizes are kept when a page asks for them: see shell below.)
 const SHELL_FILES = [
-  "./", "install/", "site.js", "landing.js", "install/install.js", "install/strings.js", "download.js", "update.js",
+  "./", "et/", "lv/", "lt/", "fi/", "install/", "site.js", "landing.js", "install/install.js", "install/strings.js", "download.js", "update.js",
   "css/tokens.css", "css/site.css", "css/landing.css", "css/install.css",
   "fonts/Inter.woff2", "fonts/InterTight-SemiBold.woff2",
   "img/books-640.webp", "img/books-1264.webp", "img/fridge-640.webp", "img/fridge-1086.webp", "img/usb-500.webp", "img/usb-1000.webp",
