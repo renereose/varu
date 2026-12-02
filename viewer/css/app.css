@@ -442,7 +442,6 @@ body:not(.has-local-bar) .gnav { border-bottom: 1px solid var(--separator); }
 .langs button[aria-pressed="true"] { font-weight: var(--weight-semibold); opacity: 1; }
 .gnav .call112 { margin-left: var(--space-2); padding: 5px 12px; }
 .has-local-bar .gnav .call112 { display: none; }
-.library-page .gnav .search-link { display: none; }
 
 .local-bar { background: var(--surface-base); border-bottom: 1px solid var(--separator); }
 body:not(.has-local-bar) .local-bar { display: none; }
@@ -778,110 +777,10 @@ body:not(.has-local-bar) .foot-badge { display: inline-flex; }
 
 }
 
-/* ---------- Library ---------- */
+/* ---------- Page lead (shared with the emergency guide's header) ---------- */
 
-.lib-head { padding: 40px 0 32px; background: var(--surface); border-bottom: 1px solid var(--line); }
-.lib-head .wrap { display: flex; flex-direction: column; gap: 20px; }
-.lib-head h1 { font-size: 36px; font-weight: 700; letter-spacing: -0.03em; }
 .lib-sub { margin: -14px 0 0; color: var(--muted); }
-.lib-search {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  height: 56px;
-  padding: 0 6px 0 18px;
-  background: var(--bg);
-  border: 2px solid var(--line);
-  border-radius: 12px;
-}
-.lib-search:focus-within { border-color: var(--accent); }
-.lib-search > .i { color: var(--muted); }
-.lib-search input { flex: 1; min-width: 0; font: inherit; font-size: 17px; border: 0; outline: 0; background: transparent; color: var(--ink); }
-.lib-search input::-webkit-search-cancel-button { display: none; }
-.q-clear { display: grid; place-items: center; padding: 4px; border: 0; background: none; color: var(--subtle); cursor: pointer; }
-.q-clear .i { width: 18px; height: 18px; }
-.book-select { position: relative; display: flex; align-items: center; }
-.book-select select {
-  appearance: none;
-  field-sizing: content;
-  max-width: 16rem;
-  height: 44px;
-  padding: 0 36px 0 14px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: var(--surface);
-  color: var(--ink);
-  font: inherit;
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-}
-.book-select .i { position: absolute; right: 12px; width: 16px; height: 16px; color: var(--muted); pointer-events: none; }
-.lib-head .book-chips { display: none; }
-.chip[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--surface); }
-
-.lib-body { display: grid; grid-template-columns: minmax(0, 1fr) 340px; align-items: start; gap: 40px; padding: 32px 0 56px; }
-.lib-main, .lib-side, .lib-side section { display: flex; flex-direction: column; gap: 12px; }
-.lib-side { gap: 24px; }
-.lib-side section { gap: 10px; }
-.lib-body .label { font-size: 12px; }
-.lib-note { margin: 0; color: var(--muted); font-size: 14px; }
-.lib-note strong { color: var(--ink); font-weight: 600; }
-
-.hits { list-style: none; margin: 0; padding: 0; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
-.hits li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 10px; padding: 18px 22px; }
-.hits li + li { border-top: 1px solid var(--line); }
-.hits a { color: var(--accent); font-size: 17px; font-weight: 650; text-decoration: none; }
-.hits a:hover { text-decoration: underline; }
-.tag { align-self: start; padding: 3px 8px; border-radius: var(--radius-sm); background: var(--surface-alt); color: var(--muted); font-size: 12px; font-weight: 600; white-space: nowrap; }
-.hits p { grid-column: 1 / -1; margin: 0; color: var(--muted); font-size: 15px; line-height: 1.55; }
-.hits mark { background: none; color: var(--ink); font-weight: 650; }
-
-.book-cards { display: flex; flex-direction: column; gap: 10px; list-style: none; margin: 0; padding: 0; }
-.book-cards a { display: flex; align-items: center; gap: 12px; padding: 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; color: var(--ink); text-decoration: none; }
-.book-cards a:hover { border-color: var(--accent); }
-.book-cards .row-icon { width: 40px; height: 40px; border-radius: 10px; }
-.book-cards .row-icon .i { width: 20px; height: 20px; }
-.book-cards strong { font-weight: 650; }
-.chev { width: 16px; height: 16px; color: var(--subtle); }
-
-.topic-index, .topic-list { margin: 0; padding: 0; list-style: none; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
-.topic-index li + li, .topic-list details + details { border-top: 1px solid var(--line); }
-.topic-index a { display: flex; align-items: center; gap: 10px; padding: 11px 14px; color: var(--ink); font-size: 14.5px; font-weight: 500; text-decoration: none; }
-.topic-index a span { flex: 1; }
-.topic-index a:hover span { color: var(--accent); }
-.topic-list summary { display: flex; align-items: center; gap: 10px; padding: 13px 16px; list-style: none; cursor: pointer; }
-.topic-list summary::-webkit-details-marker { display: none; }
-.topic-list summary strong { flex: 1; font-size: 15px; font-weight: 600; }
-.topic-list details[open] .chev { transform: rotate(180deg); }
-.topic-list ul { list-style: none; margin: 0; padding: 0 16px 10px; }
-.topic-list li { display: flex; justify-content: space-between; gap: 16px; padding: 7px 0; border-top: 1px solid var(--line); }
-.topic-list li a { color: var(--accent); text-decoration: none; }
-.topic-list li a:hover { text-decoration: underline; }
-
-@media (max-width: 1000px) {
-  .lib-body { grid-template-columns: minmax(0, 1fr); }
-  .topic-index-box { display: none !important; }
-}
-
-@media (max-width: 719px) {
-  .lib-head { padding: 20px 0 16px; }
-  .lib-head .wrap { gap: 14px; }
-  .lib-head h1 { font-size: 28px; letter-spacing: -0.02em; }
-  .lib-sub, .book-select { display: none; }
-  .lib-search { height: 50px; gap: 10px; padding: 0 10px 0 14px; }
-  .lib-search input { font-size: 16px; }
-  .lib-head .book-chips { display: flex; flex-wrap: nowrap; overflow-x: auto; margin: 0 calc(-1 * var(--page-margin)); padding: 0 var(--page-margin); scrollbar-width: none; }
-  .book-chips .chip { padding: 6px 12px; }
-  .lib-body { grid-template-columns: minmax(0, 1fr); gap: 28px; padding: 16px 0 28px; }
-  .lib-main { gap: 10px; }
-  .lib-note { font-size: 13px; }
-  .hits li { grid-template-columns: minmax(0, 1fr); gap: 4px; padding: 14px 16px; }
-  .hits a { font-size: 16px; }
-  .hits p { grid-row: 2; font-size: 14px; line-height: 1.5; }
-  .tag { grid-row: 3; padding: 0; background: none; color: var(--subtle); font-weight: 500; }
-  .topic-index-box { display: none !important; }
-}
+@media (max-width: 719px) { .lib-sub { display: none; } }
 
 /* ---------- Map ---------- */
 

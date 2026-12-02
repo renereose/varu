@@ -27,6 +27,7 @@
   --fill-tile: #f5f5f7;          /* a tile on a base section */
   --fill-tile-on-alt: #ffffff;   /* a tile on an alternate section */
   --fill-raised: #f5f5f7;
+  --fill-on-tile: #ffffff;       /* a list or field on a tile */
   --fill-floating: #ffffffe8;
   --bar-nav: #fbfbfd;
   --bar-tab: #f9f9f9f0;
@@ -178,6 +179,7 @@
     --fill-tile: #1c1c1e;
     --fill-tile-on-alt: #1c1c1e;
     --fill-raised: #2c2c2e;
+    --fill-on-tile: #2c2c2e;
     --fill-floating: #2c2c2ee6;
     --bar-nav: #161617;
     --bar-tab: #161617f0;
@@ -233,6 +235,7 @@
   --fill-tile: #1c1c1e;
   --fill-tile-on-alt: #1c1c1e;
   --fill-raised: #2c2c2e;
+  --fill-on-tile: #2c2c2e;
   --fill-floating: #2c2c2ee6;
   --bar-nav: #161617;
   --bar-tab: #161617f0;

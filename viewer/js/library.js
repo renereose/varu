@@ -3,7 +3,7 @@
 // for one book. /library/<book>/ is the same page with that book chosen.
 // While the search box is empty it shows hand-picked survival and DIY
 // articles by topic (topics.json), and lists matching ones first among the
-// results.
+// results. A drive without books shows how to add them instead.
 
 import { applyStrings, currentLanguage, formatBytes, loadManifest, plural, t } from "./common.js";
 import { icon } from "./icons.js";
@@ -16,7 +16,7 @@ const [manifest, books, topics] = await Promise.all([
 ]);
 const lang = currentLanguage(manifest);
 applyStrings(lang);
-initShell(manifest, lang);
+await initShell(manifest, lang);
 document.title = t(lang, "library");
 
 const $ = (id) => document.getElementById(id);
@@ -29,41 +29,52 @@ const titleOf = Object.fromEntries(books.map((b) => [b.id, b.title]));
 const bookPath = (id) => `/library/${id ? `${encodeURIComponent(id)}/` : ""}`;
 let filter = books.find((b) => b.id === decodeURIComponent(location.pathname.split("/")[2] ?? ""))?.id ?? "";
 
-$("empty").hidden = books.length > 0;
-$("search").hidden = books.length === 0;
+// "Vikipeedia" and the medical book have their own icons; any other book a plain one.
+const kindOf = (id) => (/mdwiki|wikimed|medicine/i.test(id) ? "wikimed" : /^wikipedia_/i.test(id) ? "vikipeedia" : "");
+const GLYPH = { vikipeedia: "book", wikimed: "heart-pulse" };
+const medical = books.find((b) => kindOf(b.id) === "wikimed");
 
-// ---------- Books on this device ----------
+const none = books.length === 0;
+$("none").hidden = !none;
+for (const node of document.querySelectorAll(".lib-main, .lib-side, #search, #book-chips, .lib-medical")) node.hidden = none;
+if (none) {
+  document.body.classList.add("lib-empty");
+  // The nav hides Library on a drive without one; this page is it.
+  for (const link of document.querySelectorAll('[data-needs="library"]')) link.hidden = false;
+  showNone();
+}
 
-// Sizes come from the manifest, which names a book by its file.
-const sizeOf = Object.fromEntries((manifest.library ?? []).map((zim) =>
-  [(zim.file ?? "").split("/").pop().replace(/\.zim$/, ""), zim.size]));
-$("books-box").hidden = books.length === 0;
-$("books").replaceChildren(...books.map((b) => el("li", {}, el("a", { href: b.home ?? bookPath(b.id) },
-  el("span", { className: "row-icon" }, icon("book-open")),
-  el("span", { className: "row-text" }, el("strong", { textContent: b.title }),
-    el("span", { textContent: [b.description, formatBytes(sizeOf[b.id])].filter(Boolean).join(" · ") })),
-  icon("chevron-right", "chev")))));
+// ---------- On this device ----------
 
-// ---------- The book filter: a menu on a wide screen, chips on a phone ----------
+const total = books.reduce((sum, b) => sum + (b.size ?? 0), 0);
+$("books-box").hidden = none;
+$("books").replaceChildren(...books.map((b) => {
+  const kind = kindOf(b.id);
+  const mark = el("span", { className: "il-icon" }, icon(GLYPH[kind] ?? "book-open"));
+  mark.dataset.kind = kind;
+  return el("li", {}, el("a", { className: "il-row", href: b.home ?? bookPath(b.id) }, mark,
+    el("div", { className: "il-body" },
+      el("span", { className: "il-text" }, el("strong", { textContent: b.title }),
+        ...(b.description ? [el("span", { textContent: b.description })] : [])),
+      ...(b.size ? [el("span", { className: "il-value", textContent: formatBytes(b.size) })] : []))));
+}));
+$("books-total").hidden = !total;
+$("books-total").textContent = t(lang, "libTotal").replace("{size}", formatBytes(total));
 
-const select = $("book-select");
+// ---------- The book filter: a segmented control ----------
+
 const chips = $("book-chips");
 const choices = [["", t(lang, "allBooks")], ...books.map((b) => [b.id, b.title])];
-select.replaceChildren(...choices.map(([id, title]) => el("option", { value: id, textContent: title })));
 chips.replaceChildren(...choices.map(([id, title]) => {
-  const chip = el("button", { type: "button", className: "chip", textContent: title });
+  const chip = el("button", { type: "button", className: "scope-btn", textContent: title });
   chip.dataset.book = id;
   chip.addEventListener("click", () => choose(id));
   return chip;
 }));
-$("book-select-box").hidden = chips.hidden = books.length < 2;
-select.addEventListener("change", () => choose(select.value));
+chips.hidden = books.length < 2;
 function showFilter() {
-  select.value = filter;
   for (const chip of chips.children) {
     chip.setAttribute("aria-pressed", String(chip.dataset.book === filter));
-    // On a phone the chips scroll sideways: keep the chosen one in sight.
-    if (chip.dataset.book === filter) chips.scrollLeft = chip.offsetLeft - chips.offsetLeft - 20;
   }
 }
 function choose(id) {
@@ -88,14 +99,16 @@ const topicsOnDrive = (topics.topics ?? []).filter((topic) => picks.some((a) => 
 $("topic-list").replaceChildren(...topicsOnDrive.map((topic) => {
   const list = picks.filter((a) => a.topic === topic);
   return el("details", { id: `topic-${topic.id}` },
-    el("summary", {}, el("strong", { textContent: topicName(topic) }), el("span", { className: "size", textContent: `${list.length}` }),
-      icon("chevron-down", "chev")),
+    el("summary", {}, el("strong", { textContent: topicName(topic) }), el("span", { className: "il-value", textContent: `${list.length}` }),
+      icon("chevron-down", "il-chevron")),
     el("ul", {}, ...list.map((a) => el("li", {}, el("a", { href: linkTo(a), textContent: a.title }),
-      el("span", { className: "size", textContent: a.in.title })))));
+      el("span", { textContent: a.in.title })))));
 }));
 $("topic-index-box").hidden = topicsOnDrive.length === 0;
 $("topic-index").replaceChildren(...topicsOnDrive.map((topic) => el("li", {},
-  el("a", { href: `#topic-${topic.id}` }, el("span", { textContent: topicName(topic) }), icon("chevron-right", "chev")))));
+  el("a", { className: "il-row", href: `#topic-${topic.id}` },
+    el("div", { className: "il-body" }, el("span", { className: "il-text" }, el("strong", { textContent: topicName(topic) })),
+      icon("chevron-right", "il-chevron"))))));
 
 // /library/#topic-<id> (from the emergency guide or the list beside) opens that topic.
 function openTopic() {
@@ -129,8 +142,10 @@ function picked(q) {
 
 const input = $("q");
 const hits = $("hits");
-const none = $("no-hits");
+const noHits = $("no-hits");
 const count = $("hit-count");
+const more = $("more");
+const form = $("search");
 input.placeholder = t(lang, "searchLibrary");
 input.setAttribute("aria-label", t(lang, "searchLibrary"));
 
@@ -143,6 +158,7 @@ function showPreparing(list) {
     .replace("{book}", p.title).replace("{n}", p.progress)).join(" ");
 }
 async function watchPreparing() {
+  if (none) return;
   const list = (await fetch("/api/library").then((res) => res.json()).catch(() => []))
     .filter((b) => b.search === "preparing" && (!filter || b.id === filter)).map((b) => ({ title: b.title, progress: b.progress ?? 0 }));
   showPreparing(list);
@@ -167,9 +183,38 @@ function highlight(text, q) {
 }
 
 const hit = (href, title, tag, snippet) => el("li", {},
-  el("a", { href, textContent: title }),
-  el("span", { className: "tag", textContent: tag }),
-  ...(snippet ? [el("p", {}, ...snippet)] : []));
+  el("a", { href },
+    el("span", { className: "hit-tag", textContent: tag }),
+    el("span", { className: "hit-title", textContent: title }),
+    ...(snippet ? [el("span", { className: "hit-snippet" }, ...snippet)] : []),
+    icon("chevron-right", "il-chevron")));
+
+// Six results at first; "Show more results" opens the rest.
+const FIRST = 6;
+const joined = (names) => new Intl.ListFormat(lang, { type: "conjunction" }).format(names);
+
+function setCount(q, n, all = false) {
+  count.className = n === 0 ? "lib-count is-none" : "lib-count";
+  const wide = el("span", { className: "cnt-wide" });
+  const narrow = el("span", { className: "cnt-narrow" });
+  if (n === 0) {
+    wide.textContent = narrow.textContent = t(lang, "noResultsCount").replace("{q}", q);
+  } else {
+    const shown = all ? n : Math.min(n, FIRST);
+    wide.textContent = (shown < n ? t(lang, "resultsOf").replace("{shown}", shown.toLocaleString(lang)).replace("{n}", n.toLocaleString(lang))
+      : plural(lang, "results", n)).replace("{q}", q);
+    narrow.textContent = plural(lang, "resultsShort", n);
+  }
+  count.replaceChildren(wide, narrow);
+}
+
+function setNone(q) {
+  setCount(q, 0);
+  const names = books.map((b) => b.title);
+  $("nr-body").textContent = t(lang, medical ? "noResultsBodyMed" : "noResultsBody")
+    .replace("{books}", joined(names)).replace("{med}", medical?.title ?? "");
+  $("nr-body-short").textContent = t(lang, "noResultsBodyShort").replace("{books}", joined(names));
+}
 
 let request = null;
 async function search() {
@@ -177,10 +222,11 @@ async function search() {
   history.replaceState(null, "", `${bookPath(filter)}${q ? `?q=${encodeURIComponent(q)}` : location.hash}`);
   request?.abort();
   $("q-clear").hidden = !q;
+  form.classList.toggle("has-q", Boolean(q));
   $("topics").hidden = picks.length === 0 || !!q;
   if (!q) {
     hits.replaceChildren();
-    hits.hidden = count.hidden = none.hidden = true;
+    hits.hidden = count.hidden = noHits.hidden = more.hidden = true;
     return;
   }
   request = new AbortController();
@@ -190,19 +236,32 @@ async function search() {
     const first = picked(q);
     const shown = new Set(first.map((a) => decodeURIComponent(linkTo(a))));
     const rest = found.hits.filter((h) => !shown.has(decodeURIComponent(h.url)));
-    hits.replaceChildren(
+    const items = [
       ...first.map((a) => hit(linkTo(a), a.title, `★ ${topicName(a.topic)}`)),
-      ...rest.map((h) => hit(h.url, h.title, titleOf[h.book] ?? h.book, h.snippet && highlight(h.snippet, q))));
-    const n = first.length + rest.length;
-    const [before, after] = plural(lang, "results", n).split("{q}");
-    count.replaceChildren(before, el("strong", { textContent: q }), after ?? "");
-    hits.hidden = count.hidden = n === 0;
-    none.hidden = n > 0;
+      ...rest.map((h) => hit(h.url, h.title, titleOf[h.book] ?? h.book, h.snippet && highlight(h.snippet, q)))];
+    items.forEach((item, i) => { item.hidden = i >= FIRST; });
+    hits.replaceChildren(...items);
+    const n = items.length;
+    hits.hidden = n === 0;
+    more.hidden = n <= FIRST;
+    count.hidden = false;
+    noHits.hidden = n > 0;
+    if (n === 0) setNone(q); else setCount(q, n);
     showPreparing(found.preparing);
   } catch (err) {
-    if (err.name !== "AbortError") none.hidden = false;
+    if (err.name !== "AbortError") {
+      count.hidden = false;
+      noHits.hidden = false;
+      setNone(q);
+    }
   }
 }
+
+more.addEventListener("click", () => {
+  for (const item of hits.children) item.hidden = false;
+  more.hidden = true;
+  setCount(input.value.trim(), hits.children.length, true);
+});
 
 let timer = 0;
 input.addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(search, 150); });
@@ -211,12 +270,73 @@ $("q-clear").addEventListener("click", () => {
   search();
   input.focus();
 });
-$("search").addEventListener("submit", (event) => {
+$("q-cancel").addEventListener("click", () => {
+  input.value = "";
+  search();
+  document.activeElement?.blur();
+});
+form.addEventListener("submit", (event) => {
   event.preventDefault();
   const first = hits.querySelector("a");
   if (first) location.href = first.href;
 });
-input.value = new URLSearchParams(location.search).get("q") ?? "";
-openTopic();
-search();
-input.focus({ preventScroll: true });
+if (!none) {
+  input.value = new URLSearchParams(location.search).get("q") ?? "";
+  openTopic();
+  search();
+  input.focus({ preventScroll: true });
+}
+
+// ---------- No books ----------
+
+// Why the library is missing, and what to do about it: in a browser it cannot
+// be kept at all; on a drive or in an app it was left out when it was made.
+function showNone() {
+  const web = document.querySelector("script[data-scope]")?.dataset; // sw.js adds it in the web app
+  const android = Boolean(window.VaruAndroid);
+  const manage = web ? () => { location.href = `${web.scope}?manage`; }
+    : android && window.VaruAndroid.downloads ? () => window.VaruAndroid.downloads()
+    : window.VaruDesktop?.manage ? () => window.VaruDesktop.manage() : null;
+  const bytes = (manifest.library ?? []).reduce((sum, zim) => sum + (zim.size ?? 0), 0);
+  const size = bytes ? t(lang, "libAbout").replace("{size}", formatBytes(bytes)) : t(lang, "libSizeFallback");
+
+  $("none-eyebrow").textContent = t(lang, web ? "libNotBrowser" : android ? "libNotDevice" : "libNotDrive");
+  $("none-title").textContent = t(lang, web ? "libBrowserTitle" : "libNoneTitle");
+  $("none-body").textContent = t(lang, web ? "libBrowserBody" : android ? "libNoneBodyApp" : "libNoneBodyDrive").replace("{size}", size);
+
+  const cta = $("none-cta");
+  if (web) {
+    cta.href = "https://renereose.github.io/varu/#download";
+    cta.textContent = t(lang, "libGetApp");
+    cta.hidden = false;
+    const link = $("none-link");
+    link.href = "https://renereose.github.io/varu/#usb";
+    link.querySelector("span").textContent = t(lang, "libUsb");
+    link.hidden = false;
+  } else {
+    if (manage) {
+      cta.href = "#";
+      cta.textContent = t(lang, "libChange");
+      cta.addEventListener("click", (event) => { event.preventDefault(); manage(); });
+      cta.hidden = false;
+    }
+    if (!android) {
+      // "Choose {b}": the bold part is a name from the installer.
+      const step = (number, key, bold, value) => {
+        const [before, after = ""] = t(lang, key).split("{b}");
+        const mark = el("span", { className: "il-icon", textContent: String(number) });
+        return el("li", { className: "il-row" }, mark,
+          el("div", { className: "il-body" },
+            el("span", { className: "il-text" }, el("strong", {}, before, ...(bold ? [el("b", { textContent: bold })] : []), after)),
+            ...(value ? [el("span", { className: "il-value", textContent: value })] : [])));
+      };
+      $("none-steps").replaceChildren(
+        step(1, "libStep1"),
+        step(2, "libStep2", t(lang, "libChange")),
+        step(3, "libStep3", t(lang, "library"), bytes ? formatBytes(bytes) : ""));
+      $("none-note").textContent = t(lang, "libNoneNote").replace("{size}", size);
+      $("none-note").hidden = false;
+    }
+  }
+  $("none-steps").hidden = web || android;
+}
