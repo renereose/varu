@@ -22,7 +22,7 @@ REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO))
 
 from builder import cli  # noqa: E402
-from builder.app import extract_members  # noqa: E402
+from builder.app import extract_members, step_app  # noqa: E402
 from builder.config import ConfigError, ZimSpec, load_region, load_sources, parse_region  # noqa: E402
 from builder.context import Context, StepError  # noqa: E402
 from builder.data import (  # noqa: E402
@@ -503,6 +503,23 @@ class PlacesTests(unittest.TestCase):
             ("a", "Mežmala 2", "Mežmala, Cēsu novads", 1),
             ("a", "Brīvības iela 7", "Rīga", 1),  # no area of its own: the nearest settlement
         ])
+
+
+class AppTests(unittest.TestCase):
+    def test_fonts_are_listed_and_their_licences_copied(self):
+        region = load_region("ee", REPO)
+        sources = {"npm": [], "assets": {"commit": "0123456789abcdef", "repo": "https://example.org/assets", "paths": []}}
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp, "drive")
+            ctx = Context(repo=REPO, out=out, cache=Path(tmp, "cache"), region=region, sources=sources)
+            with mock.patch("builder.app._install_assets"), contextlib.redirect_stdout(io.StringIO()):
+                step_app(ctx)
+            notices = Path(out, "licenses", "THIRD-PARTY.txt").read_text(encoding="utf-8").splitlines()
+            self.assertIn("Inter – SIL OFL 1.1 – https://github.com/rsms/inter", notices)
+            self.assertIn("Inter Tight – SIL OFL 1.1 – https://github.com/rsms/inter-tight", notices)
+            for name in ("Inter-OFL.txt", "InterTight-OFL.txt"):
+                self.assertEqual(Path(out, "licenses", name).read_bytes(), Path(REPO, "viewer", "fonts", name).read_bytes())
+                self.assertEqual(Path(out, "app", "licenses", name).read_bytes(), Path(REPO, "viewer", "fonts", name).read_bytes())
 
 
 class CliTests(unittest.TestCase):
