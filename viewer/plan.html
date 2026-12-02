@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <base href="/">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My plan</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%230b5d4b' d='M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z'/%3E%3C/svg%3E">
+  <meta name="theme-color" content="#FBFBFD" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#161617" media="(prefers-color-scheme: dark)">
+  <script src="js/theme.js"></script>
+  <script>if (location.hash === "#radio" || location.hash === "#plan") location.replace(location.hash.slice(1) + ".html");</script>
+  <link rel="preload" href="fonts/Inter.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/InterTight-SemiBold.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/guide.css">
+</head>
+<body class="guide-page plan-page has-local-bar">
+  <header class="site-header">
+    <div class="gnav">
+      <div class="gnav-row">
+        <a class="brand" href="./"><span class="logo"><svg data-icon="pin"></svg></span><strong>Varu</strong><span class="region"></span></a>
+        <nav class="gnav-tabs" aria-label="Varu">
+          <a href="./" data-i18n="navHome">Home</a>
+          <a href="map.html" data-needs="map" data-i18n="navMap">Map</a>
+          <a href="library/" data-needs="library" data-i18n="library">Library</a>
+          <a href="ready.html" aria-current="true" data-i18n="guideShort">Guide</a>
+        </nav>
+        <nav class="gnav-links" aria-label="Varu">
+          <a href="map.html" data-needs="map" data-i18n="navMap">Map</a>
+          <a href="library/" data-needs="library" data-i18n="library">Library</a>
+          <a href="ready.html" data-i18n="guideTitle">Emergency guide</a>
+          <a href="plan.html" aria-current="page" data-i18n="navMyPlan">My plan</a>
+          <a href="share.html" data-share data-i18n="navShare">Share</a>
+        </nav>
+        <div class="gnav-tools">
+          <a class="icon-btn search-link" href="library/" data-needs="library" data-i18n-label="searchLibrary"><svg data-icon="search"></svg></a>
+          <div class="langs" id="langs" role="group" data-i18n-label="language"></div>
+          <button type="button" class="icon-btn theme-btn" data-theme-cycle><svg data-icon="contrast"></svg></button>
+          <a class="call112" href="tel:112" data-i18n-label="call112"><svg data-icon="phone"></svg><span class="long" data-i18n="call112">Call 112</span><span class="short">112</span></a>
+        </div>
+      </div>
+    </div>
+    <div class="local-bar">
+      <div class="local-row">
+        <p class="local-title"></p>
+        <div class="local-actions">
+          <p class="plan-saved" data-i18n="planSaved">Saved on this device only</p>
+          <button type="button" class="btn btn-primary btn-print" data-print data-i18n-label="printPlan"><svg data-icon="printer"></svg><span data-i18n="planPrint">Print</span></button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="plan-body wrap">
+    <div class="m-top">
+      <a class="m-back" href="ready.html"><svg data-icon="chevron-left"></svg><span data-i18n="guideShort">Guide</span></a>
+      <button type="button" class="m-print" data-print data-i18n-label="printPlan"><svg data-icon="printer"></svg><span data-i18n="planPrint">Print</span></button>
+    </div>
+    <div class="plan-form">
+      <header class="plan-head">
+        <h1><span class="wide" data-i18n="planHeadline">Make a plan.</span><span class="narrow" data-i18n="navMyPlan">My plan</span></h1>
+        <p class="lead"><span class="wide" data-i18n="planLead">Agree on it together while things are calm. It stays on this device; print it and keep a copy on paper too.</span><span class="narrow" data-i18n="planNote">Saved only on this device. Print it, or write it on paper too.</span></p>
+      </header>
+      <fieldset class="plan-group">
+        <legend class="label" data-i18n="planContacts">Family and close contacts</legend>
+        <ul id="contacts" class="inset-list plan-contacts"></ul>
+      </fieldset>
+      <label class="plan-field"><span class="label" data-i18n="planMeetNear">Meeting place near home</span>
+        <input id="plan-near" data-key="near" autocomplete="off"></label>
+      <label class="plan-field"><span class="label" data-i18n="planMeetFar">Meeting place further away</span>
+        <input id="plan-far" data-key="far" autocomplete="off"></label>
+      <label class="plan-field"><span class="label" data-i18n="planDocs">Where documents and medicines are kept</span>
+        <textarea id="plan-docs" data-key="docs" rows="3"></textarea></label>
+      <label class="plan-field"><span class="label" data-i18n="planNotes">Notes</span>
+        <textarea id="plan-notes" data-key="notes" rows="4"></textarea></label>
+    </div>
+    <aside class="plan-preview">
+      <article id="plan-sheet" class="sheet"></article>
+      <p class="sheet-hint" data-i18n="planSheetHint">This is how the printed page looks. It fits on one A4 sheet.</p>
+    </aside>
+  </main>
+
+  <footer class="site-footer">
+    <div class="foot-inner">
+      <ul id="attribution" class="foot-notes"></ul>
+      <p data-i18n="independent">Varu is an independent project, not made by or connected to any government or rescue service.</p>
+      <div class="foot-rule"></div>
+      <div class="foot-bottom">
+        <p class="foot-meta"><span id="version"></span><a href="licenses/THIRD-PARTY.txt" data-i18n="licences">Licences</a><span><span data-i18n="fonts">Fonts</span>: <a href="fonts/Inter-OFL.txt">Inter</a>, <a href="fonts/InterTight-OFL.txt">Inter Tight</a></span><span class="offline-badge foot-badge" hidden></span></p>
+        <div class="foot-controls">
+          <span id="foot-region"></span>
+          <div class="foot-langs" id="foot-langs" role="group" data-i18n-label="language"></div>
+          <button type="button" class="text-btn" data-theme-cycle><span data-i18n="appearance">Appearance</span>: <span data-theme-name></span></button>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <nav class="tabbar" aria-label="Varu">
+    <a href="./"><svg data-icon="house"></svg><span data-i18n="navHome">Home</span></a>
+    <a href="map.html" data-needs="map"><svg data-icon="map"></svg><span data-i18n="navMap">Map</span></a>
+    <a href="library/" data-needs="library"><svg data-icon="library-big"></svg><span data-i18n="library">Library</span></a>
+    <a href="ready.html" aria-current="page"><svg data-icon="briefcase-medical"></svg><span data-i18n="guideShort">Guide</span></a>
+  </nav>
+
+  <script type="module" src="js/plan.js"></script>
+</body>
+</html>

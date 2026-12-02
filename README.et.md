@@ -230,7 +230,8 @@ riigil on oma aadress:
 korraga üht riiki. See vajab kogu aeg internetti; paigalda see, et see
 töötaks ka ilma.
 
-1. Ava **[renereose.github.io/varu](https://renereose.github.io/varu/)**.
+1. Ava **[renereose.github.io/varu/install](https://renereose.github.io/varu/install/)**
+   (või vali [veebilehel](https://renereose.github.io/varu/) **Kasuta brauseris**).
    - **iPhone või iPad:** puuduta Safaris kõigepealt **Jaga → Lisa
      avakuvale**, siis ava Varu avakuvalt ja jätka seal. Safari hoiab
      avakuvarakenduse andmeid brauserist eraldi.
@@ -309,8 +310,9 @@ valitud olukord avaneb selle kõrval; telefonis on need kaartidena ja 112 on
 - **Kodune varu**: kontrollnimekiri, et nädal aega ise hakkama saada.
   Linnukesed jäävad sellesse seadmesse.
 - **Minu plaan**: kontaktid, kokkusaamiskohad, kus on dokumendid ja ravimid.
-  Jääb ainult sellesse seadmesse: vajuta **Prindi minu plaan** ja hoia ka
-  paberkoopiat. Väljaprindil on ka raadiosagedused ja varude nimekiri.
+  Jääb ainult sellesse seadmesse: vajuta **Prindi** ja hoia ka
+  paberkoopiat. Plaani kõrval on leht täpselt sellisena, nagu see prinditakse,
+  koos raadiolehel valitud saatjatega.
 
 Kui seadmes on mitu riiki, on igal oma juhend: juhendi lehel valib lüliti
 **Riik**, millise riigi juhendit näed.

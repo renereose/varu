@@ -3,7 +3,7 @@
 // ~/Varu, or any plugged-in drive) it starts the drive's launcher and shows
 // the map; otherwise it starts the bundled installer and shows the wizard.
 
-const { app, BrowserWindow, Menu, dialog, ipcMain, session, shell } = require("electron");
+const { app, BrowserWindow, Menu, dialog, ipcMain, nativeTheme, session, shell } = require("electron");
 const { spawn } = require("node:child_process");
 const fs = require("node:fs");
 const os = require("node:os");
@@ -189,7 +189,7 @@ app.whenReady().then(() => {
 
   win = new BrowserWindow({
     width: 1280, height: 860, minWidth: 360, minHeight: 480, title: "Varu",
-    backgroundColor: "#f3f0e8",
+    backgroundColor: nativeTheme.shouldUseDarkColors ? "#000000" : "#ffffff", // the pages' base colour, so opening doesn't flash
     webPreferences: { preload: path.join(__dirname, "preload.js") },
   });
   win.on("closed", () => app.quit()); // a document window alone is no use

@@ -6,163 +6,213 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Varu</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%230b5d4b' d='M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z'/%3E%3C/svg%3E">
+  <meta name="theme-color" content="#FBFBFD" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#161617" media="(prefers-color-scheme: dark)">
   <script src="js/theme.js"></script>
+  <link rel="preload" href="fonts/Inter.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/InterTight-SemiBold.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/tokens.css">
   <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/share.css">
+  <link rel="stylesheet" href="css/home.css">
 </head>
-<body class="home-page">
-  <header class="topbar">
-    <div class="topbar-row">
-      <a class="brand" href="./"><span class="logo"><svg data-icon="pin"></svg></span><strong>Varu</strong><span class="region" id="region"></span></a>
-      <nav class="topnav" aria-label="Varu">
-        <a href="./" aria-current="page" data-i18n="navHome">Home</a>
-        <a href="map.html" data-needs="map" data-i18n="navMap">Map</a>
-        <a href="library/" data-needs="library" data-i18n="library">Library</a>
-        <a href="ready.html" data-i18n="guideTitle">Emergency guide</a>
-      </nav>
-      <div class="topbar-end">
-        <span class="offline-badge" data-i18n="offlineReady">Offline ready</span>
-        <div class="langs" id="langs" role="group"></div>
-        <div class="theme-switch" role="group" data-i18n-label="theme">
-          <button type="button" data-theme-choice="system" data-i18n-label="themeSystem"><svg data-icon="monitor"></svg></button>
-          <button type="button" data-theme-choice="light" data-i18n-label="themeLight"><svg data-icon="sun"></svg></button>
-          <button type="button" data-theme-choice="dark" data-i18n-label="themeDark"><svg data-icon="moon"></svg></button>
+<body class="home-page has-local-bar">
+  <header class="site-header">
+    <div class="gnav">
+      <div class="gnav-row">
+        <a class="brand" href="./"><span class="logo"><svg data-icon="pin"></svg></span><strong>Varu</strong><span class="region"></span></a>
+        <nav class="gnav-tabs" aria-label="Varu">
+          <a href="./" aria-current="page" data-i18n="navHome">Home</a>
+          <a href="map.html" data-needs="map" data-i18n="navMap">Map</a>
+          <a href="library/" data-needs="library" data-i18n="library">Library</a>
+          <a href="ready.html" data-i18n="guideShort">Guide</a>
+        </nav>
+        <nav class="gnav-links" aria-label="Varu">
+          <a href="map.html" data-needs="map" data-i18n="navMap">Map</a>
+          <a href="library/" data-needs="library" data-i18n="library">Library</a>
+          <a href="ready.html" data-i18n="guideTitle">Emergency guide</a>
+          <a href="plan.html" data-i18n="navMyPlan">My plan</a>
+          <a href="share.html" data-share data-i18n="navShare">Share</a>
+        </nav>
+        <div class="gnav-tools">
+          <a class="icon-btn search-link" href="library/" data-needs="library" data-i18n-label="searchLibrary"><svg data-icon="search"></svg></a>
+          <div class="langs" id="langs" role="group" data-i18n-label="language"></div>
+          <button type="button" class="icon-btn theme-btn" data-theme-cycle><svg data-icon="contrast"></svg></button>
+          <a class="call112" href="tel:112" data-i18n-label="call112"><svg data-icon="phone"></svg><span class="long" data-i18n="call112">Call 112</span><span class="short">112</span></a>
         </div>
-        <button type="button" class="theme-toggle" id="theme-toggle"></button>
+      </div>
+    </div>
+    <div class="local-bar">
+      <div class="local-row">
+        <p class="local-title"></p>
+        <div class="local-actions">
+          <p class="local-status"></p>
+          <span class="offline-badge" hidden></span>
+          <a class="call112" href="tel:112" data-i18n-label="call112"><svg data-icon="phone"></svg><span class="long" data-i18n="call112">Call 112</span><span class="short">112</span></a>
+        </div>
       </div>
     </div>
   </header>
-  <main class="wrap home">
-    <div class="hero">
+  <main class="home">
+    <section class="hero" aria-labelledby="hero-title">
       <div class="hero-intro">
-        <p class="eyebrow"><svg data-icon="wifi-off"></svg><span data-i18n="offline">Works without internet</span></p>
-        <h1><span class="wide" data-i18n="heroTitle">Maps, shelters and guidance, ready when the network isn't.</span><span class="narrow" data-i18n="heroTitleShort">Ready when the network isn't.</span></h1>
-        <p class="hero-meta"><span class="wide" id="meta-wide"></span><span class="narrow" id="meta-narrow"></span></p>
-      </div>
-
-      <form id="home-search" class="home-search" role="search" action="library/" hidden>
-        <svg data-icon="search"></svg>
-        <input name="q" type="search" enterkeyhint="search" autocomplete="off" spellcheck="false">
-        <button type="submit" data-i18n="search">Search</button>
-      </form>
-
-      <section class="sos" aria-labelledby="sos-title">
-        <h2 id="sos-title" class="label" data-i18n="emergencyTitle">In an emergency</h2>
-        <a class="sos-call" href="tel:112">
-          <span class="sos-ring"><svg data-icon="phone"></svg></span>
-          <span><strong data-i18n="call112">Call 112</strong><span data-i18n="sos112Hint">Rescue, ambulance, police</span></span>
-        </a>
-        <div class="sos-row">
-          <a class="sos-link sos-shelter" id="quick-shelter" href="map.html?nearest=shelter" hidden>
-            <svg data-icon="shield"></svg>
-            <span><strong data-i18n="nearestShelter">Nearest shelter</strong><span data-i18n="nearestShelterHint">Show the closest one on the map</span></span>
-            <svg class="chev" data-icon="chevron-right"></svg>
-          </a>
-          <a class="sos-link" href="ready.html">
-            <svg data-icon="list-checks"></svg>
-            <span><strong data-i18n="whatNow">What to do now</strong><span data-i18n="whatNowHint">Steps, radio, supplies and your plan</span></span>
-            <svg class="chev" data-icon="chevron-right"></svg>
-          </a>
+        <p class="hero-eyebrow" data-i18n="offline">Works without internet</p>
+        <h1 id="hero-title" data-i18n="homeTitle">Ready when the network isn’t.</h1>
+        <p class="hero-lead" id="hero-lead"></p>
+        <div class="hero-ctas">
+          <a class="btn btn-primary btn-pill" id="find-shelter" href="map.html?nearest=shelter" hidden><svg data-icon="navigation"></svg><span data-i18n="homeFindShelter">Find the nearest shelter</span></a>
+          <a class="hero-link" id="search-library" href="library/" hidden><span data-i18n="searchLibrary">Search the library</span><svg data-icon="chevron-right"></svg></a>
         </div>
-      </section>
-    </div>
-
-    <section class="device" aria-labelledby="device-title">
-      <h2 id="device-title" data-i18n="onDevice">On this device</h2>
-      <div class="cards">
-        <a class="card" id="card-map" href="map.html" hidden>
-          <svg class="card-art map-art" viewBox="0 0 400 168" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-            <rect class="land" width="400" height="168"/>
-            <path class="water" d="M262 0h138v62c-30 8-52 2-70-14-20-18-46-22-68-48z"/>
-            <path class="park" d="M18 98c22-16 58-14 72 4 10 14-4 34-30 36-30 2-62-22-42-40zM300 118c18-10 46-6 56 10 8 14-10 28-34 26-24-2-38-24-22-36z"/>
-            <path class="road" d="M-10 76C80 70 150 92 230 84s130-30 190-26M120-10c8 60 4 110 16 190M-10 150c90-20 190-10 300-34M250 -10c-10 60 0 120-20 190"/>
-            <path class="street" d="M40-10l20 190M180-10c-6 50 10 120 2 190M-10 30c120 6 200-6 420 10M330 70l-10 110M60 120c60-6 110 4 170-6"/>
-            <g class="dot shelter"><circle cx="76" cy="44" r="5"/><circle cx="196" cy="120" r="5"/><circle cx="292" cy="96" r="5"/><circle cx="356" cy="150" r="5"/></g>
-            <g class="dot water"><circle cx="150" cy="58" r="5"/><circle cx="244" cy="44" r="5"/><circle cx="34" cy="128" r="5"/><circle cx="318" cy="30" r="5"/></g>
-            <path class="pin" d="M200 52c-9 0-16 7-16 16 0 12 16 28 16 28s16-16 16-28c0-9-7-16-16-16zm0 22a6 6 0 1 1 0-12 6 6 0 0 1 0 12z"/>
-          </svg>
-          <span class="card-icon"><svg data-icon="map"></svg></span>
-          <span class="card-body">
-            <span class="card-title"><svg data-icon="map"></svg><strong data-i18n="navMap">Map</strong><svg class="arrow" data-icon="arrow-right"></svg></span>
-            <span class="card-text" id="card-map-text"></span>
-            <span class="card-meta" id="card-map-meta"></span>
-          </span>
-          <svg class="chev" data-icon="chevron-right"></svg>
-        </a>
-        <a class="card" id="card-library" href="library/" hidden>
-          <span class="card-art"><svg data-icon="library-big"></svg></span>
-          <span class="card-icon"><svg data-icon="book-open"></svg></span>
-          <span class="card-body">
-            <span class="card-title"><svg data-icon="book-open"></svg><strong data-i18n="library">Library</strong><svg class="arrow" data-icon="arrow-right"></svg></span>
-            <span class="card-text" data-i18n="libraryText">Wikipedia and reference works, fully searchable offline.</span>
-            <span class="card-meta" id="card-library-meta"></span>
-          </span>
-          <svg class="chev" data-icon="chevron-right"></svg>
-        </a>
-        <a class="card card-warn" id="card-guide" href="ready.html">
-          <span class="card-art"><svg data-icon="clipboard-list"></svg></span>
-          <span class="card-icon"><svg data-icon="life-buoy"></svg></span>
-          <span class="card-body">
-            <span class="card-title"><svg data-icon="life-buoy"></svg><strong data-i18n="guideTitle">Emergency guide</strong><svg class="arrow" data-icon="arrow-right"></svg></span>
-            <span class="card-text" id="card-guide-text"></span>
-            <span class="card-meta" id="card-guide-meta"></span>
-          </span>
-          <svg class="chev" data-icon="chevron-right"></svg>
-        </a>
       </div>
-    </section>
-
-    <ul id="library-list" class="rows book-rows" hidden aria-label="Library"></ul>
-    <section id="documents" hidden>
-      <h2 data-i18n="documents">Documents</h2>
-      <ul id="doc-list" class="rows"></ul>
-    </section>
-
-    <details id="share" class="share" hidden>
-      <summary>
-        <svg class="share-wifi" data-icon="wifi"></svg>
-        <span class="share-head">
-          <span class="share-title"><strong data-i18n="shareTitle">Share with other devices</strong><span class="pill" id="share-pill" data-i18n="shareLive" hidden>Sharing on</span></span>
-          <span class="share-sub" data-i18n="shareHintOff">Let phones and computers on the same Wi-Fi open this drive.</span>
-        </span>
-        <svg class="chev" data-icon="chevron-down"></svg>
-      </summary>
-      <div class="share-body">
-        <div id="share-off" hidden>
-          <p class="share-hint" data-i18n="shareHintOff">Let phones and computers on the same Wi-Fi open this drive.</p>
-          <button type="button" class="btn btn-primary" id="share-on" data-i18n="shareOn">Turn sharing on</button>
-        </div>
-        <div id="share-live" class="share-live" hidden>
-          <div>
-            <ul id="share-addresses" class="share-addresses"></ul>
-            <p data-i18n="shareHint">Open this address on another phone or computer on the same Wi-Fi, or scan the code with the phone camera. No internet is needed. Sharing stops when Varu is closed.</p>
-            <button type="button" class="btn" id="share-off-btn" data-i18n="shareOff">Stop sharing</button>
+      <div class="hero-map" id="hero-map" hidden>
+        <svg class="map-art" viewBox="0 0 1120 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+          <rect class="land" width="1120" height="600"/>
+          <path class="water" d="M770-10h360v170c-80 24-170 10-236-36-60-42-70-96-124-134z"/>
+          <path class="park" d="M50 70c70-46 180-34 222 24 34 46 0 100-66 120-80 24-190-34-156-144zM610 372c56-34 140-22 164 34 22 50-22 100-96 100-78 0-114-88-68-134zM300 430c46-22 110-12 122 34 10 38-30 66-88 62-54-4-66-70-34-96zM900 330c40-20 100-8 112 32 10 34-24 62-70 58-44-4-58-62-42-90z"/>
+          <path class="road" d="M-10 300C180 276 340 346 560 324S900 250 1130 272M280-10c22 150 8 290 42 620M830-10c-20 150 0 300-42 620M-10 504c200-40 420-20 640-72s330-30 500-8"/>
+          <path class="street" d="M120-10l30 620M440-10c-10 160 14 340-6 620M640-10c14 140 4 300 24 620M980-10c-14 160 10 330-8 620M-10 150c200 16 420-16 640 8s340 4 500-6M-10 400c180 12 360-12 560 6M560 220c120-6 240 10 570 0"/>
+          <g class="dot shelter"><circle cx="130" cy="60" r="9"/><circle cx="342" cy="86" r="9"/><circle cx="238" cy="150" r="9"/><circle cx="596" cy="200" r="9"/><circle cx="440" cy="400" r="9"/><circle cx="676" cy="470" r="9"/><circle cx="866" cy="172" r="9"/><circle cx="952" cy="410" r="9"/><circle cx="1040" cy="270" r="9"/></g>
+          <g class="dot water"><circle cx="86" cy="244" r="9"/><circle cx="390" cy="244" r="9"/><circle cx="720" cy="120" r="9"/><circle cx="796" cy="350" r="9"/><circle cx="170" cy="470" r="9"/></g>
+          <path class="route" d="M384 296L412 330L466 357"/>
+          <circle class="halo" cx="466" cy="357" r="22"/>
+          <circle class="here" cx="466" cy="357" r="9"/>
+          <path class="pin" d="M384 270c-9 0-16 7-16 16 0 12 16 28 16 28s16-16 16-28c0-9-7-16-16-16zm0 22a6 6 0 1 1 0-12 6 6 0 0 1 0 12z"/>
+        </svg>
+        <div class="place-card float-chip" id="place" aria-live="polite" hidden>
+          <div class="place-text">
+            <p class="place-eyebrow" data-i18n="nearestShelter">Nearest shelter</p>
+            <p class="place-title" id="place-title"></p>
+            <p class="place-meta" id="place-meta"></p>
           </div>
-          <div id="share-qr" class="share-qr" hidden></div>
+          <div class="place-buttons">
+            <button type="button" class="btn btn-primary" id="place-primary"><svg data-icon="footprints"></svg><span id="place-primary-label"></span></button>
+            <a class="btn" id="place-all" href="map.html"><span class="wide" id="place-all-wide"></span><span class="narrow" id="place-all-narrow"></span></a>
+          </div>
         </div>
-        <div id="share-none" hidden>
-          <p data-i18n="shareNoNetwork">No Wi-Fi network was found. Connect this computer to Wi-Fi or start a hotspot, then try again.</p>
-          <button type="button" class="btn" id="share-retry" data-i18n="shareRetry">Try again</button>
-          <button type="button" class="btn" id="share-stop-none" data-i18n="shareOff">Stop sharing</button>
-        </div>
-        <p id="share-error" class="share-error" role="alert" hidden></p>
       </div>
-    </details>
-    <p id="lan-note" class="lan-note" hidden data-i18n="lanNote">This drive is being shared with other devices on the local network.</p>
-    <button type="button" class="btn downloads" id="downloads" hidden><svg data-icon="download"></svg><span data-i18n="downloads">Update maps and data</span></button>
+    </section>
 
-    <footer class="home-foot">
-      <ul id="attribution" class="attribution"></ul>
-      <p data-i18n="independent">Varu is an independent project, not made by or connected to any government or rescue service.</p>
-      <p><a href="licenses/THIRD-PARTY.txt" data-i18n="licences">Licences</a></p>
-      <p id="version"></p>
-    </footer>
+    <section class="emergency" aria-labelledby="em-title">
+      <div class="section-head">
+        <h2 id="em-title" data-i18n="homeEmergencyTitle">In an emergency.</h2>
+        <a class="hero-link" href="ready.html"><span data-i18n="homeOpenGuide">Open the emergency guide</span><svg data-icon="chevron-right"></svg></a>
+      </div>
+      <div class="em-tiles">
+        <a class="call-tile" href="tel:112" data-i18n-label="call112">
+          <span class="call-top"><span data-i18n="homeCallForHelp">Call for help</span><span class="call-disc"><svg data-icon="phone"></svg></span></span>
+          <span class="call-body">
+            <span class="call-number num" aria-hidden="true">112</span>
+            <strong data-i18n="homeRescue">Rescue, ambulance and police.</strong>
+            <span class="call-text" data-i18n="homeFree">Free from any phone, anywhere in the EU. Say where you are first, then what happened.</span>
+          </span>
+        </a>
+        <div class="em-right">
+          <a class="tile siren-tile" href="ready.html#situation-warning">
+            <span class="tile-head"><span class="tile-eyebrow" data-i18n="homeSirenEyebrow">Siren or public warning</span><strong class="tile-title" data-i18n="homeSirenTitle">Go in. Close up. Tune in.</strong></span>
+            <ul class="siren-steps">
+              <li><svg data-icon="house"></svg><strong data-i18n="homeGoIn">Go indoors</strong><span data-i18n="homeGoInText">Get inside the nearest building.</span></li>
+              <li><svg data-icon="window"></svg><strong data-i18n="homeCloseUp">Close up</strong><span data-i18n="homeCloseUpText">Shut windows, doors and vents.</span></li>
+              <li><svg data-icon="radio"></svg><strong data-i18n="homeTuneIn">Turn on the radio</strong><span data-i18n="homeTuneInText">The official radio carries instructions.</span></li>
+            </ul>
+          </a>
+          <div class="tile sit-tile" id="situations" hidden>
+            <a class="sit-link" href="ready.html#situations">
+              <span class="tile-eyebrow" id="sit-eyebrow"></span>
+              <span class="sit-words" id="sit-words"></span>
+            </a>
+            <div class="sit-list">
+              <p class="label" data-i18n="homeStepByStep">Step by step</p>
+              <ul class="inset-list" id="sit-rows"></ul>
+              <a class="hero-link" id="sit-all" href="ready.html#situations"></a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="here band-alt" aria-labelledby="here-title">
+      <div class="here-inner">
+        <div class="here-head">
+          <h2 id="here-title" data-i18n="homeHereTitle">Everything’s already here.</h2>
+          <p class="here-lead" data-i18n="homeHereLead">The map, the library and the guide live on this device. Nothing to download when the network goes down, and nothing is sent anywhere.</p>
+          <button type="button" class="btn downloads" id="downloads" hidden><svg data-icon="download"></svg><span data-i18n="downloads">Update maps and data</span></button>
+        </div>
+        <div class="here-row" id="here-row">
+          <div class="tile lib-tile" id="home-library" hidden>
+            <div class="lib-top">
+              <div class="tile-head">
+                <p class="tile-eyebrow" data-i18n="library">Library</p>
+                <h3 class="tile-title" data-i18n="homeLibraryTitle">Look anything up. No internet needed.</h3>
+              </div>
+              <form id="home-search" class="lib-search" role="search" action="library/">
+                <svg data-icon="search"></svg>
+                <input name="q" type="search" enterkeyhint="search" autocomplete="off" spellcheck="false">
+              </form>
+            </div>
+            <ul class="inset-list book-list" id="home-books"></ul>
+            <picture class="tile-photo books-photo">
+              <source type="image/webp" srcset="img/books-640.webp 640w, img/books-1264.webp 1264w" sizes="(min-width: 1024px) 550px, (min-width: 720px) 688px, 0px">
+              <img src="img/books-640.jpg" srcset="img/books-640.jpg 640w, img/books-1264.jpg 1264w" sizes="(min-width: 1024px) 550px, (min-width: 720px) 688px, 0px" width="1264" height="842" alt="" loading="lazy" data-alt="homeBooksAlt">
+            </picture>
+          </div>
+          <a class="tile map-tile" id="home-map" href="map.html" hidden>
+            <span class="tile-head">
+              <span class="tile-eyebrow" data-i18n="navMap">Map</span>
+              <span class="tile-title" id="map-title"></span>
+              <span class="tile-lead" id="map-lead"></span>
+            </span>
+            <ul class="layers" id="map-layers"></ul>
+          </a>
+        </div>
+        <a class="tile plan-tile" href="plan.html">
+          <span class="plan-text">
+            <span class="tile-eyebrow" data-i18n="navMyPlan">My plan</span>
+            <span class="tile-title" data-i18n="homePlanTitle">Agree on a plan. Then put it on the fridge.</span>
+            <span class="tile-lead" data-i18n="homePlanText">Where to meet, who to call, which medicines to grab. Varu keeps it on this device and prints it on one page.</span>
+            <span class="hero-link plan-link"><span data-i18n="homePlanLink">Make your plan</span><svg data-icon="chevron-right"></svg></span>
+          </span>
+          <picture class="tile-photo plan-photo">
+            <source type="image/webp" srcset="img/fridge-640.webp 640w, img/fridge-1086.webp 1086w" sizes="(min-width: 1024px) 620px, 100vw">
+            <img src="img/fridge-640.jpg" srcset="img/fridge-640.jpg 640w, img/fridge-1086.jpg 1086w" sizes="(min-width: 1024px) 620px, 100vw" width="1086" height="1448" alt="" loading="lazy" data-alt="homePlanAlt">
+          </picture>
+        </a>
+        <section id="documents" class="docs" hidden aria-labelledby="docs-title">
+          <h3 id="docs-title" class="label" data-i18n="documents">Documents</h3>
+          <ul id="doc-list" class="inset-list"></ul>
+        </section>
+      </div>
+    </section>
+
+    <section class="share-section" id="share" aria-labelledby="share-title">
+      <svg class="share-glyph" data-icon="wifi"></svg>
+      <h2 id="share-title" data-i18n="shareHero">Share it with the street.</h2>
+      <p class="here-lead" data-i18n="homeShareLead">Phones and laptops on the same Wi‑Fi can open Varu from this device. No internet, nothing to install.</p>
+      <div class="share-host" id="share-host"></div>
+      <p id="lan-note" class="share-note" hidden data-i18n="lanNote">This drive is being shared with other devices on the local network.</p>
+    </section>
   </main>
+
+  <footer class="site-footer">
+    <div class="foot-inner">
+      <ul id="attribution" class="foot-notes"></ul>
+      <p data-i18n="independent">Varu is an independent project, not made by or connected to any government or rescue service.</p>
+      <div class="foot-rule"></div>
+      <div class="foot-bottom">
+        <p class="foot-meta"><span id="version"></span><a href="licenses/THIRD-PARTY.txt" data-i18n="licences">Licences</a><span><span data-i18n="fonts">Fonts</span>: <a href="fonts/Inter-OFL.txt">Inter</a>, <a href="fonts/InterTight-OFL.txt">Inter Tight</a></span><span class="offline-badge foot-badge" hidden></span></p>
+        <div class="foot-controls">
+          <span id="foot-region"></span>
+          <div class="foot-langs" id="foot-langs" role="group" data-i18n-label="language"></div>
+          <button type="button" class="text-btn" data-theme-cycle><span data-i18n="appearance">Appearance</span>: <span data-theme-name></span></button>
+        </div>
+      </div>
+    </div>
+  </footer>
 
   <nav class="tabbar" aria-label="Varu">
     <a href="./" aria-current="page"><svg data-icon="house"></svg><span data-i18n="navHome">Home</span></a>
     <a href="map.html" data-needs="map"><svg data-icon="map"></svg><span data-i18n="navMap">Map</span></a>
-    <a href="library/" data-needs="library"><svg data-icon="book-open"></svg><span data-i18n="library">Library</span></a>
-    <a href="ready.html"><svg data-icon="life-buoy"></svg><span data-i18n="guideShort">Guide</span></a>
+    <a href="library/" data-needs="library"><svg data-icon="library-big"></svg><span data-i18n="library">Library</span></a>
+    <a href="ready.html"><svg data-icon="briefcase-medical"></svg><span data-i18n="guideShort">Guide</span></a>
   </nav>
 
   <script type="module" src="js/home.js"></script>

@@ -4,6 +4,7 @@
 
 import * as maplibregl from "../vendor/maplibre-gl.mjs";
 import { pick, t } from "./common.js";
+import { pinElement } from "./route.js";
 
 const LIMIT = 10;
 const FROM_LAYERS = 3; // at most this many results from the place layers
@@ -17,11 +18,15 @@ export function setUpSearch(map, { manifest, lang, base, routing }) {
   const form = document.getElementById("search");
   const input = document.getElementById("search-input");
   const list = document.getElementById("search-results");
+  const clearButton = document.getElementById("search-clear");
+  const cancelButton = document.getElementById("search-cancel");
+  const none = document.getElementById("search-none");
+  const area = document.getElementById("map-area");
   form.hidden = false;
   input.placeholder = t(lang, "searchMapHint");
   input.setAttribute("aria-label", t(lang, "searchMap"));
 
-  const marker = new maplibregl.Marker({ color: "#6a1b9a" });
+  const marker = new maplibregl.Marker({ element: pinElement("is-result"), anchor: "bottom" });
   const layers = []; // the place layers' named points, loaded on first use
   let loading = null;
   let request = null;
@@ -46,10 +51,48 @@ export function setUpSearch(map, { manifest, lang, base, routing }) {
     fetch("api/places?q=").catch(() => {});
   }, { once: true });
 
+  // On a phone the sheet opens up while searching; the clear button shows with a query.
+  const syncBox = () => {
+    clearButton.hidden = !input.value;
+    const open = document.activeElement === input;
+    cancelButton.hidden = !open;
+    area.classList.toggle("is-searching", open);
+  };
+  input.addEventListener("focus", syncBox);
   input.addEventListener("input", () => {
+    syncBox();
     clearTimeout(timer);
     timer = setTimeout(run, 150);
   });
+  clearButton.addEventListener("click", () => {
+    input.value = "";
+    marker.remove();
+    show([]);
+    syncBox();
+    input.focus();
+  });
+  cancelButton.addEventListener("click", () => {
+    input.value = "";
+    marker.remove();
+    show([]);
+    input.blur();
+    syncBox();
+  });
+  input.addEventListener("blur", () => setTimeout(syncBox, 0));
+  // Pressing either button must not take the focus off the box before it is clicked.
+  for (const button of [clearButton, cancelButton]) button.addEventListener("mousedown", (event) => event.preventDefault());
+
+  // "Nothing found in Estonia", with the countries on this device.
+  const names = (manifest.regions?.length > 1 ? manifest.regions.map((r) => r.name) : [manifest.name])
+    .map((name) => pick(lang, name).replace(/^Varu\s*[–-]\s*/, "")).filter(Boolean);
+  const countries = names.length > 1 ? `${names.slice(0, -1).join(", ")} ${t(lang, "listAnd")} ${names.at(-1)}` : names[0] ?? "";
+  function showNone(q) {
+    none.hidden = !q;
+    area.classList.toggle("has-none", Boolean(q));
+    if (!q) return;
+    document.getElementById("search-none-title").textContent = t(lang, "searchNoneTitle").replace("{q}", q);
+    document.getElementById("search-none-body").textContent = t(lang, "searchNoneBody").replace("{country}", countries);
+  }
 
   async function run() {
     const seq = ++runs;
@@ -59,6 +102,7 @@ export function setUpSearch(map, { manifest, lang, base, routing }) {
       marker.remove();
       return show([]);
     }
+    showNone("");
     await ready();
     if (seq !== runs) return; // typing went on meanwhile
     const words = fold(q).split(" ").filter(Boolean);
@@ -77,14 +121,17 @@ export function setUpSearch(map, { manifest, lang, base, routing }) {
       const found = (res.ok ? await res.json() : []).map((r) => ({ ...r, lngLat: [r.lon, r.lat] }));
       // Towns first, then the drive's own places, then streets and addresses.
       const areas = found.filter((r) => r.kind === "area");
-      show([...areas, ...local, ...found.filter((r) => r.kind !== "area")].slice(0, LIMIT), t(lang, "noHits"));
+      show([...areas, ...local, ...found.filter((r) => r.kind !== "area")].slice(0, LIMIT));
     } catch (err) {
-      if (err.name !== "AbortError") show(local, t(lang, "noHits"));
+      if (err.name !== "AbortError") show(local);
     }
+    // Only once the search has finished with nothing from the places or the drive.
+    if (seq === runs && !shown.length) showNone(q);
   }
 
-  function show(hits, empty = "") {
+  function show(hits, searching = "") {
     shown = hits;
+    if (hits.length || !searching) showNone("");
     list.replaceChildren(...hits.map((hit) => {
       const button = Object.assign(document.createElement("button"), { type: "button" });
       button.append(
@@ -96,15 +143,15 @@ export function setUpSearch(map, { manifest, lang, base, routing }) {
       item.append(button);
       return item;
     }));
-    if (!hits.length && empty) list.append(Object.assign(document.createElement("li"), { className: "empty", textContent: empty }));
+    if (!hits.length && searching) list.append(Object.assign(document.createElement("li"), { className: "empty", textContent: searching }));
     list.hidden = !list.children.length;
-    input.setAttribute("aria-expanded", String(!list.hidden));
   }
 
   function choose(hit) {
     show([]);
     input.value = hit.name;
     input.blur(); // puts a phone's keyboard away
+    syncBox();
     map.flyTo({ center: hit.lngLat, zoom: ZOOM[hit.kind] ?? 16 });
     const root = Object.assign(document.createElement("div"), { className: "poi-popup" });
     root.append(
@@ -112,7 +159,7 @@ export function setUpSearch(map, { manifest, lang, base, routing }) {
       Object.assign(document.createElement("p"), { textContent: hit.context }),
     );
     const popup = new maplibregl.Popup({ offset: 30 });
-    const buttons = routing?.buttons(hit.lngLat, () => popup.remove(), hit.name);
+    const buttons = routing()?.buttons(hit.lngLat, () => popup.remove(), hit.name);
     if (buttons) root.append(buttons);
     marker.setLngLat(hit.lngLat).setPopup(popup.setDOMContent(root)).addTo(map);
     marker.togglePopup();

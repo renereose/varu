@@ -239,7 +239,7 @@ func TestLibrary(t *testing.T) {
 		t.Errorf("status %q", status)
 	}
 	if _, books := get(t, h, "/api/library", nil); !strings.Contains(books, `"id":"wikipedia_et","title":"Vikipeedia"`) || !strings.Contains(books, `"search":"ready"`) ||
-		!strings.Contains(books, `"home":"/library/wikipedia_et/Tallinn"`) {
+		!strings.Contains(books, `"home":"/library/wikipedia_et/Tallinn"`) || !strings.Contains(books, `"size":`) {
 		t.Errorf("books %s", books)
 	}
 	// A book opens on its own search page; a redirect title leads to its article.

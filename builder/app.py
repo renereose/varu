@@ -46,8 +46,14 @@ def step_app(ctx: Context) -> None:
 
     _install_assets(ctx, app / "assets", licenses)
     assets = ctx.sources["assets"]
+    # The interface fonts ship in the viewer's own folder, so their licences come from there.
+    fonts = ctx.repo / "viewer" / "fonts"
+    shutil.copyfile(fonts / "Inter-OFL.txt", licenses / "Inter-OFL.txt")
+    shutil.copyfile(fonts / "InterTight-OFL.txt", licenses / "InterTight-OFL.txt")
     notices += [
         f"Protomaps basemaps-assets ({assets['commit'][:10]}) – fonts: SIL OFL 1.1, icons: MIT – {assets['repo']}",
+        "Inter – SIL OFL 1.1 – https://github.com/rsms/inter",
+        "Inter Tight – SIL OFL 1.1 – https://github.com/rsms/inter-tight",
         "klauspost/compress (zstd, in bin/*/varu) – BSD-3-Clause – https://github.com/klauspost/compress",
         "",
         "Full licence texts are in this folder where the upstream project ships one.",

@@ -8,6 +8,7 @@ import (
 	"log"
 	"net/http"
 	"net/url"
+	"os"
 	"path/filepath"
 	"sort"
 	"strconv"
@@ -141,11 +142,15 @@ func (l *library) register(mux *http.ServeMux) {
 			Search      string `json:"search"` // "ready", "preparing" or "titles" (only)
 			Progress    int    `json:"progress,omitempty"`
 			Home        string `json:"home,omitempty"` // the book's own front page
+			Size        int64  `json:"size,omitempty"` // the file's size in bytes
 		}
 		list := []info{}
 		for _, id := range l.order {
 			b := l.books[id]
 			i := info{ID: b.ID, Title: b.Title, Description: b.Description, Language: b.Language, Search: "titles"}
+			if st, err := os.Stat(b.file); err == nil {
+				i.Size = st.Size()
+			}
 			if main, err := b.a.MainPage(); err == nil {
 				if main, err = b.a.Resolve(main); err == nil {
 					i.Home = b.url(main)
