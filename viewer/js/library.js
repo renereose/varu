@@ -5,7 +5,7 @@
 // articles by topic (topics.json), and lists matching ones first among the
 // results. A drive without books shows how to add them instead.
 
-import { applyStrings, currentLanguage, formatBytes, loadManifest, plural, t } from "./common.js";
+import { applyStrings, currentLanguage, formatBytes, loadManifest, plural, siteUrl, t } from "./common.js";
 import { icon } from "./icons.js";
 import { initShell } from "./shell.js";
 
@@ -306,11 +306,11 @@ function showNone() {
 
   const cta = $("none-cta");
   if (web) {
-    cta.href = "https://renereose.github.io/varu/#download";
+    cta.href = siteUrl(lang, "#download");
     cta.textContent = t(lang, "libGetApp");
     cta.hidden = false;
     const link = $("none-link");
-    link.href = "https://renereose.github.io/varu/#usb";
+    link.href = siteUrl(lang, "#usb");
     link.querySelector("span").textContent = t(lang, "libUsb");
     link.hidden = false;
   } else {

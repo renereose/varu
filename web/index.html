@@ -1,25 +1,32 @@
 <!doctype html>
-<html lang="en" data-release="@RELEASE@" data-built="@BUILT@">
+<html lang="@LANG@" data-root="@ROOT@"@LANGPAGE@ data-release="@RELEASE@" data-built="@BUILT@">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Varu: maps, shelters and a library that work without the internet</title>
-<meta name="description" content="Maps, shelters, directions and emergency guidance, saved on your computer or phone. Free and open source. The internet is needed only once, to download.">
-<meta property="og:title" content="Varu">
-<meta property="og:description" content="Maps, shelters and a library that keep working when the internet doesn't.">
+<title>@TITLE@</title>
+<meta name="description" content="@DESC@">
+<meta name="google-site-verification" content="fr3rvN51hDsKYu69wQVZgpMbZ3NvnvUaM_O5jttcpy4">
+<meta name="msvalidate.01" content="0D524C8D5410EAF3DD1974B79F8C89EF">
+<meta property="og:site_name" content="Varu">
+<meta property="og:title" content="@TITLE@">
+<meta property="og:description" content="@OGDESC@">
+<meta property="og:locale" content="@LOCALE@">
 <meta property="og:type" content="website">
-<meta property="og:url" content="@SITE@">
-<meta property="og:image" content="@SITE@og.png">
+<meta property="og:url" content="@PAGE@">
+<meta property="og:image" content="@SITE@og.jpg">
+<meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Varu: maps, shelters and a library that keep working when the internet doesn't. Estonia, Latvia, Lithuania, Finland.">
+<meta property="og:image:alt" content="@OGALT@">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#FBFBFD" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#161617" media="(prefers-color-scheme: dark)">
-<link rel="canonical" href="@SITE@">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="canonical" href="@PAGE@">
+@HREFLANGS@
+@JSONLD@
+<link rel="manifest" href="@ROOT@manifest.webmanifest">
+<link rel="apple-touch-icon" href="@ROOT@apple-touch-icon.png">
+<link rel="icon" href="@ROOT@icon-192.png" type="image/png">
 <script>
 // Before the page draws. Opened from the home screen (start_url), and old
 // links to the installer (?manage, ?region=, ?regions=), go to the install
@@ -27,7 +34,7 @@
 (function () {
   var standalone = (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true;
   if (standalone || /[?&](manage|regions?)(=|&|$)/.test(location.search)) {
-    location.replace("install/" + location.search + location.hash);
+    location.replace("@ROOT@install/" + location.search + location.hash);
     return;
   }
   // The theme chosen on this device, as in the app (viewer/js/theme.js).
@@ -38,11 +45,11 @@
   if (theme === "light" || theme === "dark") document.documentElement.dataset.theme = theme;
 })();
 </script>
-<link rel="preload" href="fonts/Inter.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/InterTight-SemiBold.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/tokens.css">
-<link rel="stylesheet" href="css/site.css">
-<link rel="stylesheet" href="css/landing.css">
+<link rel="preload" href="@ROOT@fonts/Inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="@ROOT@fonts/InterTight-SemiBold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="@ROOT@css/tokens.css">
+<link rel="stylesheet" href="@ROOT@css/site.css">
+<link rel="stylesheet" href="@ROOT@css/landing.css">
 </head>
 <body>
 <!--@SPRITE@-->
@@ -51,7 +58,7 @@
 <main id="main">
   <section class="hero wrap" aria-labelledby="hero-title">
     <div class="hero-intro">
-      <p class="eyebrow" id="eyebrow">Free and open source</p>
+      <p class="eyebrow" id="eyebrow" data-t="eyebrow">Free and open source</p>
       <h1 id="hero-title" data-t="title">Ready when the network isn’t.</h1>
       <p class="lead" data-t="lead">Maps, shelters, directions and emergency guidance, saved on your computer or phone. The internet is needed only once, to download.</p>
       <div class="primary">
@@ -59,22 +66,22 @@
         <p class="primary-note num" id="primary-note">&nbsp;</p>
         <div class="secondary">
           <a class="link" href="#download"><span data-t="other">Other platforms</span><svg class="i" aria-hidden="true"><use href="#i-chevron-right"/></svg></a>
-          <a class="link" href="install/"><span data-t="browser">Use it in the browser</span><svg class="i" aria-hidden="true"><use href="#i-chevron-right"/></svg></a>
-          <a class="link" href="live/"><span data-t="online">Open Varu online</span><svg class="i" aria-hidden="true"><use href="#i-chevron-right"/></svg></a>
+          <a class="link" href="@ROOT@install/"><span data-t="browser">Use it in the browser</span><svg class="i" aria-hidden="true"><use href="#i-chevron-right"/></svg></a>
+          <a class="link" href="@ROOT@live/"><span data-t="online">Open Varu online</span><svg class="i" aria-hidden="true"><use href="#i-chevron-right"/></svg></a>
         </div>
       </div>
     </div>
     <figure class="hero-map" role="img" data-tl="mapAlt" aria-label="An example from Varu’s map: the nearest public shelter, 404 m away, 5 minutes on foot.">
       <picture class="map-pic">
-        <source media="(max-width: 699px) and (prefers-color-scheme: dark)" data-media="(max-width: 699px)" data-scheme="dark" type="image/webp" srcset="img/map-hero-m-dark-560.webp 560w, img/map-hero-m-dark-840.webp 840w" sizes="100vw">
-        <source media="(max-width: 699px) and (prefers-color-scheme: dark)" data-media="(max-width: 699px)" data-scheme="dark" type="image/jpeg" srcset="img/map-hero-m-dark-560.jpg 560w, img/map-hero-m-dark-840.jpg 840w" sizes="100vw">
-        <source media="(max-width: 699px)" data-media="(max-width: 699px)" data-scheme="light" type="image/webp" srcset="img/map-hero-m-light-560.webp 560w, img/map-hero-m-light-840.webp 840w" sizes="100vw">
-        <source media="(max-width: 699px)" data-media="(max-width: 699px)" data-scheme="light" type="image/jpeg" srcset="img/map-hero-m-light-560.jpg 560w, img/map-hero-m-light-840.jpg 840w" sizes="100vw">
-        <source media="(prefers-color-scheme: dark)" data-scheme="dark" type="image/webp" srcset="img/map-hero-dark-1120.webp 1120w, img/map-hero-dark-2240.webp 2240w" sizes="(min-width: 1120px) 1120px, 100vw">
-        <source media="(prefers-color-scheme: dark)" data-scheme="dark" type="image/jpeg" srcset="img/map-hero-dark-1120.jpg 1120w, img/map-hero-dark-2240.jpg 2240w" sizes="(min-width: 1120px) 1120px, 100vw">
-        <source data-scheme="light" type="image/webp" srcset="img/map-hero-light-1120.webp 1120w, img/map-hero-light-2240.webp 2240w" sizes="(min-width: 1120px) 1120px, 100vw">
-        <source data-scheme="light" type="image/jpeg" srcset="img/map-hero-light-1120.jpg 1120w, img/map-hero-light-2240.jpg 2240w" sizes="(min-width: 1120px) 1120px, 100vw">
-        <img class="map-img" src="img/map-hero-light-1120.jpg" srcset="img/map-hero-light-1120.jpg 1120w, img/map-hero-light-2240.jpg 2240w" sizes="(min-width: 1120px) 1120px, 100vw" width="1120" height="560" alt="" fetchpriority="high" decoding="async">
+        <source media="(max-width: 699px) and (prefers-color-scheme: dark)" data-media="(max-width: 699px)" data-scheme="dark" type="image/webp" srcset="@ROOT@img/map-hero-m-dark-560.webp 560w, @ROOT@img/map-hero-m-dark-840.webp 840w" sizes="100vw">
+        <source media="(max-width: 699px) and (prefers-color-scheme: dark)" data-media="(max-width: 699px)" data-scheme="dark" type="image/jpeg" srcset="@ROOT@img/map-hero-m-dark-560.jpg 560w, @ROOT@img/map-hero-m-dark-840.jpg 840w" sizes="100vw">
+        <source media="(max-width: 699px)" data-media="(max-width: 699px)" data-scheme="light" type="image/webp" srcset="@ROOT@img/map-hero-m-light-560.webp 560w, @ROOT@img/map-hero-m-light-840.webp 840w" sizes="100vw">
+        <source media="(max-width: 699px)" data-media="(max-width: 699px)" data-scheme="light" type="image/jpeg" srcset="@ROOT@img/map-hero-m-light-560.jpg 560w, @ROOT@img/map-hero-m-light-840.jpg 840w" sizes="100vw">
+        <source media="(prefers-color-scheme: dark)" data-scheme="dark" type="image/webp" srcset="@ROOT@img/map-hero-dark-1120.webp 1120w, @ROOT@img/map-hero-dark-2240.webp 2240w" sizes="(min-width: 1120px) 1120px, 100vw">
+        <source media="(prefers-color-scheme: dark)" data-scheme="dark" type="image/jpeg" srcset="@ROOT@img/map-hero-dark-1120.jpg 1120w, @ROOT@img/map-hero-dark-2240.jpg 2240w" sizes="(min-width: 1120px) 1120px, 100vw">
+        <source data-scheme="light" type="image/webp" srcset="@ROOT@img/map-hero-light-1120.webp 1120w, @ROOT@img/map-hero-light-2240.webp 2240w" sizes="(min-width: 1120px) 1120px, 100vw">
+        <source data-scheme="light" type="image/jpeg" srcset="@ROOT@img/map-hero-light-1120.jpg 1120w, @ROOT@img/map-hero-light-2240.jpg 2240w" sizes="(min-width: 1120px) 1120px, 100vw">
+        <img class="map-img" src="@ROOT@img/map-hero-light-1120.jpg" srcset="@ROOT@img/map-hero-light-1120.jpg 1120w, @ROOT@img/map-hero-light-2240.jpg 2240w" sizes="(min-width: 1120px) 1120px, 100vw" width="1120" height="560" alt="" fetchpriority="high" decoding="async">
       </picture>
       <div class="chip offline"><svg class="i" aria-hidden="true"><use href="#i-wifi-off"/></svg><span data-t="chip">No internet. Still works.</span></div>
       <div class="place-card" aria-hidden="true">
@@ -95,11 +102,11 @@
         <div class="tile-text"><h3 data-t="tMapTitle">Street map and directions</h3><p data-t="tMapBody">The whole country down to street level, with shelters, hospitals, pharmacies, water and fuel. On foot or by car.</p></div>
         <div class="tile-visual tile-map" aria-hidden="true">
           <picture class="map-pic">
-        <source media="(prefers-color-scheme: dark)" data-scheme="dark" type="image/webp" srcset="img/map-tile-dark-360.webp 360w, img/map-tile-dark-720.webp 720w" sizes="(min-width: 1180px) 360px, (min-width: 600px) 344px, 100vw">
-        <source media="(prefers-color-scheme: dark)" data-scheme="dark" type="image/jpeg" srcset="img/map-tile-dark-360.jpg 360w, img/map-tile-dark-720.jpg 720w" sizes="(min-width: 1180px) 360px, (min-width: 600px) 344px, 100vw">
-        <source data-scheme="light" type="image/webp" srcset="img/map-tile-light-360.webp 360w, img/map-tile-light-720.webp 720w" sizes="(min-width: 1180px) 360px, (min-width: 600px) 344px, 100vw">
-        <source data-scheme="light" type="image/jpeg" srcset="img/map-tile-light-360.jpg 360w, img/map-tile-light-720.jpg 720w" sizes="(min-width: 1180px) 360px, (min-width: 600px) 344px, 100vw">
-        <img class="map-img" src="img/map-tile-light-360.jpg" srcset="img/map-tile-light-360.jpg 360w, img/map-tile-light-720.jpg 720w" sizes="(min-width: 1180px) 360px, (min-width: 600px) 344px, 100vw" width="360" height="280" alt="" loading="lazy" decoding="async">
+        <source media="(prefers-color-scheme: dark)" data-scheme="dark" type="image/webp" srcset="@ROOT@img/map-tile-dark-360.webp 360w, @ROOT@img/map-tile-dark-720.webp 720w" sizes="(min-width: 1180px) 360px, (min-width: 600px) 344px, 100vw">
+        <source media="(prefers-color-scheme: dark)" data-scheme="dark" type="image/jpeg" srcset="@ROOT@img/map-tile-dark-360.jpg 360w, @ROOT@img/map-tile-dark-720.jpg 720w" sizes="(min-width: 1180px) 360px, (min-width: 600px) 344px, 100vw">
+        <source data-scheme="light" type="image/webp" srcset="@ROOT@img/map-tile-light-360.webp 360w, @ROOT@img/map-tile-light-720.webp 720w" sizes="(min-width: 1180px) 360px, (min-width: 600px) 344px, 100vw">
+        <source data-scheme="light" type="image/jpeg" srcset="@ROOT@img/map-tile-light-360.jpg 360w, @ROOT@img/map-tile-light-720.jpg 720w" sizes="(min-width: 1180px) 360px, (min-width: 600px) 344px, 100vw">
+        <img class="map-img" src="@ROOT@img/map-tile-light-360.jpg" srcset="@ROOT@img/map-tile-light-360.jpg 360w, @ROOT@img/map-tile-light-720.jpg 720w" sizes="(min-width: 1180px) 360px, (min-width: 600px) 344px, 100vw" width="360" height="280" alt="" loading="lazy" decoding="async">
       </picture>
           <div class="chip chip-small"><p class="chip-eyebrow" data-t="nearest">Nearest shelter</p><p class="chip-name">Kunstigalerii kelder</p><p class="chip-meta num" data-t="chipMeta">404&nbsp;m · 5 min on foot</p></div>
         </div>
@@ -107,15 +114,15 @@
       <article class="tile">
         <div class="tile-text"><h3 data-t="tLibTitle">Library</h3><p data-t="tLibBody">Wikipedia in your country’s language and a medical encyclopedia, searchable without a connection. In the apps and on USB sticks.</p></div>
         <picture class="tile-visual">
-          <source type="image/webp" srcset="img/books-640.webp 640w, img/books-1264.webp 1264w" sizes="(min-width: 1180px) 360px, (min-width: 600px) 344px, 100vw">
-          <img class="photo photo-books" src="img/books-640.jpg" srcset="img/books-640.jpg 640w, img/books-1264.jpg 1264w" sizes="(min-width: 1180px) 360px, (min-width: 600px) 344px, 100vw" width="1264" height="842" loading="lazy" decoding="async" alt="Three reference books stacked on a leather chair: a survival guide, Wikipedia and WikiMed." data-ta="altBooks">
+          <source type="image/webp" srcset="@ROOT@img/books-640.webp 640w, @ROOT@img/books-1264.webp 1264w" sizes="(min-width: 1180px) 360px, (min-width: 600px) 344px, 100vw">
+          <img class="photo photo-books" src="@ROOT@img/books-640.jpg" srcset="@ROOT@img/books-640.jpg 640w, @ROOT@img/books-1264.jpg 1264w" sizes="(min-width: 1180px) 360px, (min-width: 600px) 344px, 100vw" width="1264" height="842" loading="lazy" decoding="async" alt="Three reference books stacked on a leather chair: a survival guide, Wikipedia and WikiMed." data-ta="altBooks">
         </picture>
       </article>
       <article class="tile">
         <div class="tile-text"><h3 data-t="tGuideTitle">Emergency guide</h3><p data-t="tGuideBody">What to do in a power cut, a siren, a flood or a fire and more, the radio stations to tune to, supplies to keep and your own family plan.</p></div>
         <picture class="tile-visual">
-          <source type="image/webp" srcset="img/fridge-640.webp 640w, img/fridge-1086.webp 1086w" sizes="(min-width: 1180px) 360px, (min-width: 600px) 344px, 100vw">
-          <img class="photo photo-fridge" src="img/fridge-640.jpg" srcset="img/fridge-640.jpg 640w, img/fridge-1086.jpg 1086w" sizes="(min-width: 1180px) 360px, (min-width: 600px) 344px, 100vw" width="1086" height="1448" loading="lazy" decoding="async" alt="A printed family emergency plan held on a fridge door by a magnet." data-ta="altFridge">
+          <source type="image/webp" srcset="@ROOT@img/fridge-640.webp 640w, @ROOT@img/fridge-1086.webp 1086w" sizes="(min-width: 1180px) 360px, (min-width: 600px) 344px, 100vw">
+          <img class="photo photo-fridge" src="@ROOT@img/fridge-640.jpg" srcset="@ROOT@img/fridge-640.jpg 640w, @ROOT@img/fridge-1086.jpg 1086w" sizes="(min-width: 1180px) 360px, (min-width: 600px) 344px, 100vw" width="1086" height="1448" loading="lazy" decoding="async" alt="A printed family emergency plan held on a fridge door by a magnet." data-ta="altFridge">
         </picture>
       </article>
     </div>
@@ -180,7 +187,7 @@
           <section class="dl-card" aria-labelledby="h-ios">
             <h3 id="h-ios"><svg class="i" aria-hidden="true"><use href="#i-smartphone"/></svg><span data-t="iosTitle">iPhone, iPad, any browser</span></h3>
             <p class="card-note card-note-lg" data-t="iosBody">Install Varu into the browser and add it to the Home Screen. Maps, directions and the guide work offline; the library is too large for a browser for now.</p>
-            <a class="link link-sm-text" href="install/"><span data-t="installBrowser">Install in this browser</span><svg class="i" aria-hidden="true"><use href="#i-chevron-right"/></svg></a>
+            <a class="link link-sm-text" href="@ROOT@install/"><span data-t="installBrowser">Install in this browser</span><svg class="i" aria-hidden="true"><use href="#i-chevron-right"/></svg></a>
           </section>
         </div>
       </div>
@@ -194,13 +201,25 @@
       <p class="usb-body" data-t="usbBody">The desktop app can write Varu to a USB stick, the library included. Give it to a parent, a neighbour or the village hall.</p>
     </div>
     <picture class="usb-photo">
-      <source type="image/webp" srcset="img/usb-500.webp 500w, img/usb-1000.webp 1000w" sizes="(min-width: 1180px) 500px, (min-width: 600px) 688px, 100vw">
-      <img src="img/usb-500.jpg" srcset="img/usb-500.jpg 500w, img/usb-1000.jpg 1000w" sizes="(min-width: 1180px) 500px, (min-width: 600px) 688px, 100vw" width="1000" height="749" loading="lazy" decoding="async" alt="A USB stick marked Varu on a wooden surface." data-ta="altUsb">
+      <source type="image/webp" srcset="@ROOT@img/usb-500.webp 500w, @ROOT@img/usb-1000.webp 1000w" sizes="(min-width: 1180px) 500px, (min-width: 600px) 688px, 100vw">
+      <img src="@ROOT@img/usb-500.jpg" srcset="@ROOT@img/usb-500.jpg 500w, @ROOT@img/usb-1000.jpg 1000w" sizes="(min-width: 1180px) 500px, (min-width: 600px) 688px, 100vw" width="1000" height="749" loading="lazy" decoding="async" alt="A USB stick marked Varu on a wooden surface." data-ta="altUsb">
     </picture>
+  </section>
+
+  <section class="faq wrap" id="faq" aria-labelledby="faq-title">
+    <h2 id="faq-title" data-t="faqTitle">Questions and answers</h2>
+    <div class="faq-list">
+      <div class="faq-item"><h3 data-t="faq1q">What is Varu?</h3><p data-t="faq1a">Varu is a free, open source map and emergency guide that works without the internet. It keeps maps, shelters, directions, a library and emergency guidance on your computer or phone.</p></div>
+      <div class="faq-item"><h3 data-t="faq2q">Does Varu work without the internet?</h3><p data-t="faq2a">Yes. The internet is needed only once, to download. After that the maps, shelters, directions and the emergency guide work offline.</p></div>
+      <div class="faq-item"><h3 data-t="faq3q">Is Varu free?</h3><p data-t="faq3a">Yes. Varu is free and open source. It has no ads or accounts and doesn’t track you.</p></div>
+      <div class="faq-item"><h3 data-t="faq4q">Which countries does Varu cover?</h3><p data-t="faq4a">Estonia, Latvia, Lithuania and Finland. Each country includes its map, places and directions, and you can choose more than one.</p></div>
+      <div class="faq-item"><h3 data-t="faq5q">Which devices does Varu run on?</h3><p data-t="faq5a">There are apps for Mac, Windows, Linux and Android, including Raspberry Pi 4 and 5. On an iPhone, iPad or any browser you can install Varu in the browser and add it to the Home Screen.</p></div>
+      <div class="faq-item"><h3 data-t="faq6q">Where do the maps and shelter data come from?</h3><p data-t="faq6a">Map data is from OpenStreetMap contributors, with the basemap by Protomaps. Public shelters come from the official lists of Estonia, Latvia and Lithuania. Finland has no national list, so Varu has the public shelters of Helsinki and Kauniainen.</p></div>
+    </div>
   </section>
 </main>
 <!--@FOOTER@-->
-<script src="site.js"></script>
-<script src="landing.js"></script>
+<script src="@ROOT@site.js"></script>
+<script src="@ROOT@landing.js"></script>
 </body>
 </html>

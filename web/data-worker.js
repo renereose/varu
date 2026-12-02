@@ -1,7 +1,7 @@
 // Serves the web app's country data from the R2 bucket that web/publish.sh
 // fills: GET and HEAD, whole or a byte range, readable by the web app's
 // pages (and a local test server). Deployed by web/publish.sh.
-const allowed = (origin) => origin === "https://renereose.github.io" || /^http:\/\/(127\.0\.0\.1|localhost):\d+$/.test(origin ?? "");
+const allowed = (origin) => ["https://varuapp.eu", "https://www.varuapp.eu", "https://renereose.github.io"].includes(origin) || /^http:\/\/(127\.0\.0\.1|localhost):\d+$/.test(origin ?? "");
 
 export default {
   async fetch(request, env) {

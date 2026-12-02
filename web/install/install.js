@@ -599,7 +599,7 @@ async function main() {
   });
   if (!supported) {
     showNotice("triangle-alert", "unsupportedTitle", "unsupported", () => [
-      button(t("tryOnlineInstead"), { primary: true, href: up("live/") }), linkRow(t("otherWays"), up("#download"))]);
+      button(t("tryOnlineInstead"), { primary: true, href: up("live/") }), linkRow(t("otherWays"), VaruSite.home("#download"))]);
     return;
   }
   navigator.serviceWorker.register(up("sw.js"), { scope: ROOT.href }).catch(() => {});

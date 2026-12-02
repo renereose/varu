@@ -1642,6 +1642,11 @@ export function currentLanguage(manifest) {
   return offered.includes(browser) ? browser : offered[0];
 }
 
+/** The website's page in this language (it has English, Estonian, Latvian, Lithuanian and Finnish), at a part of the page. */
+export function siteUrl(lang, hash) {
+  return `https://varuapp.eu/${["et", "lv", "lt", "fi"].includes(lang) ? `${lang}/` : ""}${hash}`;
+}
+
 export function setLanguage(code) {
   setPref("lang", code);
 }
