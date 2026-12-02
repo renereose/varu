@@ -14,7 +14,7 @@
 /* Page */
 /* The page is drawn by install.js: leave room for it, so the footer stays put. */
 main { min-height: max(900px, 85dvh); }
-.center-note { padding: 160px 0; text-align: center; color: var(--text-secondary); }
+.center-note { padding: 160px 0; text-align: center; color: var(--text-secondary); font: inherit; } /* the h1 while loading */
 .layout { display: grid; grid-template-columns: minmax(0, 1fr) 360px; align-items: start; gap: 64px; padding-block: 72px 140px; }
 .layout.alone { grid-template-columns: minmax(0, 1fr); }
 .content { display: flex; flex-direction: column; gap: 40px; min-width: 0; }
