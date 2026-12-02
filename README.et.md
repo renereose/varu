@@ -309,8 +309,9 @@ valitud olukord avaneb selle kõrval; telefonis on need kaartidena ja 112 on
 - **Kodune varu**: kontrollnimekiri, et nädal aega ise hakkama saada.
   Linnukesed jäävad sellesse seadmesse.
 - **Minu plaan**: kontaktid, kokkusaamiskohad, kus on dokumendid ja ravimid.
-  Jääb ainult sellesse seadmesse: vajuta **Prindi minu plaan** ja hoia ka
-  paberkoopiat. Väljaprindil on ka raadiosagedused ja varude nimekiri.
+  Jääb ainult sellesse seadmesse: vajuta **Prindi** ja hoia ka
+  paberkoopiat. Leht näitab lehte täpselt nii, nagu see prinditakse, koos
+  raadios valitud saatjatega.
 
 Kui seadmes on mitu riiki, on igal oma juhend: juhendi lehel valib lüliti
 **Riik**, millise riigi juhendit näed.
