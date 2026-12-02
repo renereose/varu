@@ -266,7 +266,7 @@
 .radio-tile.is-lead { flex: 3 1 0; background: var(--green-fill); color: var(--text-on-accent); }
 .radio-tile p { margin: 0; }
 .rt-label { color: var(--text-secondary); font-size: var(--size-body); font-weight: var(--weight-semibold); }
-.is-lead .rt-label { color: color-mix(in srgb, var(--text-on-accent) 85%, transparent); }
+.is-lead .rt-label { color: var(--text-on-accent); }
 .rt-freq { display: flex; align-items: baseline; gap: var(--space-3); margin: var(--space-2) 0 var(--space-1); font-family: var(--font-heading); font-weight: var(--weight-semibold); }
 .rt-freq .num { font-size: 128px; line-height: 1.05; letter-spacing: -4px; }
 .rt-unit { color: var(--text-secondary); font-size: 32px; letter-spacing: -0.5px; }
@@ -301,6 +301,7 @@
 .r-area { color: var(--text-secondary); }
 .r-mhz { font-weight: var(--weight-semibold); text-align: right; }
 .r-row[aria-pressed="true"] { background: var(--green-tint); }
+.r-row[aria-pressed="true"] .r-area { color: var(--text-primary); }
 .r-row[aria-pressed="true"] .r-place { font-weight: var(--weight-semibold); }
 .r-row[aria-pressed="true"] .r-mhz { color: var(--green-text); }
 @media (hover: hover) { .r-row[aria-pressed="false"]:hover { background: var(--fill-control); } }

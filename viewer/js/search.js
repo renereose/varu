@@ -145,7 +145,6 @@ export function setUpSearch(map, { manifest, lang, base, routing }) {
     }));
     if (!hits.length && searching) list.append(Object.assign(document.createElement("li"), { className: "empty", textContent: searching }));
     list.hidden = !list.children.length;
-    input.setAttribute("aria-expanded", String(!list.hidden));
   }
 
   function choose(hit) {

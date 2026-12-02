@@ -230,7 +230,7 @@ function viewInclude() {
 
 // "Your Varu", beside the steps on a wide screen.
 function summaryCard({ facts, sizeLabel, sizeValue, fill, full, freeText, warnFree, button: action, keep, note }) {
-  const fact = ([glyph, label, value]) => el("div", { className: "fact" }, icon(glyph), el("div", {}, el("dt", { textContent: label }), el("dd", { textContent: value })));
+  const fact = ([glyph, label, value]) => el("div", { className: "fact" }, el("dt", {}, icon(glyph), label), el("dd", { textContent: value }));
   return [
     el("h2", { id: "summary-title", textContent: t("yourVaru") }),
     el("dl", { className: "facts" }, ...facts.map(fact)),
@@ -432,6 +432,7 @@ function render(focus = false) {
   asideBox.replaceChildren(...(view.aside ?? []).filter(Boolean));
   $("layout").classList.toggle("alone", !view.aside);
   bar.hidden = !view.bar;
+  bar.setAttribute("aria-label", t("yourVaru"));
   bar.replaceChildren(...(view.bar ?? []).filter(Boolean));
   view.after?.();
   if (focus) $("h1")?.focus();

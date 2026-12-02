@@ -21,8 +21,8 @@ main { min-height: max(900px, 85dvh); }
 .summary { position: sticky; top: 76px; display: flex; flex-direction: column; gap: 20px; padding: 28px; border-radius: var(--radius-card); background: var(--fill-tile); }
 .summary h2 { font-size: 24px; line-height: 1.2; letter-spacing: -0.4px; }
 .facts { display: flex; flex-direction: column; gap: 14px; }
-.fact { display: flex; gap: 8px; }
-.fact .i { width: 16px; height: 16px; margin-top: 2px; color: var(--text-secondary); }
+.fact { position: relative; padding-left: 24px; }
+.fact .i { position: absolute; left: 0; top: 2px; width: 16px; height: 16px; color: var(--text-secondary); }
 .fact dt { color: var(--text-secondary); font-size: 13px; line-height: 18px; }
 .fact dd { font-size: 15px; font-weight: var(--weight-semibold); line-height: 20px; }
 .summary hr { width: 100%; height: 1px; margin: 0; border: 0; background: var(--separator); }
