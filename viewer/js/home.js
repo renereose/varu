@@ -85,7 +85,7 @@ $("doc-list").replaceChildren(...docs.map((doc) => {
   return el("li", {}, link);
 }));
 
-// ---------- Sharing and the footer ----------
+// ---------- Sharing ----------
 
 $("lan-note").hidden = !(status.lan && status.remote);
 // In the Android app, the installer to update or add to what is on the phone.
@@ -94,7 +94,3 @@ $("downloads").addEventListener("click", () => window.VaruAndroid.downloads());
 // Open on a wide screen; on a phone it is one tap away.
 $("share").open = window.matchMedia("(min-width: 720px)").matches;
 initShare(status, () => lang)();
-
-$("attribution").replaceChildren(...(manifest.attribution ?? []).map((line) => el("li", { textContent: line })));
-$("version").textContent = [status.version && `Varu ${status.version}`,
-  manifest.built && `${t(lang, "built")} ${date(manifest.built, "short")}`].filter(Boolean).join(" · ");

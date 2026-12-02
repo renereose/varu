@@ -5,30 +5,44 @@
   <base href="/">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Varu – map</title>
+  <meta name="theme-color" content="#FBFBFD" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#161617" media="(prefers-color-scheme: dark)">
   <script src="js/theme.js"></script>
+  <link rel="preload" href="fonts/Inter.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/InterTight-SemiBold.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="vendor/maplibre-gl.css">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%230b5d4b' d='M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/tokens.css">
   <link rel="stylesheet" href="css/app.css">
 </head>
 <body class="map-page">
-  <header class="topbar">
-    <div class="topbar-row">
-      <a class="brand" href="./"><span class="logo"><svg data-icon="pin"></svg></span><strong>Varu</strong><span class="region" id="region"></span></a>
-      <nav class="topnav" aria-label="Varu">
-        <a href="./" data-i18n="navHome">Home</a>
-        <a href="map.html" aria-current="page" data-needs="map" data-i18n="navMap">Map</a>
-        <a href="library/" data-needs="library" data-i18n="library">Library</a>
-        <a href="ready.html" data-i18n="guideTitle">Emergency guide</a>
-      </nav>
-      <div class="topbar-end">
-        <span class="offline-badge" data-i18n="offlineReady">Offline ready</span>
-        <div class="langs" id="langs" role="group"></div>
-        <div class="theme-switch" role="group" data-i18n-label="theme">
-          <button type="button" data-theme-choice="system" data-i18n-label="themeSystem"><svg data-icon="monitor"></svg></button>
-          <button type="button" data-theme-choice="light" data-i18n-label="themeLight"><svg data-icon="sun"></svg></button>
-          <button type="button" data-theme-choice="dark" data-i18n-label="themeDark"><svg data-icon="moon"></svg></button>
+  <header class="site-header">
+    <div class="gnav">
+      <div class="gnav-row">
+        <a class="brand" href="./"><span class="logo"><svg data-icon="pin"></svg></span><strong>Varu</strong><span class="region"></span></a>
+        <nav class="gnav-links" aria-label="Varu">
+          <a href="map.html" aria-current="page" data-needs="map" data-i18n="navMap">Map</a>
+          <a href="library/" data-needs="library" data-i18n="library">Library</a>
+          <a href="ready.html" data-i18n="guideTitle">Emergency guide</a>
+          <a href="ready.html#plan" data-i18n="navMyPlan">My plan</a>
+          <a href="./#share" data-share data-i18n="navShare">Share</a>
+        </nav>
+        <div class="gnav-tools">
+          <a class="icon-btn search-link" href="library/" data-needs="library" data-i18n-label="searchLibrary"><svg data-icon="search"></svg></a>
+          <div class="langs" id="langs" role="group" data-i18n-label="language"></div>
+          <button type="button" class="icon-btn theme-btn" data-theme-cycle><svg data-icon="contrast"></svg></button>
+          <a class="call112" href="tel:112" data-i18n-label="call112"><svg data-icon="phone"></svg><span class="long" data-i18n="call112">Call 112</span><span class="short">112</span></a>
         </div>
-        <button type="button" class="theme-toggle" id="theme-toggle"></button>
+      </div>
+    </div>
+    <div class="local-bar">
+      <div class="local-row">
+        <p class="local-title"></p>
+        <div class="local-actions">
+          <p class="local-status"></p>
+          <span class="offline-badge" hidden></span>
+          <a class="call112" href="tel:112" data-i18n-label="call112"><svg data-icon="phone"></svg><span class="long" data-i18n="call112">Call 112</span><span class="short">112</span></a>
+        </div>
       </div>
     </div>
   </header>
@@ -97,8 +111,8 @@
   <nav class="tabbar" aria-label="Varu">
     <a href="./"><svg data-icon="house"></svg><span data-i18n="navHome">Home</span></a>
     <a href="map.html" aria-current="page" data-needs="map"><svg data-icon="map"></svg><span data-i18n="navMap">Map</span></a>
-    <a href="library/" data-needs="library"><svg data-icon="book-open"></svg><span data-i18n="library">Library</span></a>
-    <a href="ready.html"><svg data-icon="life-buoy"></svg><span data-i18n="guideShort">Guide</span></a>
+    <a href="library/" data-needs="library"><svg data-icon="library-big"></svg><span data-i18n="library">Library</span></a>
+    <a href="ready.html"><svg data-icon="briefcase-medical"></svg><span data-i18n="guideShort">Guide</span></a>
   </nav>
 
   <script>
