@@ -155,9 +155,8 @@ public class MainActivity extends Activity {
     /** The status and navigation bars in the colour of the page's own bars. */
     private void bars(boolean dark) {
         Window window = getWindow();
-        int color = dark ? 0xFF1A211E : 0xFFFFFDF8; // --surface
-        window.setStatusBarColor(color);
-        window.setNavigationBarColor(color);
+        window.setStatusBarColor(dark ? 0xFF161617 : 0xFFFBFBFD); // --bar-nav
+        window.setNavigationBarColor(dark ? 0xFF161617 : 0xFFF9F9F9); // --bar-tab
         int light = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
                 | (Build.VERSION.SDK_INT >= 26 ? View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR : 0);
         window.getDecorView().setSystemUiVisibility(dark ? 0 : light);
