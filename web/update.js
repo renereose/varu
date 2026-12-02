@@ -176,7 +176,7 @@
     try { if (sessionStorage.getItem("varu.liveClosed")) return; } catch { /* private mode */ }
     show(t("live"), [
       [t("close"), false, () => { hide(); try { sessionStorage.setItem("varu.liveClosed", "1"); } catch { /* private mode */ } }],
-      [t("install"), true, () => { location.href = `${scope}?region=${encodeURIComponent(region)}`; }],
+      [t("install"), true, () => { location.href = `${scope}install/?region=${encodeURIComponent(region)}`; }],
     ]);
   }
 

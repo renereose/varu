@@ -1,0 +1,115 @@
+// What the website and the web installer share: the language (chosen here or
+// in the app, else the browser's, else English), the appearance, the global
+// navigation and the footer. Pages read VaruSite.lang and ask to be told when
+// it changes.
+"use strict";
+
+const SITE_STRINGS = {
+  en: {
+    language: "Language", menu: "Menu", skip: "Skip to the content",
+    navInside: "What’s inside", navCountries: "Countries", navDownload: "Download", navOnline: "Try it online", navGitHub: "GitHub",
+    privacy: "Varu doesn’t track you and has no ads or accounts. It sends nothing anywhere. This site keeps only your language and appearance on this device.",
+    legal: "Varu is free and open source, an independent project not connected to any government or rescue service. Map data © OpenStreetMap contributors · Protomaps. Guidance from kriis.ee and national emergency authorities. In a life-threatening emergency, call",
+    latest: "Latest release {v} · ", appearance: "Appearance", themeSystem: "System", themeLight: "Light", themeDark: "Dark",
+  },
+  et: {
+    language: "Keel", menu: "Menüü", skip: "Liigu sisu juurde",
+    navInside: "Mis on sees", navCountries: "Riigid", navDownload: "Laadi alla", navOnline: "Proovi veebis", navGitHub: "GitHub",
+    privacy: "Varu ei jälgi sind ning selles pole reklaami ega kontosid. See ei saada kuhugi midagi. See sait jätab sinu seadmesse meelde ainult keele ja välimuse.",
+    legal: "Varu on vaba ja avatud lähtekoodiga sõltumatu projekt, mis ei ole seotud ühegi valitsuse ega päästeteenistusega. Kaardiandmed © OpenStreetMapi kaastöölised · Protomaps. Juhised: kriis.ee ja riiklikud hädaabiasutused. Eluohtlikus hädaolukorras helista",
+    latest: "Viimane versioon {v} · ", appearance: "Välimus", themeSystem: "Süsteemi oma", themeLight: "Hele", themeDark: "Tume",
+  },
+  lv: {
+    language: "Valoda", menu: "Izvēlne", skip: "Pāriet uz saturu",
+    navInside: "Kas ir iekšā", navCountries: "Valstis", navDownload: "Lejupielādēt", navOnline: "Izmēģināt tiešsaistē", navGitHub: "GitHub",
+    privacy: "Varu jūs neseko, tajā nav reklāmu un kontu. Tas neko nekur nesūta. Šī vietne šajā ierīcē saglabā tikai jūsu valodu un izskatu.",
+    legal: "Varu ir bezmaksas projekts ar atvērtu pirmkodu, neatkarīgs un nesaistīts ne ar vienu valdību vai glābšanas dienestu. Kartes dati © OpenStreetMap contributors · Protomaps. Norādījumi: kriis.ee un valstu ārkārtas situāciju iestādes. Dzīvībai bīstamā situācijā zvaniet",
+    latest: "Jaunākā versija {v} · ", appearance: "Izskats", themeSystem: "Kā sistēmā", themeLight: "Gaišs", themeDark: "Tumšs",
+  },
+  lt: {
+    language: "Kalba", menu: "Meniu", skip: "Pereiti prie turinio",
+    navInside: "Kas viduje", navCountries: "Šalys", navDownload: "Atsisiųsti", navOnline: "Išbandyti internete", navGitHub: "GitHub",
+    privacy: "Varu jūsų nestebi, neturi reklamos ir paskyrų. Ji niekur nieko nesiunčia. Ši svetainė šiame įrenginyje išsaugo tik jūsų kalbą ir išvaizdą.",
+    legal: "Varu yra nemokamas atviro kodo nepriklausomas projektas, nesusijęs su jokia vyriausybe ar gelbėjimo tarnyba. Žemėlapio duomenys © OpenStreetMap contributors · Protomaps. Nurodymai: kriis.ee ir šalių ekstremaliųjų situacijų institucijos. Pavojaus gyvybei atveju skambinkite",
+    latest: "Naujausia versija {v} · ", appearance: "Išvaizda", themeSystem: "Kaip sistemoje", themeLight: "Šviesi", themeDark: "Tamsi",
+  },
+  fi: {
+    language: "Kieli", menu: "Valikko", skip: "Siirry sisältöön",
+    navInside: "Mitä sisältää", navCountries: "Maat", navDownload: "Lataa", navOnline: "Kokeile verkossa", navGitHub: "GitHub",
+    privacy: "Varu ei seuraa sinua, eikä siinä ole mainoksia tai tilejä. Se ei lähetä mitään minnekään. Tämä sivusto muistaa tällä laitteella vain kielesi ja ulkoasusi.",
+    legal: "Varu on ilmainen ja avoimen lähdekoodin riippumaton hanke, joka ei liity mihinkään hallitukseen tai pelastuslaitokseen. Karttatiedot © OpenStreetMap contributors · Protomaps. Ohjeet: kriis.ee ja kansalliset hätäviranomaiset. Hengenvaarallisessa hätätilanteessa soita",
+    latest: "Uusin versio {v} · ", appearance: "Ulkoasu", themeSystem: "Järjestelmän", themeLight: "Vaalea", themeDark: "Tumma",
+  },
+};
+const LANG_NAMES = { en: "English", et: "Eesti", lv: "Latviešu", lt: "Lietuvių", fi: "Suomi" };
+
+const VaruSite = (() => {
+  const root = document.documentElement;
+  const listeners = [];
+
+  // Settings kept on this device, shared with the app (viewer/js/common.js).
+  const pref = (name) => {
+    const cookie = document.cookie.match(new RegExp(`(?:^|; )varu_${name}=([^;]*)`));
+    if (cookie) return decodeURIComponent(cookie[1]);
+    try { return localStorage.getItem(`varu.${name}`); } catch { return null; }
+  };
+  const setPref = (name, value) => {
+    document.cookie = `varu_${name}=${encodeURIComponent(value)}; max-age=315360000; path=/; SameSite=Lax`;
+    try { localStorage.setItem(`varu.${name}`, value); } catch { /* private mode */ }
+  };
+  // The browser's languages: the first of them a page has strings for.
+  const spoken = (navigator.languages?.length ? navigator.languages : [navigator.language ?? ""]).map((l) => l.slice(0, 2));
+  let lang = [pref("lang"), ...spoken].find((code) => SITE_STRINGS[code]) ?? "en";
+  const s = (key, vars = {}) => SITE_STRINGS[lang][key].replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? "");
+
+  const $ = (id) => document.getElementById(id);
+  const isDark = () => (root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches);
+
+  function draw() {
+    root.lang = lang;
+    for (const node of document.querySelectorAll("[data-s]")) node.textContent = s(node.dataset.s);
+    for (const node of document.querySelectorAll("[data-sl]")) node.setAttribute("aria-label", s(node.dataset.sl));
+    const select = $("lang-select");
+    select.replaceChildren(...Object.keys(LANG_NAMES).map((code) => Object.assign(document.createElement("option"), { value: code, textContent: code.toUpperCase(), selected: code === lang })));
+    $("foot-langs").replaceChildren(...Object.entries(LANG_NAMES).map(([code, name]) => {
+      const b = Object.assign(document.createElement("button"), { type: "button", textContent: name, lang: code });
+      b.setAttribute("aria-pressed", String(code === lang));
+      b.addEventListener("click", () => choose(code));
+      return b;
+    }));
+    const release = root.dataset.release;
+    $("foot-release").textContent = release ? s("latest", { v: release }) : "";
+    $("theme-select").value = root.dataset.theme ?? "system";
+  }
+  function choose(code) {
+    lang = code;
+    setPref("lang", code);
+    draw();
+    for (const fn of listeners) fn();
+  }
+  $("lang-select").addEventListener("change", (e) => choose(e.target.value));
+  $("theme-select").addEventListener("change", (e) => {
+    const theme = e.target.value;
+    setPref("theme", theme);
+    if (theme === "light" || theme === "dark") root.dataset.theme = theme; else delete root.dataset.theme;
+  });
+  const menu = $("menu-btn");
+  menu.addEventListener("click", () => {
+    const open = menu.getAttribute("aria-expanded") !== "true";
+    menu.setAttribute("aria-expanded", String(open));
+    $("gnav-links").classList.toggle("open", open);
+    menu.firstElementChild.firstElementChild.setAttribute("href", open ? "#i-x" : "#i-menu");
+  });
+  $("gnav-links").addEventListener("click", () => {
+    menu.setAttribute("aria-expanded", "false");
+    $("gnav-links").classList.remove("open");
+    menu.firstElementChild.firstElementChild.setAttribute("href", "#i-menu");
+  });
+  draw();
+
+  return {
+    get lang() { return lang; },
+    pref, setPref, spoken, isDark,
+    onLang: (fn) => listeners.push(fn),
+  };
+})();

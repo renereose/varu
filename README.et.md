@@ -230,7 +230,8 @@ riigil on oma aadress:
 korraga üht riiki. See vajab kogu aeg internetti; paigalda see, et see
 töötaks ka ilma.
 
-1. Ava **[renereose.github.io/varu](https://renereose.github.io/varu/)**.
+1. Ava **[renereose.github.io/varu/install](https://renereose.github.io/varu/install/)**
+   (või vali [veebilehel](https://renereose.github.io/varu/) **Kasuta brauseris**).
    - **iPhone või iPad:** puuduta Safaris kõigepealt **Jaga → Lisa
      avakuvale**, siis ava Varu avakuvalt ja jätka seal. Safari hoiab
      avakuvarakenduse andmeid brauserist eraldi.

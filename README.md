@@ -231,7 +231,8 @@ Estonia; each country has its own address:
 country at a time. It needs the internet the whole time; install it to keep
 it working without.
 
-1. Open **[renereose.github.io/varu](https://renereose.github.io/varu/)**.
+1. Open **[renereose.github.io/varu/install](https://renereose.github.io/varu/install/)**
+   (or choose **Use it in the browser** on the [website](https://renereose.github.io/varu/)).
    - **iPhone or iPad:** in Safari, first tap **Share → Add to Home Screen**,
      then open Varu from the Home Screen and continue there. Safari keeps a
      Home Screen app's storage separate from the browser's.
