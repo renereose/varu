@@ -59,6 +59,7 @@ const fail = () => {
 };
 const once = () => {
   // Reload once; if this page comes back right away, Varu did not take over.
+  // (A page Varu serves clears the mark, so a hard reload, which skips Varu, starts afresh.)
   try {
     if (Date.now() - Number(sessionStorage.getItem("varu.liveStart")) < 10000) return fail();
     sessionStorage.setItem("varu.liveStart", String(Date.now()));

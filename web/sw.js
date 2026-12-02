@@ -176,7 +176,7 @@ async function app(request, url, region) {
   if (body && type.startsWith("text/html")) {
     // The pages are written for a drive's root; here they live under app/ (or live/<region>/).
     body = new TextDecoder().decode(body).replace('<base href="/">', LIVE
-      ? `<base href="${APP}"><script>document.documentElement.dataset.live = ""</script><script src="${SITE}update.js" data-scope="${SITE}" data-live="${region}" defer></script>`
+      ? `<base href="${APP}"><script>document.documentElement.dataset.live = ""; try { sessionStorage.removeItem("varu.liveStart") } catch {}</script><script src="${SITE}update.js" data-scope="${SITE}" data-live="${region}" defer></script>`
       : `<base href="${APP}"><link rel="manifest" href="${scope}manifest.webmanifest">` +
         `<link rel="apple-touch-icon" href="${scope}apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes">` +
         `<script src="${scope}update.js" data-scope="${scope}" defer></script>`);
