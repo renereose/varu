@@ -6,7 +6,7 @@ import { icon } from "./icons.js";
 import { createSwitch, inlineError, setBusy } from "./ui.js";
 
 // "Get Varu for a computer": a plain link to the website, which needs the internet.
-const DOWNLOAD_URL = "https://renereose.github.io/varu/#download";
+const DOWNLOAD_URL = "https://varuapp.eu/#download";
 
 // "192.168.1.23:8480", as people type it; the code and the copy button keep the full link.
 const bare = (address) => address.replace(/^https?:\/\//, "");

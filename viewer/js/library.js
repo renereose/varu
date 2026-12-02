@@ -306,11 +306,11 @@ function showNone() {
 
   const cta = $("none-cta");
   if (web) {
-    cta.href = "https://renereose.github.io/varu/#download";
+    cta.href = "https://varuapp.eu/#download";
     cta.textContent = t(lang, "libGetApp");
     cta.hidden = false;
     const link = $("none-link");
-    link.href = "https://renereose.github.io/varu/#usb";
+    link.href = "https://varuapp.eu/#usb";
     link.querySelector("span").textContent = t(lang, "libUsb");
     link.hidden = false;
   } else {

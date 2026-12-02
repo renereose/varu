@@ -18,7 +18,7 @@
   &nbsp;·&nbsp; <a href="#-tee-perele-varu-mälupulk">Tee mälupulk</a>
   &nbsp;·&nbsp; <a href="#-paigalda-android-telefoni">Android-telefon</a>
   &nbsp;·&nbsp; <a href="#-paigalda-brauserist">iPhone / brauser</a>
-  &nbsp;·&nbsp; <a href="https://renereose.github.io/varu/live/">Proovi veebis</a>
+  &nbsp;·&nbsp; <a href="https://varuapp.eu/live/">Proovi veebis</a>
   &nbsp;·&nbsp; <a href="#-küsimused-ja-mured">Abi</a>
 </p>
 
@@ -220,18 +220,18 @@ Et hiljem telefonis olevat muuta või uuendada, puuduta avalehel **Uuenda kaarte
 iPhone'ile ja iPadile, millele App Store'is Varut pole, ja kõigile, kes ei
 taha midagi paigaldada. Varu töötab brauseris ja hoiab oma andmeid seal.
 
-Enne paigaldamist ringi vaatamiseks ava **[Varu veebis](https://renereose.github.io/varu/live/)**:
+Enne paigaldamist ringi vaatamiseks ava **[Varu veebis](https://varuapp.eu/live/)**:
 sama Varu otse veebilehelt, ilma midagi salvestamata. See avab Eesti; igal
 riigil on oma aadress:
-[Eesti](https://renereose.github.io/varu/live/ee/),
-[Läti](https://renereose.github.io/varu/live/lv/),
-[Leedu](https://renereose.github.io/varu/live/lt/),
-[Soome](https://renereose.github.io/varu/live/fi/). Varu veebis näitab
+[Eesti](https://varuapp.eu/live/ee/),
+[Läti](https://varuapp.eu/live/lv/),
+[Leedu](https://varuapp.eu/live/lt/),
+[Soome](https://varuapp.eu/live/fi/). Varu veebis näitab
 korraga üht riiki. See vajab kogu aeg internetti; paigalda see, et see
 töötaks ka ilma.
 
-1. Ava **[renereose.github.io/varu/install](https://renereose.github.io/varu/install/)**
-   (või vali [veebilehel](https://renereose.github.io/varu/) **Kasuta brauseris**).
+1. Ava **[varuapp.eu/install](https://varuapp.eu/install/)**
+   (või vali [veebilehel](https://varuapp.eu/) **Kasuta brauseris**).
    - **iPhone või iPad:** puuduta Safaris kõigepealt **Jaga → Lisa
      avakuvale**, siis ava Varu avakuvalt ja jätka seal. Safari hoiab
      avakuvarakenduse andmeid brauserist eraldi.

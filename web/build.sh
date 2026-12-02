@@ -51,8 +51,14 @@ cp "$here"/css/*.css "$here/../viewer/css/tokens.css" "$site/css/"
 cp "$here"/../viewer/fonts/* "$site/fonts/"
 cp "$here"/../viewer/img/books-* "$here"/../viewer/img/fridge-* "$here"/../viewer/img/usb-* "$here"/img/map-* "$site/img/"
 mkdir "$site/live" && cp "$here/live.html" "$site/live/index.html" && cp "$here/live.html" "$site/404.html"
-# Link previews need absolute URLs: https://<owner>.github.io/<repo>/, from the git remote.
-url=$(git -C "$here" remote get-url origin | sed -E 's|\.git$||; s|^.*[:/]([^/]+)/([^/]+)$|https://\1.github.io/\2/|')
+# The website's own domain, the one place it is named. GitHub Pages reads it
+# from this CNAME file, so it has to be in the site: web/publish.sh replaces
+# the whole gh-pages branch. Link previews need the absolute URL.
+domain=varuapp.eu
+printf '%s\n' "$domain" > "$site/CNAME"
+url=https://$domain/
+# The GitHub repository, from the git remote: the download buttons link to it.
+repo=$(git -C "$here" remote get-url origin | sed -E 's|\.git$||; s|^.*[:/]([^/]+)/([^/]+)$|https://github.com/\1/\2|')
 sed -i.bak "s|@SITE@|$url|g" "$site/live/index.html" "$site/404.html"
 rm "$site/live/index.html.bak" "$site/404.html.bak"
 cp "$(go env GOROOT)/lib/wasm/wasm_exec.js" "$site"/
@@ -156,4 +162,4 @@ for path in (site, r2):
 EOF
 
 # The pages: the website and the installer, with the release's files and sizes.
-python3 "$here/render.py" "$site" "$url" "$version" "${VARU_DIST:-$here/../dist}"
+python3 "$here/render.py" "$site" "$url" "$version" "${VARU_DIST:-$here/../dist}" "$repo"

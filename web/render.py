@@ -1,7 +1,7 @@
 """Fills in the site's own pages (web/index.html and web/install/index.html)
 and writes them into the built site:
 
-  python3 web/render.py <site> <site url> <version> <dist>
+  python3 web/render.py <site> <site url> <version> <dist> <repo url>
 
 - the shared parts (web/partials/);
 - the download links, which point at the release's files (the names
@@ -17,7 +17,7 @@ import re
 import sys
 import datetime
 
-site, url, version, dist = sys.argv[1:5]
+site, url, version, dist, repo = sys.argv[1:6]
 here = os.path.dirname(os.path.abspath(__file__))
 
 
@@ -26,9 +26,6 @@ def read(*path):
         return f.read()
 
 
-# https://<owner>.github.io/<repo>/  ->  https://github.com/<owner>/<repo>
-m = re.match(r"https://([^.]+)\.github\.io/([^/]+)/?$", url)
-repo = f"https://github.com/{m.group(1)}/{m.group(2)}" if m else url.rstrip("/")
 release = version if re.fullmatch(r"v\d+\.\d+\.\d+", version) else ""
 built = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d") if release else ""
 

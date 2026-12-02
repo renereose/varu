@@ -36,7 +36,10 @@
 const $ = (id) => document.getElementById(id);
 const path = location.pathname;
 const at = path.indexOf("/live/");
-const root = at >= 0 ? path.slice(0, at + 1) : `/${path.split("/")[1]}/`; // "/varu/"
+// Outside live/ (the 404 page), the site is at the domain's root, but under
+// /varu/ on github.io and in a local test.
+const local = /(^|\.)github\.io$|^(127\.0\.0\.1|localhost)$/.test(location.hostname);
+const root = at >= 0 ? path.slice(0, at + 1) : local && path.startsWith("/varu/") ? "/varu/" : "/";
 const TEXT = {
   en: { start: "Starting Varu…", back: "Install Varu instead", fail: "This browser can't start Varu", try: "Try a recent Safari, Chrome, Edge or Firefox.", missing: "Page not found", open: "Open Varu" },
   et: { start: "Varu käivitub…", back: "Paigalda Varu hoopis", fail: "See brauser ei saa Varut käivitada", try: "Proovi uut Safarit, Chrome'i, Edge'i või Firefoxi.", missing: "Lehte ei leitud", open: "Ava Varu" },

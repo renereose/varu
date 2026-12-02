@@ -158,10 +158,18 @@ app downloads from its own release.
 After the release, the web app is built from every country's drive
 and published on GitHub Pages (`web/publish.sh`): the `gh-pages` branch is
 replaced by one commit with just the site, and GitHub serves it at
-https://renereose.github.io/varu/. Before it, the large files go to
+https://varuapp.eu/. Before it, the large files go to
 Cloudflare R2 (see [The web app](#the-web-app)). GitHub publishes each push with its own
 "pages build and deployment" job; there is no workflow file in this
 repository.
+
+The domain varuapp.eu is set in `web/build.sh`, which also writes the `CNAME`
+file into the site, so every publish keeps it. DNS at the registrar: apex `A`
+records 185.199.108.153, 185.199.109.153, 185.199.110.153 and 185.199.111.153,
+`AAAA` records 2606:50c0:8000::153, 2606:50c0:8001::153, 2606:50c0:8002::153
+and 2606:50c0:8003::153, and a `www` `CNAME` to `renereose.github.io`. GitHub
+redirects the old address, renereose.github.io/varu/, to the new one. The data
+Worker still allows that origin, for browsers that installed Varu there.
 
 It runs the tests, builds each country's drive with a fresh map and places
 (without the library), packages it with `builder/release.py`, builds each
@@ -230,8 +238,8 @@ worker answers the app's pages from there, so it works offline and can be
 added to the home screen.
 
 - `web/build.sh site/ v0.1.12 build/ee build/lv …` turns built drives into
-  the site: the website (`index.html`, at `/varu/`), the install page
-  (`install/`, at `/varu/install/`), `sw.js`, `data/regions.json` (the countries,
+  the site: the website (`index.html`, at `/`), the install page
+  (`install/`, at `/install/`), `sw.js`, `data/regions.json` (the countries,
   the first the default) and `data/<region>/` for each, with the drive's
   app, map, layers, road network and places (not the library), and
   `files.json` lists every file with its size and hash.

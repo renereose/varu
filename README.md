@@ -18,7 +18,7 @@
   &nbsp;·&nbsp; <a href="#-make-a-usb-stick-for-your-family">Make a USB stick</a>
   &nbsp;·&nbsp; <a href="#-install-on-an-android-phone">Android phone</a>
   &nbsp;·&nbsp; <a href="#-install-from-the-browser">iPhone / browser</a>
-  &nbsp;·&nbsp; <a href="https://renereose.github.io/varu/live/">Try it online</a>
+  &nbsp;·&nbsp; <a href="https://varuapp.eu/live/">Try it online</a>
   &nbsp;·&nbsp; <a href="#-questions-and-problems">Help</a>
 </p>
 
@@ -221,18 +221,18 @@ To change or update what's on the phone later, tap **Update maps and data** on t
 For iPhones and iPads, which have no App Store app, and for anyone who'd
 rather not install anything. Varu runs in the browser and keeps its data there.
 
-To look around first, open **[Varu online](https://renereose.github.io/varu/live/)**:
+To look around first, open **[Varu online](https://varuapp.eu/live/)**:
 the same Varu, straight from the web page, with nothing saved. It opens
 Estonia; each country has its own address:
-[Estonia](https://renereose.github.io/varu/live/ee/),
-[Latvia](https://renereose.github.io/varu/live/lv/),
-[Lithuania](https://renereose.github.io/varu/live/lt/),
-[Finland](https://renereose.github.io/varu/live/fi/). Varu online shows one
+[Estonia](https://varuapp.eu/live/ee/),
+[Latvia](https://varuapp.eu/live/lv/),
+[Lithuania](https://varuapp.eu/live/lt/),
+[Finland](https://varuapp.eu/live/fi/). Varu online shows one
 country at a time. It needs the internet the whole time; install it to keep
 it working without.
 
-1. Open **[renereose.github.io/varu/install](https://renereose.github.io/varu/install/)**
-   (or choose **Use it in the browser** on the [website](https://renereose.github.io/varu/)).
+1. Open **[varuapp.eu/install](https://varuapp.eu/install/)**
+   (or choose **Use it in the browser** on the [website](https://varuapp.eu/)).
    - **iPhone or iPad:** in Safari, first tap **Share → Add to Home Screen**,
      then open Varu from the Home Screen and continue there. Safari keeps a
      Home Screen app's storage separate from the browser's.
