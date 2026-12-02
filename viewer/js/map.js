@@ -327,7 +327,7 @@ function setUpPois(map, geolocate) {
     const bounds = new maplibregl.LngLatBounds();
     for (const f of features(await dataOf(row))) bounds.extend(f.geometry.coordinates);
     if (bounds.isEmpty()) return;
-    const wide = window.matchMedia("(min-width: 720px)").matches;
+    const wide = window.matchMedia("(min-width: 600px)").matches;
     const panel = $("panel");
     map.fitBounds(bounds, {
       padding: wide ? { top: 60, bottom: 60, right: 100, left: panel.offsetWidth + 76 } : { top: 80, left: 40, right: 40, bottom: panel.offsetHeight + 40 },
@@ -452,7 +452,7 @@ function disc(poi, size) {
 function setUpSheet() {
   const area = $("map-area");
   const panel = $("panel");
-  const phone = window.matchMedia("(max-width: 719px)");
+  const phone = window.matchMedia("(max-width: 599px)");
   const place = () => {
     const height = phone.matches ? panel.offsetHeight : 0;
     area.style.setProperty("--below", `${height}px`);

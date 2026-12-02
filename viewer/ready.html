@@ -21,6 +21,12 @@
     <div class="gnav">
       <div class="gnav-row">
         <a class="brand" href="./"><span class="logo"><svg data-icon="pin"></svg></span><strong>Varu</strong><span class="region"></span></a>
+        <nav class="gnav-tabs" aria-label="Varu">
+          <a href="./" data-i18n="navHome">Home</a>
+          <a href="map.html" data-needs="map" data-i18n="navMap">Map</a>
+          <a href="library/" data-needs="library" data-i18n="library">Library</a>
+          <a href="ready.html" aria-current="page" data-i18n="guideShort">Guide</a>
+        </nav>
         <nav class="gnav-links" aria-label="Varu">
           <a href="map.html" data-needs="map" data-i18n="navMap">Map</a>
           <a href="library/" data-needs="library" data-i18n="library">Library</a>
@@ -53,6 +59,7 @@
   </header>
 
   <main class="guide-body wrap">
+    <h1 class="large-title guide-title" data-i18n="guideTitle">Emergency guide</h1>
     <div class="guide-top">
       <div class="country-switch" id="country-switch" role="group" data-i18n-label="guideCountry" hidden></div>
       <nav class="guide-tabs" aria-label="Emergency guide">
@@ -74,7 +81,7 @@
     <section id="supplies" class="guide-section supplies" hidden>
       <header class="sit-head">
         <p class="eyebrow" data-i18n="guideTitle">Emergency guide</p>
-        <h1 class="sit-title"><span id="supplies-title"></span></h1>
+        <h2 class="sit-title"><span id="supplies-title"></span></h2>
         <p id="supplies-intro" class="sit-sub"></p>
       </header>
       <p class="supplies-bar">

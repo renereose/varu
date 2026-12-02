@@ -103,8 +103,17 @@ a:hover { text-decoration: none; }
 
 .wrap { width: var(--wrap); margin-inline: auto; }
 
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 .narrow { display: none; }
-@media (max-width: 719px) {
+@media (max-width: 599px) {
   .wide { display: none; }
   .narrow { display: inline; }
 }
@@ -346,7 +355,7 @@ a.il-row:active { background: var(--fill-control); }
 .toast-close::after { content: ""; position: absolute; inset: -8px; }
 .toast-close .i { width: 10px; height: 10px; stroke-width: 2.5; }
 @keyframes toast-in { from { opacity: 0; translate: -50% 4px; } }
-@media (max-width: 719px) {
+@media (max-width: 599px) {
   .toast { top: auto; bottom: var(--toast-bottom, var(--space-4)); width: auto; left: var(--space-4); right: var(--space-4); translate: none; padding-left: 14px; }
   @keyframes toast-in { from { opacity: 0; translate: 0 4px; } }
 }
@@ -500,9 +509,45 @@ body:not(.has-local-bar) .foot-badge { display: inline-flex; }
 .live-country .i { position: absolute; right: 0; width: 15px; height: 15px; pointer-events: none; }
 
 .tabbar { display: none; }
+.gnav-tabs { display: none; }
+
+/* A tablet: brand, a tab pill and the tools on one top bar; no bottom tab bar. */
+@media (min-width: 600px) and (max-width: 1023px) {
+  .gnav-row { height: 52px; grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--space-3); }
+  .gnav-links { display: none; }
+  .gnav-tabs {
+    display: flex;
+    justify-self: center;
+    padding: 3px;
+    border-radius: var(--radius-pill);
+    background: var(--fill-control);
+  }
+  .gnav-tabs a {
+    display: flex;
+    align-items: center;
+    min-height: 32px;
+    padding: 0 16px;
+    border-radius: var(--radius-pill);
+    color: var(--text-primary);
+    font-size: var(--size-caption);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .gnav-tabs a[aria-current] { background: var(--control-selected); box-shadow: var(--shadow-segment); font-weight: var(--weight-semibold); }
+  .gnav-tabs a[hidden] { display: none; }
+  .gnav-tools { gap: 0; }
+}
+/* The narrow end of a tablet: the appearance button is in the footer, the tabs are tighter. */
+@media (min-width: 600px) and (max-width: 767px) {
+  .gnav-tabs a { padding: 0 12px; }
+  .gnav-tools .theme-btn { display: none; }
+  .gnav .call112 .long { display: none; }
+  .gnav .call112 .short { display: inline; }
+}
+@media (min-width: 600px) and (max-width: 699px) { .gnav-tools .search-link { display: none; } }
 
 /* A phone: brand, country and the 112 pill on top; the tab bar below. */
-@media (max-width: 719px) {
+@media (max-width: 599px) {
   :root { --tabbar: calc(var(--tabbar-height) + 1px + env(safe-area-inset-bottom, 0px)); }
   .gnav { border-bottom: 1px solid var(--separator); }
   .gnav-row { height: 48px; display: flex; justify-content: space-between; width: min(100% - 2 * var(--page-margin), var(--content-max)); }
@@ -569,7 +614,7 @@ body:not(.has-local-bar) .foot-badge { display: inline-flex; }
 .foot-controls > * + * { margin-left: var(--space-3); padding-left: var(--space-3); border-left: 1px solid var(--separator); }
 .foot-controls > .text-btn { position: relative; border-left: 0; }
 .foot-controls > .text-btn::before { content: ""; position: absolute; left: 0; top: 14px; bottom: 14px; width: 1px; background: var(--separator); }
-@media (max-width: 719px) {
+@media (max-width: 599px) {
   .foot-inner { padding: 20px var(--space-2) 28px; width: auto; margin-inline: var(--space-4); gap: 10px; }
   .foot-bottom { flex-direction: column; align-items: flex-start; gap: 10px; }
   .foot-controls { order: -1; }

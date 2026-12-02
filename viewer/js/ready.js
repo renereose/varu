@@ -79,7 +79,7 @@ function showSituation(s) {
     el("a", { className: "m-back", href: "#situations" }, icon("chevron-left"), t(lang, "guideShort")),
     el("header", { className: "sit-head" },
       el("p", { className: "eyebrow", textContent: t(lang, "readyWhen") }),
-      el("h1", { className: "sit-title" }, el("span", { textContent: text.title })),
+      el("h2", { className: "sit-title" }, el("span", { textContent: text.title })),
       el("p", { className: "sit-sub", textContent: plural(lang, "steps", steps.length) })),
     el("ol", { className: "steps" }, ...steps.map((step) => el("li", {}, el("span", { textContent: step })))),
     ...keepGoing(s),

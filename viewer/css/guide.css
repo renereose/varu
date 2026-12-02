@@ -3,13 +3,13 @@
    plan.html is paper and keeps its own light values in both appearances. */
 
 .guide-page { --title-size: 64px; --title-track: -1.8px; }
-@media (max-width: 719px) { .guide-page { --title-size: 40px; --title-track: -1px; } }
+@media (max-width: 599px) { .guide-page { --title-size: 40px; --title-track: -1px; } }
 
 .guide-page fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
 .guide-page legend { padding: 0; }
 :where(.guide-page main) { padding-block: 56px var(--gap-section); }
 @media (max-width: 1023px) { :where(.guide-page main) { padding-block: 40px var(--gap-section); } }
-@media (max-width: 719px) { :where(.guide-page main) { padding-block: 8px 32px; } }
+@media (max-width: 599px) { :where(.guide-page main) { padding-block: 8px 32px; } }
 
 /* The local bar's section links. */
 .local-sections { display: flex; align-items: center; gap: var(--space-6); }
@@ -33,14 +33,29 @@
   line-height: 1.05;
   letter-spacing: var(--title-track);
 }
-@media (min-width: 720px) { .sit-title::after, .radio-head h1::after { content: "."; } }
+@media (min-width: 600px) { .sit-title::after, .radio-head h1::after { content: "."; } }
 .sit-head { display: flex; flex-direction: column; gap: var(--space-3); margin-bottom: var(--space-8); }
 .sit-head .eyebrow { margin: 0; }
 .sit-sub, .lead { margin: 0; color: var(--text-secondary); font-size: 19px; line-height: 28px; }
-@media (max-width: 719px) {
+@media (max-width: 599px) {
   .sit-head { gap: var(--space-2); margin-bottom: var(--space-5); }
   .sit-head .eyebrow { font-size: var(--size-small); }
   .sit-sub, .lead { font-size: var(--size-body); line-height: var(--line-body); }
+}
+
+/* The guide's page title: the open situation or the supplies carry the look on a wide
+   screen, so it is read aloud there; a phone's list view shows it as a large title. */
+.guide-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (max-width: 599px) {
+  .ready-page:not(.has-situation):not(:has(.supplies.is-current)) .guide-title {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+    white-space: normal;
+    margin: var(--space-1) 0 var(--space-4);
+  }
 }
 
 /* Segmented controls: the country switch, and the guide's two sections on a phone. */
@@ -105,7 +120,7 @@
   cursor: pointer;
 }
 .m-print .i { width: 20px; height: 20px; }
-@media (max-width: 719px) {
+@media (max-width: 599px) {
   .m-top { display: flex; align-items: center; justify-content: space-between; margin-top: var(--space-1); }
   .m-back { display: flex; }
 }
@@ -180,7 +195,7 @@
 @media (max-width: 1023px) { .keep-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
 /* A phone: the situations are an inset list, the open one is its own screen. */
-@media (max-width: 719px) {
+@media (max-width: 599px) {
   .guide-tabs { display: flex; margin-bottom: var(--space-4); }
   .situations.is-current { display: block; }
   body:not(.has-situation) .situation-detail, .has-situation .situations-side, .has-situation .guide-top { display: none; }
@@ -316,7 +331,17 @@
   .radio-stations { grid-template-columns: minmax(0, 1fr); gap: var(--space-9); margin-top: 72px; }
 }
 
-@media (max-width: 719px) {
+/* Two frequencies do not fit side by side on a narrow tablet. */
+@media (min-width: 600px) and (max-width: 767px) {
+  .radio-hero { flex-direction: column; }
+  .radio-tile { flex: none; }
+  .rt-freq .num { font-size: 80px; letter-spacing: -3px; }
+  .local-sections { gap: var(--space-3); }
+  .local-bar .call112 .long { display: none; }
+  .local-bar .call112 .short { display: inline; }
+}
+
+@media (max-width: 599px) {
   .radio-head { align-items: flex-start; gap: var(--space-3); padding: var(--space-2) 0 var(--space-5); text-align: left; }
   .radio-mark { display: none; }
   .radio-head .lead { font-size: var(--size-body); line-height: var(--line-body); }
@@ -462,7 +487,7 @@
   .plan-body { grid-template-columns: minmax(0, 1fr); gap: var(--space-9); padding-top: var(--space-8); }
   .plan-preview { width: min(100%, 560px); justify-self: center; }
 }
-@media (max-width: 719px) {
+@media (max-width: 599px) {
   .plan-body { gap: 0; padding-top: 0; }
   .plan-head { margin-bottom: var(--space-3); }
   .plan-head h1 { margin-bottom: var(--space-2); }

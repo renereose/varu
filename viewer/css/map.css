@@ -1,15 +1,6 @@
 /* The Map page: a floating panel over a full-bleed map (a sheet on a phone).
    Every value is a token from tokens.css. */
 
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
 .map-page { height: 100dvh; overflow: hidden; }
 .map-112 { display: none; }
 .map-area { position: relative; flex: 1; min-height: 0; overflow: hidden; background: var(--map-land); }
@@ -224,7 +215,7 @@
 .place-buttons .btn[hidden] { display: none; }
 .route-dist { white-space: nowrap; }
 /* With a route the card offers Directions alone (a phone also shows "All 303"). */
-@media (min-width: 720px) { .place-buttons.has-route .route-all { display: none; } }
+@media (min-width: 600px) { .place-buttons.has-route .route-all { display: none; } }
 .route-end { display: none; }
 .route-notes p { margin: 0; font-size: var(--size-caption); line-height: var(--line-caption); color: var(--text-secondary); }
 .route-notes p + p { margin-top: 4px; }
@@ -351,7 +342,7 @@
 .ms-bar { height: 3px; border-radius: 2px; background: var(--switch-off); overflow: hidden; }
 .ms-bar span { display: block; width: 0; height: 100%; border-radius: 2px; background: var(--text-secondary); transition: width var(--duration-base) var(--ease); }
 
-@media (min-width: 720px) {
+@media (min-width: 600px) {
   .map-area .toast { left: calc(50% + 154px); width: min(400px, calc(100% - 444px)); }
 }
 
@@ -501,7 +492,7 @@
 }
 
 /* While following a route the panel is just its card. */
-@media (min-width: 720px) { .navigating .map-panel { bottom: auto; } }
+@media (min-width: 600px) { .navigating .map-panel { bottom: auto; } }
 .navigating .map-find, .navigating .layers, .navigating .also, .navigating .place-idle, .navigating .layer-chips,
 .navigating .route-modes, .navigating .route-start, .navigating .route-retry, .navigating .route-all, .navigating .route-safety,
 .navigating .route-close, .navigating .route-meta, .navigating .maplibregl-ctrl-top-right,
@@ -516,7 +507,7 @@
 
 /* ---------- A phone: the map fills the screen; the panel is a sheet ---------- */
 
-@media (max-width: 719px) {
+@media (max-width: 599px) {
   .site-header { display: none; }
   .map-112 {
     display: inline-flex;

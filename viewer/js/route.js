@@ -304,7 +304,7 @@ export function setUpRouting(map, { manifest, lang, geolocate }) {
     const pad = 48;
     const sidebar = $("panel");
     // A wide screen: the panel floats over the map's left; a phone: the sheet over its foot.
-    const phone = window.matchMedia("(max-width: 719px)").matches;
+    const phone = window.matchMedia("(max-width: 599px)").matches;
     map.fitBounds(bounds, {
       padding: phone
         ? { top: pad + 24, left: pad, right: pad, bottom: pad + sidebar.offsetHeight }
