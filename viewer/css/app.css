@@ -90,7 +90,8 @@ a:hover { text-decoration: none; }
   color: var(--text-secondary);
 }
 
-.i {
+/* Also before icons.js has drawn them, so a page doesn't flash 300×150 boxes. */
+.i, :where(svg[data-icon]) {
   width: 20px;
   height: 20px;
   flex: none;
