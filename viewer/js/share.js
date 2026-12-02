@@ -1,12 +1,9 @@
 // Sharing this drive with other devices on the Wi-Fi: the control on Home and
 // on the Share page, and the "not available" state where a browser or a phone
 // cannot share. Styles are in css/share.css.
-import { t } from "./common.js";
+import { siteUrl, t } from "./common.js";
 import { icon } from "./icons.js";
 import { createSwitch, inlineError, setBusy } from "./ui.js";
-
-// "Get Varu for a computer": a plain link to the website, which needs the internet.
-const DOWNLOAD_URL = "https://varuapp.eu/#download";
 
 // "192.168.1.23:8480", as people type it; the code and the copy button keep the full link.
 const bare = (address) => address.replace(/^https?:\/\//, "");
@@ -74,7 +71,7 @@ function unavailable(lang) {
     el("p", { className: "share-na-eyebrow", textContent: t(lang, phone ? "shareNaPhone" : "shareNaBrowser") }),
     el("h3", { textContent: t(lang, "shareNaTitle") }),
     el("p", { className: "share-na-body", textContent: t(lang, phone ? "shareNaBodyPhone" : "shareNaBodyBrowser") }),
-    el("a", { className: "share-link", href: DOWNLOAD_URL, rel: "noopener" }, t(lang, "shareNaLink"), icon("chevron-right")));
+    el("a", { className: "share-link", href: siteUrl(lang, "#download"), rel: "noopener" }, t(lang, "shareNaLink"), icon("chevron-right")));
 }
 
 /**

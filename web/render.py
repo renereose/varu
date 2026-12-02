@@ -91,12 +91,22 @@ def deb_row(arch, title):
 
 regions = json.load(open(os.path.join(site, "data", "regions.json"), encoding="utf-8"))["regions"]
 tiles = []
+countries = []
 for r in regions:
     manifest = json.load(open(os.path.join(site, "data", r["id"], "manifest.json"), encoding="utf-8"))
     code = manifest.get("country_code", "")
+    countries.append(code)
     name = html.escape(r["name"].get("en", r["id"]))
     tiles.append(f'      <li><p class="cname" data-code="{code}">{name}</p>'
                  f'<p class="csize num" data-bytes="{r["size"]}">{size_text(r["size"])}</p></li>')
+
+# Each country's name in each language, from the same Intl data landing.js asks
+# the browser for, so the page says "Eesti" before any script runs.
+country_names = json.loads(subprocess.run(["node", "-e", """
+const [langs, codes] = process.argv.slice(1).map(JSON.parse);
+console.log(JSON.stringify(Object.fromEntries(langs.map((lang) => [lang,
+  Object.fromEntries(codes.map((code) => [code, new Intl.DisplayNames([lang], { type: "region" }).of(code)]))]))));
+""", json.dumps(langs), json.dumps(countries)], capture_output=True, text=True, check=True).stdout)
 
 
 def lang_url(code):
@@ -139,6 +149,7 @@ def fill(text, code):
         value = html.escape(strings["s" if m.group(1) == "sl" else "t"][m.group(2)])
         return re.sub(rf'\b{attr}="[^"]*"', f'{attr}="{value}"', m.group(0), count=1)
 
+    text = re.sub(r'(<p class="cname" data-code="(\w+)">)[^<]*', lambda m: m.group(1) + html.escape(country_names[code][m.group(2)]), text)
     text = re.sub(r'(<(\w+)\b[^<>]*\bdata-([ts])="(\w+)"[^<>]*>)(.*?)(</\2>)', words, text, flags=re.S)
     return re.sub(r'<\w+\b[^<>]*\bdata-(tl|ta|sl)="(\w+)"[^<>]*>', label, text)
 

@@ -61,18 +61,25 @@ const VaruSite = (() => {
 // otherwise the browser's languages: the first of them a page has strings for.
   const spoken = (navigator.languages?.length ? navigator.languages : [navigator.language ?? ""]).map((l) => l.slice(0, 2));
   let lang = [root.dataset.langPage, pref("lang"), ...spoken].find((code) => SITE_STRINGS[code]) ?? "en";
+  // A page for one language is visited in that language: the installer and
+  // Varu online, which read the saved language, open in it too.
+  if (root.dataset.langPage) setPref("lang", lang);
   const s = (key, vars = {}) => SITE_STRINGS[lang][key].replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? "");
 
   const $ = (id) => document.getElementById(id);
   // The landing page says where the site's root is (data-root: "" at /, "../" at /et/).
   const landing = root.dataset.root !== undefined;
   const langUrl = (code) => `${root.dataset.root ?? ""}${code === "en" ? "" : `${code}/`}`;
+  // The landing page in the current language, for the pages beside it (the
+  // installer is in install/): "../" for English, "../et/" and so on.
+  const home = (hash = "") => `${root.dataset.root ?? "../"}${lang === "en" ? "" : `${lang}/`}${hash}`;
   const isDark = () => (root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches);
 
   function draw() {
     root.lang = lang;
     for (const node of document.querySelectorAll("[data-s]")) node.textContent = s(node.dataset.s);
     for (const node of document.querySelectorAll("[data-sl]")) node.setAttribute("aria-label", s(node.dataset.sl));
+    if (!landing) for (const node of document.querySelectorAll("[data-home]")) node.href = home(node.dataset.home);
     const select = $("lang-select");
     select.replaceChildren(...Object.keys(LANG_NAMES).map((code) => Object.assign(document.createElement("option"), { value: code, textContent: code.toUpperCase(), selected: code === lang })));
     $("foot-langs").replaceChildren(...Object.entries(LANG_NAMES).map(([code, name]) => {
@@ -126,7 +133,7 @@ const VaruSite = (() => {
 
   return {
     get lang() { return lang; },
-    pref, setPref, spoken, isDark,
+    pref, setPref, spoken, isDark, home,
     onLang: (fn) => listeners.push(fn),
   };
 })();
