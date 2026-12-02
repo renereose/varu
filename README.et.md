@@ -49,7 +49,8 @@ Varu on sõltumatu projekt: seda pole teinud ega sellega pole seotud ükski
 riigiasutus ega päästeteenistus. Varu ise ei saada kuhugi midagi.
 Allalaadimised tulevad GitHubist (rakendused ja nende andmed); veebirakendus
 ja Varu veebis saavad kaardi- ja teeandmed Cloudflare'ist. Nagu iga
-veebileht, näevad need sinu IP-aadressi.
+veebileht, näevad need sinu IP-aadressi. Veebileht varuapp.eu loendab
+külastusi Cloudflare Web Analyticsiga, ilma küpsiste ja isikuandmeteta.
 
 <table>
   <tr>

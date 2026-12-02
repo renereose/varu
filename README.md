@@ -49,7 +49,8 @@ Varu is an independent project, not made by or connected to any government
 or rescue service. Varu itself sends nothing anywhere. The downloads come
 from GitHub (the apps and their data); the web app and Varu online get the
 map and road data from Cloudflare. Like any website, these see your IP
-address.
+address. The website, varuapp.eu, counts visits with Cloudflare Web
+Analytics, without cookies or personal data.
 
 <table>
   <tr>
