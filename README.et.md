@@ -310,8 +310,8 @@ valitud olukord avaneb selle kõrval; telefonis on need kaartidena ja 112 on
   Linnukesed jäävad sellesse seadmesse.
 - **Minu plaan**: kontaktid, kokkusaamiskohad, kus on dokumendid ja ravimid.
   Jääb ainult sellesse seadmesse: vajuta **Prindi** ja hoia ka
-  paberkoopiat. Leht näitab lehte täpselt nii, nagu see prinditakse, koos
-  raadios valitud saatjatega.
+  paberkoopiat. Plaani kõrval on leht täpselt sellisena, nagu see prinditakse,
+  koos raadiolehel valitud saatjatega.
 
 Kui seadmes on mitu riiki, on igal oma juhend: juhendi lehel valib lüliti
 **Riik**, millise riigi juhendit näed.
