@@ -359,7 +359,7 @@ async function siteFiles(region) {
     const read = async (from, to) => {
       to = Math.min(to, file.size);
       if (from >= to) return new ArrayBuffer(0);
-      if (file.size <= SMALL) return (await (whole ??= get(url).catch((e) => { whole = null; throw e; }))).slice(from, to);
+      if (file.size <= SMALL) return (await (whole ??= get(file.hash ? `${url}?v=${file.hash}` : url).catch((e) => { whole = null; throw e; }))).slice(from, to);
       const out = new Uint8Array(to - from);
       const first = Math.floor(from / BLOCK);
       const got = await Promise.all(Array.from({ length: Math.floor((to - 1) / BLOCK) - first + 1 }, (_, i) => block(first + i)));
