@@ -46,7 +46,7 @@ touch "$site/.nojekyll" # GitHub Pages: serve files as they are
 # app's own map, kept in web/img/.
 mkdir -p "$site/css" "$site/fonts" "$site/img" "$site/install"
 cp "$here"/download.js "$here"/update.js "$here"/sw.js "$here"/site.js "$here"/landing.js \
-  "$here"/manifest.webmanifest "$here"/*.png "$site"/
+  "$here"/manifest.webmanifest "$here"/*.png "$here"/og.jpg "$site"/
 cp "$here"/install/*.js "$site/install/"
 cp "$here"/css/*.css "$here/../viewer/css/tokens.css" "$site/css/"
 cp "$here"/../viewer/fonts/* "$site/fonts/"

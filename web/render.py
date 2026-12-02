@@ -123,7 +123,7 @@ def head_extras(code):
         "applicationCategory": "UtilitiesApplication", "operatingSystem": "macOS, Windows, Linux, Android",
         "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"},
         "url": lang_url(code), "downloadUrl": f"{repo}/releases/latest", "inLanguage": code,
-        "description": strings["metaDesc"], "image": f"{url}og.png",
+        "description": strings["metaDesc"], "image": f"{url}og.jpg",
     }
     if release:
         app["softwareVersion"] = release[1:]
