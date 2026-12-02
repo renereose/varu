@@ -590,9 +590,10 @@
   /* Searching opens the sheet up; the map's buttons step aside, 112 stays. */
   .map-area.is-searching .map-panel { top: 124px; max-height: none; }
   .map-area.is-searching .map-body, .map-area.is-searching .maplibregl-ctrl-top-right { display: none; }
-  .map-area.is-searching .map-search { gap: var(--space-3); }
+  .map-area.is-searching .map-search { gap: var(--space-3); flex-wrap: wrap; }
   .map-area.is-searching .search-results {
     position: static;
+    flex: 0 0 100%;
     margin-top: var(--space-3);
     max-height: none;
     padding: 0;
