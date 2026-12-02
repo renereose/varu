@@ -65,19 +65,7 @@
         </div>
       </div>
       <div class="hero-map" id="hero-map" hidden>
-        <svg class="map-art" viewBox="0 0 1120 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
-          <rect class="land" width="1120" height="600"/>
-          <path class="water" d="M770-10h360v170c-80 24-170 10-236-36-60-42-70-96-124-134z"/>
-          <path class="park" d="M50 70c70-46 180-34 222 24 34 46 0 100-66 120-80 24-190-34-156-144zM610 372c56-34 140-22 164 34 22 50-22 100-96 100-78 0-114-88-68-134zM300 430c46-22 110-12 122 34 10 38-30 66-88 62-54-4-66-70-34-96zM900 330c40-20 100-8 112 32 10 34-24 62-70 58-44-4-58-62-42-90z"/>
-          <path class="road" d="M-10 300C180 276 340 346 560 324S900 250 1130 272M280-10c22 150 8 290 42 620M830-10c-20 150 0 300-42 620M-10 504c200-40 420-20 640-72s330-30 500-8"/>
-          <path class="street" d="M120-10l30 620M440-10c-10 160 14 340-6 620M640-10c14 140 4 300 24 620M980-10c-14 160 10 330-8 620M-10 150c200 16 420-16 640 8s340 4 500-6M-10 400c180 12 360-12 560 6M560 220c120-6 240 10 570 0"/>
-          <g class="dot shelter"><circle cx="130" cy="60" r="9"/><circle cx="342" cy="86" r="9"/><circle cx="238" cy="150" r="9"/><circle cx="596" cy="200" r="9"/><circle cx="440" cy="400" r="9"/><circle cx="676" cy="470" r="9"/><circle cx="866" cy="172" r="9"/><circle cx="952" cy="410" r="9"/><circle cx="1040" cy="270" r="9"/></g>
-          <g class="dot water"><circle cx="86" cy="244" r="9"/><circle cx="390" cy="244" r="9"/><circle cx="720" cy="120" r="9"/><circle cx="796" cy="350" r="9"/><circle cx="170" cy="470" r="9"/></g>
-          <path class="route" d="M384 296L412 330L466 357"/>
-          <circle class="halo" cx="466" cy="357" r="22"/>
-          <circle class="here" cx="466" cy="357" r="9"/>
-          <path class="pin" d="M384 270c-9 0-16 7-16 16 0 12 16 28 16 28s16-16 16-28c0-9-7-16-16-16zm0 22a6 6 0 1 1 0-12 6 6 0 0 1 0 12z"/>
-        </svg>
+        <div class="hero-map-canvas" id="hero-map-canvas" aria-hidden="true"></div>
         <div class="place-card float-chip" id="place" aria-live="polite" hidden>
           <div class="place-text">
             <p class="place-eyebrow" data-i18n="nearestShelter">Nearest shelter</p>

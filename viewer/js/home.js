@@ -38,7 +38,7 @@ const hasLibrary = Boolean(status.library) && books.length > 0;
 
 $("find-shelter").hidden = !shelterLayer;
 $("search-library").hidden = !hasLibrary;
-// The picture is a made-up town in the map's colours: static, nothing is requested for it.
+// The picture is the real map, started once the page has drawn; until then, and if it cannot start, the land colour.
 $("hero-map").hidden = !manifest.map;
 
 // "Nearest shelter": the closest by road when the drive has road data, else as the crow flies.
@@ -58,8 +58,17 @@ function duration(seconds) {
   return h ? `${h} h ${minutes % 60} min` : `${minutes} min`;
 }
 
+const card = $("place");
+// Imported on the side so the page's own script is not held up by it; calls wait for the map's code.
+const heroMap = import("./homemap.js")
+  .then((module) => module.startHomeMap({ frame: $("hero-map"), canvas: $("hero-map-canvas"), card, manifest, lang }))
+  .catch(() => null);
+// Tapping the picture opens the map, as "All shelters" does.
+$("hero-map").addEventListener("click", (event) => {
+  if (!card.contains(event.target) && !event.target.closest("a")) location.href = "map.html";
+});
+
 if (shelterLayer) {
-  const card = $("place");
   const primary = $("place-primary");
   const label = $("place-primary-label");
   const count = shelterLayer.count ?? 0;
@@ -67,7 +76,7 @@ if (shelterLayer) {
   $("place-all-wide").textContent = t(lang, "homeAllShelters").replace("{n}", count.toLocaleString(lang));
   $("place-all-narrow").textContent = t(lang, "homeAllSheltersShort").replace("{n}", count.toLocaleString(lang));
 
-  let shelters = null; // [{ lngLat, name }], loaded once
+  let shelters = null; // a promise of [{ lngLat, name }], requested once
   let run = 0; // the latest attempt; an older one stops when it wakes
   let ready = false;
 
@@ -81,11 +90,15 @@ if (shelterLayer) {
     setDisabled(primary, state === "finding");
   };
 
-  async function loadShelters() {
-    shelters ??= await fetch(shelterLayer.file).then((res) => res.json()).then((data) => (data.features ?? []).map((f) => ({
-      lngLat: f.geometry.coordinates,
-      name: f.properties?.[`name:${lang}`] || f.properties?.name || "",
-    }))).catch(() => []);
+  // One request, whoever asks first; the picture gets the shelters whatever the state of the card.
+  function loadShelters() {
+    shelters ??= fetch(shelterLayer.file).then((res) => res.json()).then((data) => data.features ?? []).catch(() => []).then((features) => {
+      heroMap.then((map) => map?.shelters(features));
+      return features.map((f) => ({
+        lngLat: f.geometry.coordinates,
+        name: f.properties?.[`name:${lang}`] || f.properties?.name || "",
+      }));
+    });
     return shelters;
   }
 
@@ -110,10 +123,13 @@ if (shelterLayer) {
       const routes = await Promise.all(near.map((p) =>
         fetch(`api/route?from=${point(origin)}&to=${point(p.lngLat)}&mode=foot`)
           .then((res) => (res.ok ? res.json() : null))
-          .then((body) => body?.properties ?? null, () => null)));
-      const lengths = routes.map((r) => r?.distance_m ?? Infinity);
+          .then((body) => (body?.properties ? body : null), () => null)));
+      const lengths = routes.map((r) => r?.properties.distance_m ?? Infinity);
       const best = lengths.indexOf(Math.min(...lengths));
-      if (routes[best]) return { place: near[best], metres: routes[best].distance_m, seconds: routes[best].duration_s };
+      if (routes[best]) {
+        const { distance_m: metres, duration_s: seconds } = routes[best].properties;
+        return { place: near[best], metres, seconds, line: routes[best].geometry };
+      }
     }
     return { place: near[0], metres: crow(near[0]), seconds: null };
   }
@@ -138,6 +154,7 @@ if (shelterLayer) {
       distance(best.metres),
       best.seconds && t(lang, "homeOnFoot").replace("{t}", nbsp(duration(best.seconds))),
     ].filter(Boolean).join(" · "));
+    heroMap.then((map) => map?.trip({ from: fix.lngLat, to: best.place.lngLat, line: best.line }));
   }
 
   primary.addEventListener("click", (event) => {
@@ -147,6 +164,7 @@ if (shelterLayer) {
 
   // Location is only asked for when it is already allowed, or when "Try again" is pressed.
   show("finding", t(lang, "homeFinding"), t(lang, "homeFindingBody"));
+  loadShelters();
   const blocked = () => {
     run++;
     show("denied", t(lang, "homeNoAccess"), t(lang, window.VaruAndroid ? "homeNoAccessApp" : "homeNoAccessBody"));
