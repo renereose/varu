@@ -23,6 +23,7 @@ const SHELL_FILES = [
   "img/books-640.webp", "img/books-1264.webp", "img/fridge-640.webp", "img/fridge-1086.webp", "img/usb-500.webp", "img/usb-1000.webp",
   "img/map-hero-light-1120.webp", "img/map-hero-light-2240.webp", "img/map-hero-dark-1120.webp", "img/map-hero-dark-2240.webp",
   "img/map-tile-light-360.webp", "img/map-tile-light-720.webp", "img/map-tile-dark-360.webp", "img/map-tile-dark-720.webp",
+  "img/map-hero-m-light-560.webp", "img/map-hero-m-light-840.webp", "img/map-hero-m-dark-560.webp", "img/map-hero-m-dark-840.webp",
   "manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-maskable.png", "apple-touch-icon.png",
 ];
 const scope = new URL(self.registration.scope).pathname; // "/varu/", or "/varu/live/"
