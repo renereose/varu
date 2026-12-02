@@ -230,7 +230,8 @@ worker answers the app's pages from there, so it works offline and can be
 added to the home screen.
 
 - `web/build.sh site/ v0.1.12 build/ee build/lv …` turns built drives into
-  the site: the install page, `sw.js`, `data/regions.json` (the countries,
+  the site: the website (`index.html`, at `/varu/`), the install page
+  (`install/`, at `/varu/install/`), `sw.js`, `data/regions.json` (the countries,
   the first the default) and `data/<region>/` for each, with the drive's
   app, map, layers, road network and places (not the library), and
   `files.json` lists every file with its size and hash.
@@ -244,6 +245,22 @@ added to the home screen.
   at https://varu-data.renereose.workers.dev/, with range requests and
   CORS for the app's own pages. A country's `files.json` names that
   address in `sites`, and `at` says each part is there.
+- The website and the install page use the app's own `tokens.css`, fonts and
+  photos (`build.sh` copies them from `viewer/`), so they look alike and
+  follow the same light and dark tokens. Their shared nav and footer are in
+  `web/partials/`; `web/render.py` fills in both pages at the end of the
+  build: the map picture of the app's start page, the country tiles (from
+  `data/regions.json`), and the download buttons. Those link to the latest
+  release's files (`Varu-macOS.dmg`, `Varu-Setup-Windows.exe`,
+  `Varu-Windows.exe`, `Varu-Linux-x86_64.AppImage`, `Varu-Linux-arm64.AppImage`,
+  `varu_<version>_amd64.deb` and `_arm64.deb`, `Varu.apk`: what `release.sh`
+  publishes), with their sizes read from `dist/` (`VARU_DIST` to point
+  elsewhere) when it holds them, and the version and date when the build's
+  version is `vX.Y.Z`. The website's script sends home-screen launches and the
+  old addresses `/varu/?manage` and `?region=` on to `install/`. `sw.js`
+  keeps the site's pages, styles, scripts, fonts and photos for offline. The
+  strings of the website are in `landing.js`, those of the installer in
+  `install/strings.js`, the shared ones (nav, footer) in `site.js`.
 - The launcher itself runs in the browser: `launcher/wasm.go` builds it for
   `GOOS=js`, and `sw.js` gives Go a small read-only file system over the
   saved files. Directions, address search and the map are the same code as
@@ -315,9 +332,9 @@ and sharing over Wi-Fi (a browser can't run a server). Browsers may clear
 saved sites when the device runs low on space; the page asks for
 persistent storage and says when it was not granted.
 
-To try it: `VARU_DATA=../varu-r2/ sh web/build.sh /tmp/site/varu dev
+To try it: `VARU_DIST=dist VARU_DATA=../varu-r2/ sh web/build.sh /tmp/site/varu dev
 build/ee build/lv`, then `python3 -m http.server -d /tmp/site 8730` and
-open `http://localhost:8730/varu/` (a service worker needs HTTPS or
+open `http://localhost:8730/varu/` and `/varu/install/` (a service worker needs HTTPS or
 localhost). The large files are then read from `/tmp/site/varu-r2/`
 beside it instead of from R2. Without `VARU_DATA` the build points at R2,
 which answers pages from localhost too. `live/` needs a server that

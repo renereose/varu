@@ -2,7 +2,8 @@
 // the launcher itself (varu.wasm, launcher/wasm.go), reading the drive the
 // install page saved in the browser's private storage (OPFS, folder
 // "drive"); several countries saved there make one drive (oneDrive).
-// Everything else here is the install page, kept for offline.
+// Everything else here is the website and the install page (install/), kept
+// for offline.
 //
 // Registered for live/ instead (live/index.html), it is the online Varu:
 // the same launcher reading the site's own data/ over the network, a piece
@@ -11,8 +12,17 @@
 
 importScripts("wasm_exec.js");
 
-const SHELL = "varu-shell-v2";
-const SHELL_FILES = ["./", "install.js", "download.js", "update.js", "manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-maskable.png", "apple-touch-icon.png"];
+const SHELL = "varu-shell-v3";
+// The site's own pages, scripts, styles, fonts and photos, so the website and
+// the install page open without the internet once visited. (The photos at
+// other sizes are kept when a page asks for them: see shell below.)
+const SHELL_FILES = [
+  "./", "install/", "site.js", "landing.js", "install/install.js", "install/strings.js", "download.js", "update.js",
+  "css/tokens.css", "css/site.css", "css/landing.css", "css/install.css",
+  "fonts/Inter.woff2", "fonts/InterTight-SemiBold.woff2",
+  "img/books-640.webp", "img/books-1264.webp", "img/fridge-640.webp", "img/fridge-1086.webp", "img/usb-500.webp", "img/usb-1000.webp",
+  "manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-maskable.png", "apple-touch-icon.png",
+];
 const scope = new URL(self.registration.scope).pathname; // "/varu/", or "/varu/live/"
 const LIVE = scope.endsWith("/live/");
 const SITE = LIVE ? scope.slice(0, -"live/".length) : scope;
@@ -41,7 +51,7 @@ self.addEventListener("fetch", (event) => {
   else if (event.request.method === "GET" && !url.pathname.startsWith(`${scope}data/`)) event.respondWith(shell(event.request));
 });
 
-// The install page: the network when there is one, else the saved copy.
+// The website and the install page: the network when there is one, else the saved copy.
 async function shell(request) {
   const cache = await caches.open(SHELL);
   try {
@@ -149,7 +159,7 @@ async function app(request, url, region) {
   } catch (err) {
     if (started === starts) started = null;
     if (LIVE) return failed(request, err);
-    return Response.redirect(scope, 302); // nothing installed (yet): the install page
+    return Response.redirect(`${scope}install/`, 302); // nothing installed (yet): the install page
   }
   const path = `/${url.pathname.slice(APP.length)}${url.search}`;
   let res;

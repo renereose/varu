@@ -1,9 +1,10 @@
 #!/bin/sh
-# Builds the web app site from built drives, one per country:
+# Builds the website and the web app from built drives, one per country:
 #
 #   sh web/build.sh site/ v0.1.12 build/ee build/lv …
 #
-# site/ then holds the install page, its service worker, data/regions.json
+# site/ then holds the website (index.html), the install page (install/), its
+# service worker, data/regions.json
 # (the countries, the first the default) and data/<region>/ for each: the
 # drive's app, manifest, map layers, map, road network and places (not the
 # library), plus varu.wasm (the launcher compiled for the browser), each
@@ -16,6 +17,9 @@
 # server). files.json names that address in "sites" and, for a file in
 # parts, says in "at" that each part is there. (sw.js reads a file up to 4
 # MB whole from site/, so the limit is the same there.)
+#
+# The download buttons point at the release's files (Varu-macOS.dmg and so on);
+# their sizes come from dist/ (VARU_DIST), when the release is built there.
 #
 # Serve site/ at any path, over HTTPS (or localhost).
 set -eu
@@ -35,13 +39,21 @@ rm -rf "$site"
 mkdir -p "$site"
 site=$(cd "$site" && pwd) # go build below runs in launcher/
 touch "$site/.nojekyll" # GitHub Pages: serve files as they are
-cp "$here"/index.html "$here"/install.js "$here"/download.js "$here"/update.js "$here"/sw.js \
+# The site's own pages (index.html, install/index.html) are filled in at the
+# end (render.py); what they share with the app comes from viewer/: tokens,
+# fonts and the photos.
+mkdir -p "$site/css" "$site/fonts" "$site/img" "$site/install"
+cp "$here"/download.js "$here"/update.js "$here"/sw.js "$here"/site.js "$here"/landing.js \
   "$here"/manifest.webmanifest "$here"/*.png "$site"/
+cp "$here"/install/*.js "$site/install/"
+cp "$here"/css/*.css "$here/../viewer/css/tokens.css" "$site/css/"
+cp "$here"/../viewer/fonts/* "$site/fonts/"
+cp "$here"/../viewer/img/books-* "$here"/../viewer/img/fridge-* "$here"/../viewer/img/usb-* "$site/img/"
 mkdir "$site/live" && cp "$here/live.html" "$site/live/index.html" && cp "$here/live.html" "$site/404.html"
 # Link previews need absolute URLs: https://<owner>.github.io/<repo>/, from the git remote.
 url=$(git -C "$here" remote get-url origin | sed -E 's|\.git$||; s|^.*[:/]([^/]+)/([^/]+)$|https://\1.github.io/\2/|')
-sed -i.bak "s|@SITE@|$url|g" "$site/index.html" "$site/live/index.html" "$site/404.html"
-rm "$site/index.html.bak" "$site/live/index.html.bak" "$site/404.html.bak"
+sed -i.bak "s|@SITE@|$url|g" "$site/live/index.html" "$site/404.html"
+rm "$site/live/index.html.bak" "$site/404.html.bak"
 cp "$(go env GOROOT)/lib/wasm/wasm_exec.js" "$site"/
 wasm="$site/varu.wasm.tmp"
 # Reproducible: no build ID or VCS stamp, and the version goes in its own
@@ -141,3 +153,6 @@ for tmp in glob.glob(os.path.join(site, "manifest-*.tmp")):
 for path in (site, r2):
     print(f"web: {sum(os.path.getsize(p) for p in walk(path)) / 1e6:.0f} MB in {path}")
 EOF
+
+# The pages: the website and the installer, with the release's files and sizes.
+python3 "$here/render.py" "$site" "$url" "$version" "${VARU_DIST:-$here/../dist}"
