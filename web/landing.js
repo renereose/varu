@@ -14,8 +14,8 @@ const STRINGS = {
     iosLine: "For iPhone and iPad: nothing to download",
     other: "Other platforms", browser: "Use it in the browser", online: "Open Varu online",
     chip: "No internet. Still works.", nearest: "Nearest shelter", publicShelter: "Public shelter",
-    meta: "390 m · 5 min on foot", chipMeta: "390 m · 5 min on foot", directions: "Directions", allShelters: "All 303 shelters",
-    mapAlt: "An example from Varu’s map: the nearest public shelter, 390 m away, 5 minutes on foot.",
+    meta: "404 m · 5 min on foot", chipMeta: "404 m · 5 min on foot", directions: "Directions", allShelters: "All 303 shelters",
+    mapAlt: "An example from Varu’s map: the nearest public shelter, 404 m away, 5 minutes on foot.",
     insideTitle: "Everything, before you need it.",
     tMapTitle: "Street map and directions", tMapBody: "The whole country down to street level, with shelters, hospitals, pharmacies, water and fuel. On foot or by car.",
     tLibTitle: "Library", tLibBody: "Wikipedia in your country’s language and a medical encyclopedia, searchable without a connection. In the apps and on USB sticks.",
@@ -47,8 +47,8 @@ const STRINGS = {
     iosLine: "iPhone’ile ja iPadile: alla laadida pole midagi",
     other: "Muud platvormid", browser: "Kasuta brauseris", online: "Ava Varu veebis",
     chip: "Internetti pole. Töötab ikka.", nearest: "Lähim varjumiskoht", publicShelter: "Avalik varjumiskoht",
-    meta: "390 m · 5 min jalgsi", chipMeta: "390 m · 5 min jalgsi", directions: "Juhised", allShelters: "Kõik 303 varjumiskohta",
-    mapAlt: "Näide Varu kaardist: lähim avalik varjumiskoht, 390 m eemal, 5 minutit jalgsi.",
+    meta: "404 m · 5 min jalgsi", chipMeta: "404 m · 5 min jalgsi", directions: "Juhised", allShelters: "Kõik 303 varjumiskohta",
+    mapAlt: "Näide Varu kaardist: lähim avalik varjumiskoht, 404 m eemal, 5 minutit jalgsi.",
     insideTitle: "Kõik olemas, enne kui seda vaja on.",
     tMapTitle: "Tänavakaart ja teejuhised", tMapBody: "Kogu riik tänavate tasemeni, koos varjumiskohtade, haiglate, apteekide, vee ja kütusega. Jala või autoga.",
     tLibTitle: "Raamatukogu", tLibBody: "Sinu riigi keeles Vikipeedia ja meditsiinientsüklopeedia, otsitav ilma ühenduseta. Rakendustes ja mälupulgal.",
@@ -80,8 +80,8 @@ const STRINGS = {
     iosLine: "iPhone un iPad: nekas nav jālejupielādē",
     other: "Citas platformas", browser: "Lietot pārlūkā", online: "Atvērt Varu tiešsaistē",
     chip: "Nav interneta. Joprojām darbojas.", nearest: "Tuvākā patvertne", publicShelter: "Publiska patvertne",
-    meta: "390 m · 5 min kājām", chipMeta: "390 m · 5 min kājām", directions: "Norādes", allShelters: "Visas 303 patvertnes",
-    mapAlt: "Piemērs no Varu kartes: tuvākā publiskā patvertne, 390 m attālumā, 5 minūtes kājām.",
+    meta: "404 m · 5 min kājām", chipMeta: "404 m · 5 min kājām", directions: "Norādes", allShelters: "Visas 303 patvertnes",
+    mapAlt: "Piemērs no Varu kartes: tuvākā publiskā patvertne, 404 m attālumā, 5 minūtes kājām.",
     insideTitle: "Viss, pirms tas ir vajadzīgs.",
     tMapTitle: "Ielu karte un norādes", tMapBody: "Visa valsts līdz ielu līmenim, ar patvertnēm, slimnīcām, aptiekām, ūdeni un degvielu. Kājām vai ar auto.",
     tLibTitle: "Bibliotēka", tLibBody: "Vikipēdija jūsu valsts valodā un medicīnas enciklopēdija, meklējamas bez savienojuma. Lietotnēs un USB atmiņās.",
@@ -113,8 +113,8 @@ const STRINGS = {
     iosLine: "iPhone ir iPad: nieko nereikia atsisiųsti",
     other: "Kitos platformos", browser: "Naudoti naršyklėje", online: "Atidaryti Varu internete",
     chip: "Interneto nėra. Vis tiek veikia.", nearest: "Artimiausia priedanga", publicShelter: "Vieša priedanga",
-    meta: "390 m · 5 min. pėsčiomis", chipMeta: "390 m · 5 min. pėsčiomis", directions: "Nuorodos", allShelters: "Visos 303 priedangos",
-    mapAlt: "Varu žemėlapio pavyzdys: artimiausia vieša priedanga, 390 m atstumu, 5 minutės pėsčiomis.",
+    meta: "404 m · 5 min. pėsčiomis", chipMeta: "404 m · 5 min. pėsčiomis", directions: "Nuorodos", allShelters: "Visos 303 priedangos",
+    mapAlt: "Varu žemėlapio pavyzdys: artimiausia vieša priedanga, 404 m atstumu, 5 minutės pėsčiomis.",
     insideTitle: "Viskas, kol dar nereikia.",
     tMapTitle: "Gatvių žemėlapis ir nuorodos", tMapBody: "Visa šalis iki gatvių lygio, su priedangomis, ligoninėmis, vaistinėmis, vandeniu ir degalais. Pėsčiomis arba automobiliu.",
     tLibTitle: "Biblioteka", tLibBody: "Vikipedija jūsų šalies kalba ir medicinos enciklopedija, ieškoma be ryšio. Programose ir USB atmintinėse.",
@@ -146,8 +146,8 @@ const STRINGS = {
     iosLine: "iPhonelle ja iPadille: ei ladattavaa",
     other: "Muut alustat", browser: "Käytä selaimessa", online: "Avaa Varu verkossa",
     chip: "Ei internetiä. Toimii silti.", nearest: "Lähin suoja", publicShelter: "Yleinen suoja",
-    meta: "390 m · 5 min kävellen", chipMeta: "390 m · 5 min kävellen", directions: "Reittiohje", allShelters: "Kaikki 303 suojaa",
-    mapAlt: "Esimerkki Varun kartasta: lähin yleinen suoja, 390 m päässä, 5 minuuttia kävellen.",
+    meta: "404 m · 5 min kävellen", chipMeta: "404 m · 5 min kävellen", directions: "Reittiohje", allShelters: "Kaikki 303 suojaa",
+    mapAlt: "Esimerkki Varun kartasta: lähin yleinen suoja, 404 m päässä, 5 minuuttia kävellen.",
     insideTitle: "Kaikki valmiina ennen kuin sitä tarvitaan.",
     tMapTitle: "Katukartta ja reittiohjeet", tMapBody: "Koko maa katutasolle asti, suojineen, sairaaloineen, apteekkeineen, vesipisteineen ja polttoaineineen. Kävellen tai autolla.",
     tLibTitle: "Kirjasto", tLibBody: "Wikipedia maasi kielellä ja lääketieteen tietosanakirja, haettavissa ilman yhteyttä. Sovelluksissa ja USB-tikuilla.",
@@ -236,6 +236,21 @@ const PRIMARY = { mac: "Varu-macOS.dmg", windows: "Varu-Setup-Windows.exe", linu
     }
   }
 
+  // The map pictures follow the system's colours by themselves; a Light or
+  // Dark chosen on this device (data-theme) decides which one is used instead.
+  function mapTheme() {
+    const chosen = root.dataset.theme;
+    for (const source of document.querySelectorAll("picture.map-pic source")) {
+      const dark = source.dataset.scheme === "dark";
+      const size = source.dataset.media;
+      let media = size ?? "";
+      if (chosen ? (chosen === "dark") !== dark : dark) media = chosen ? "not all" : `${size ? `${size} and ` : ""}(prefers-color-scheme: dark)`;
+      if (media) source.media = media; else source.removeAttribute("media");
+    }
+  }
+
   VaruSite.onLang(draw);
   draw();
+  mapTheme();
+  new MutationObserver(mapTheme).observe(root, { attributes: true, attributeFilter: ["data-theme"] });
 })();

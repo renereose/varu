@@ -41,14 +41,15 @@ site=$(cd "$site" && pwd) # go build below runs in launcher/
 touch "$site/.nojekyll" # GitHub Pages: serve files as they are
 # The site's own pages (index.html, install/index.html) are filled in at the
 # end (render.py); what they share with the app comes from viewer/: tokens,
-# fonts and the photos.
+# fonts and the photos; the map pictures (img/map-*) are screenshots of the
+# app's own map, kept in web/img/.
 mkdir -p "$site/css" "$site/fonts" "$site/img" "$site/install"
 cp "$here"/download.js "$here"/update.js "$here"/sw.js "$here"/site.js "$here"/landing.js \
   "$here"/manifest.webmanifest "$here"/*.png "$site"/
 cp "$here"/install/*.js "$site/install/"
 cp "$here"/css/*.css "$here/../viewer/css/tokens.css" "$site/css/"
 cp "$here"/../viewer/fonts/* "$site/fonts/"
-cp "$here"/../viewer/img/books-* "$here"/../viewer/img/fridge-* "$here"/../viewer/img/usb-* "$site/img/"
+cp "$here"/../viewer/img/books-* "$here"/../viewer/img/fridge-* "$here"/../viewer/img/usb-* "$here"/img/map-* "$site/img/"
 mkdir "$site/live" && cp "$here/live.html" "$site/live/index.html" && cp "$here/live.html" "$site/404.html"
 # Link previews need absolute URLs: https://<owner>.github.io/<repo>/, from the git remote.
 url=$(git -C "$here" remote get-url origin | sed -E 's|\.git$||; s|^.*[:/]([^/]+)/([^/]+)$|https://\1.github.io/\2/|')

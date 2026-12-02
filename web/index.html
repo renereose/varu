@@ -64,14 +64,24 @@
         </div>
       </div>
     </div>
-    <figure class="hero-map" role="img" data-tl="mapAlt" aria-label="An example from Varu’s map: the nearest public shelter, 390 m away, 5 minutes on foot.">
-      <!--@MAPART@-->
+    <figure class="hero-map" role="img" data-tl="mapAlt" aria-label="An example from Varu’s map: the nearest public shelter, 404 m away, 5 minutes on foot.">
+      <picture class="map-pic">
+        <source media="(max-width: 699px) and (prefers-color-scheme: dark)" data-media="(max-width: 699px)" data-scheme="dark" type="image/webp" srcset="img/map-hero-m-dark-560.webp 560w, img/map-hero-m-dark-840.webp 840w" sizes="100vw">
+        <source media="(max-width: 699px) and (prefers-color-scheme: dark)" data-media="(max-width: 699px)" data-scheme="dark" type="image/jpeg" srcset="img/map-hero-m-dark-560.jpg 560w, img/map-hero-m-dark-840.jpg 840w" sizes="100vw">
+        <source media="(max-width: 699px)" data-media="(max-width: 699px)" data-scheme="light" type="image/webp" srcset="img/map-hero-m-light-560.webp 560w, img/map-hero-m-light-840.webp 840w" sizes="100vw">
+        <source media="(max-width: 699px)" data-media="(max-width: 699px)" data-scheme="light" type="image/jpeg" srcset="img/map-hero-m-light-560.jpg 560w, img/map-hero-m-light-840.jpg 840w" sizes="100vw">
+        <source media="(prefers-color-scheme: dark)" data-scheme="dark" type="image/webp" srcset="img/map-hero-dark-1120.webp 1120w, img/map-hero-dark-2240.webp 2240w" sizes="(min-width: 1120px) 1120px, 100vw">
+        <source media="(prefers-color-scheme: dark)" data-scheme="dark" type="image/jpeg" srcset="img/map-hero-dark-1120.jpg 1120w, img/map-hero-dark-2240.jpg 2240w" sizes="(min-width: 1120px) 1120px, 100vw">
+        <source data-scheme="light" type="image/webp" srcset="img/map-hero-light-1120.webp 1120w, img/map-hero-light-2240.webp 2240w" sizes="(min-width: 1120px) 1120px, 100vw">
+        <source data-scheme="light" type="image/jpeg" srcset="img/map-hero-light-1120.jpg 1120w, img/map-hero-light-2240.jpg 2240w" sizes="(min-width: 1120px) 1120px, 100vw">
+        <img class="map-img" src="img/map-hero-light-1120.jpg" srcset="img/map-hero-light-1120.jpg 1120w, img/map-hero-light-2240.jpg 2240w" sizes="(min-width: 1120px) 1120px, 100vw" width="1120" height="560" alt="" fetchpriority="high" decoding="async">
+      </picture>
       <div class="chip offline"><svg class="i" aria-hidden="true"><use href="#i-wifi-off"/></svg><span data-t="chip">No internet. Still works.</span></div>
       <div class="place-card" aria-hidden="true">
         <div class="place-text">
           <p class="place-eyebrow" data-t="nearest">Nearest shelter</p>
           <p class="place-title">Kunstigalerii kelder</p>
-          <p class="place-meta num"><span data-t="publicShelter">Public shelter</span> · <span data-t="meta">390&nbsp;m · 5 min on foot</span></p>
+          <p class="place-meta num"><span data-t="publicShelter">Public shelter</span> · <span data-t="meta">404&nbsp;m · 5 min on foot</span></p>
         </div>
         <div class="place-buttons"><span class="pb pb-primary"><svg class="i" aria-hidden="true"><use href="#i-navigation"/></svg><span data-t="directions">Directions</span></span><span class="pb pb-secondary" data-t="allShelters">All 303 shelters</span></div>
       </div>
@@ -84,8 +94,14 @@
       <article class="tile tile-lead">
         <div class="tile-text"><h3 data-t="tMapTitle">Street map and directions</h3><p data-t="tMapBody">The whole country down to street level, with shelters, hospitals, pharmacies, water and fuel. On foot or by car.</p></div>
         <div class="tile-visual tile-map" aria-hidden="true">
-          <!--@MAPART@-->
-          <div class="chip chip-small"><p class="chip-eyebrow" data-t="nearest">Nearest shelter</p><p class="chip-name">Kunstigalerii kelder</p><p class="chip-meta num" data-t="chipMeta">390&nbsp;m · 5 min on foot</p></div>
+          <picture class="map-pic">
+        <source media="(prefers-color-scheme: dark)" data-scheme="dark" type="image/webp" srcset="img/map-tile-dark-360.webp 360w, img/map-tile-dark-720.webp 720w" sizes="(min-width: 1180px) 360px, (min-width: 600px) 344px, 100vw">
+        <source media="(prefers-color-scheme: dark)" data-scheme="dark" type="image/jpeg" srcset="img/map-tile-dark-360.jpg 360w, img/map-tile-dark-720.jpg 720w" sizes="(min-width: 1180px) 360px, (min-width: 600px) 344px, 100vw">
+        <source data-scheme="light" type="image/webp" srcset="img/map-tile-light-360.webp 360w, img/map-tile-light-720.webp 720w" sizes="(min-width: 1180px) 360px, (min-width: 600px) 344px, 100vw">
+        <source data-scheme="light" type="image/jpeg" srcset="img/map-tile-light-360.jpg 360w, img/map-tile-light-720.jpg 720w" sizes="(min-width: 1180px) 360px, (min-width: 600px) 344px, 100vw">
+        <img class="map-img" src="img/map-tile-light-360.jpg" srcset="img/map-tile-light-360.jpg 360w, img/map-tile-light-720.jpg 720w" sizes="(min-width: 1180px) 360px, (min-width: 600px) 344px, 100vw" width="360" height="280" alt="" loading="lazy" decoding="async">
+      </picture>
+          <div class="chip chip-small"><p class="chip-eyebrow" data-t="nearest">Nearest shelter</p><p class="chip-name">Kunstigalerii kelder</p><p class="chip-meta num" data-t="chipMeta">404&nbsp;m · 5 min on foot</p></div>
         </div>
       </article>
       <article class="tile">

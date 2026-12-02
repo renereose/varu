@@ -12,7 +12,7 @@
 
 importScripts("wasm_exec.js");
 
-const SHELL = "varu-shell-v3";
+const SHELL = "varu-shell-v4";
 // The site's own pages, scripts, styles, fonts and photos, so the website and
 // the install page open without the internet once visited. (The photos at
 // other sizes are kept when a page asks for them: see shell below.)
@@ -21,6 +21,8 @@ const SHELL_FILES = [
   "css/tokens.css", "css/site.css", "css/landing.css", "css/install.css",
   "fonts/Inter.woff2", "fonts/InterTight-SemiBold.woff2",
   "img/books-640.webp", "img/books-1264.webp", "img/fridge-640.webp", "img/fridge-1086.webp", "img/usb-500.webp", "img/usb-1000.webp",
+  "img/map-hero-light-1120.webp", "img/map-hero-light-2240.webp", "img/map-hero-dark-1120.webp", "img/map-hero-dark-2240.webp",
+  "img/map-tile-light-360.webp", "img/map-tile-light-720.webp", "img/map-tile-dark-360.webp", "img/map-tile-dark-720.webp",
   "manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-maskable.png", "apple-touch-icon.png",
 ];
 const scope = new URL(self.registration.scope).pathname; // "/varu/", or "/varu/live/"

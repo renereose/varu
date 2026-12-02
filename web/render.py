@@ -3,8 +3,7 @@ and writes them into the built site:
 
   python3 web/render.py <site> <site url> <version> <dist>
 
-- the shared parts (web/partials/) and the map picture of the app's start
-  page (viewer/index.html);
+- the shared parts (web/partials/);
 - the download links, which point at the release's files (the names
   release.sh publishes), with their sizes from <dist> when it has them;
 - the country tiles, from the site's data/regions.json;
@@ -20,7 +19,6 @@ import datetime
 
 site, url, version, dist = sys.argv[1:5]
 here = os.path.dirname(os.path.abspath(__file__))
-viewer = os.path.join(here, "..", "viewer")
 
 
 def read(*path):
@@ -72,10 +70,6 @@ def deb_row(arch, title):
             f'<span data-t="get">Download</span><span class="sr"> {name}</span></a></li>')
 
 
-# The map picture is the app's own (viewer/index.html), so both look alike.
-with open(os.path.join(viewer, "index.html"), encoding="utf-8") as f:
-    art = re.search(r'<svg class="map-art".*?</svg>', f.read(), re.S).group(0)
-
 regions = json.load(open(os.path.join(site, "data", "regions.json"), encoding="utf-8"))["regions"]
 tiles = []
 for r in regions:
@@ -90,7 +84,7 @@ def page(template, root):
     text = read(*template)
     for key, part in (("SPRITE", "sprite.html"), ("NAV", "nav.html"), ("FOOTER", "footer.html")):
         text = text.replace(f"<!--@{key}@-->", read("partials", part).rstrip("\n"))
-    text = text.replace("<!--@MAPART@-->", art).replace("<!--@COUNTRIES@-->", "\n".join(tiles))
+    text = text.replace("<!--@COUNTRIES@-->", "\n".join(tiles))
     text = text.replace("@DEB_AMD64_ROW@", deb_row("amd64", "Debian and Ubuntu · amd64"))
     text = text.replace("@DEB_ARM64_ROW@", deb_row("arm64", "Debian and Ubuntu · arm64"))
     for name, n in sizes.items():
