@@ -195,7 +195,7 @@
 @media (hover: hover) { .none-link:hover span { text-decoration: underline; } }
 .none-note { font-size: var(--size-small); line-height: var(--line-small); color: var(--text-secondary); }
 .none-photo { display: block; min-height: 0; }
-.none-photo img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 58% 50%; }
+.none-photo img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 22% 55%; }
 
 /* ---------- Narrower: results over the lists ---------- */
 
@@ -274,7 +274,7 @@
 
   .lib-none { grid-template-columns: minmax(0, 1fr); min-height: 0; margin: var(--space-2) 0; border-radius: var(--radius-card); }
   .none-photo { order: -1; height: 196px; }
-  .none-photo img { object-position: 57% 67%; }
+  .none-photo img { object-position: 22% 60%; }
   .none-text { align-items: stretch; gap: 10px; padding: var(--space-5); }
   .none-text .eyebrow { font-size: var(--size-small); }
   .none-text h2 { font-size: var(--size-h3); line-height: 29px; }
