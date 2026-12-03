@@ -80,6 +80,7 @@ export function startHomeMap({ frame, canvas, card, manifest, lang }) {
       fadeDuration: 0,
     });
     const markers = [];
+    window.varuHomeMap = map; // handy when poking at the picture from the browser console
 
     // Everything the picture shows beyond the basemap; a new basemap style drops
     // it, so it is drawn again whenever the style is ready.
@@ -133,6 +134,8 @@ export function startHomeMap({ frame, canvas, card, manifest, lang }) {
     place = (animate) => {
       if (!route) return map.jumpTo({ center: at, zoom: CITY_ZOOM, padding: clearOfCard(0, 0, 0) });
       const padding = clearOfCard(FIT_TOP, FIT_SIDE, FIT_GAP);
+      // A padding left on the map from the opening view would be counted twice by the fit.
+      map.setPadding({ top: 0, right: 0, bottom: 0, left: 0 });
       const duration = animate && !reduced.matches ? 600 : 0;
       if (frame.getBoundingClientRect().height - padding.top - padding.bottom < FIT_MIN_HEIGHT) {
         const middle = [(route.from[0] + route.to[0]) / 2, (route.from[1] + route.to[1]) / 2];

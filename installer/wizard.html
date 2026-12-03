@@ -124,15 +124,25 @@ button:disabled { cursor: default; }
 .brand strong { font-size: 17px; font-weight: 600; letter-spacing: -0.3px; }
 .brand .sub { padding-left: 10px; border-left: 1px solid var(--separator); color: var(--text-secondary); font-size: 15px; line-height: 18px; }
 .bar-end { display: flex; align-items: center; gap: 12px; }
-.langs, .theme-switch { display: flex; padding: 2px; border-radius: 12px; background: var(--fill-control); }
-.langs button, .theme-switch button, .theme-toggle {
+.theme-switch { display: flex; padding: 2px; border-radius: 12px; background: var(--fill-control); }
+.theme-switch button, .theme-toggle {
   display: grid; place-items: center; min-width: var(--target-min); min-height: 40px; padding: 0 10px; border: 0; border-radius: 10px;
   background: none; color: var(--text-primary); font-size: 13px; font-weight: 600;
   transition: background-color var(--duration-fast) var(--ease), color var(--duration-fast) var(--ease);
 }
-.langs button[aria-pressed="true"], .theme-switch button[aria-pressed="true"] { background: var(--control-selected); color: var(--text-primary); box-shadow: var(--shadow-segment); }
+.theme-switch button[aria-pressed="true"] { background: var(--control-selected); color: var(--text-primary); box-shadow: var(--shadow-segment); }
 .theme-switch .i, .theme-toggle .i { width: 17px; height: 17px; }
 .theme-toggle { display: none; min-height: var(--target-min); border-radius: 50%; background: var(--fill-control); color: var(--text-primary); }
+
+.langsel { position: relative; display: block; }
+.langsel select {
+  appearance: none; -webkit-appearance: none; min-height: var(--target-min); padding: 0 38px 0 16px; border: 0; border-radius: var(--radius-pill);
+  background: var(--fill-control); color: var(--text-primary); font-size: 15px; font-weight: 600; cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease);
+}
+.langsel select option { color: initial; }
+.langsel .i { position: absolute; top: 50%; right: 14px; width: 14px; height: 14px; margin-top: -7px; color: var(--text-secondary); pointer-events: none; stroke-width: 2.6; }
+@media (hover: hover) { .langsel select:hover { background: color-mix(in srgb, var(--fill-control), var(--text-secondary) 12%); } }
 
 /* The steps (the name of the step is also the eyebrow above each heading) */
 .local { background: var(--surface-base); border-bottom: 1px solid var(--separator); }
@@ -225,7 +235,7 @@ button:disabled { cursor: default; }
 .seg { display: flex; gap: 2px; padding: 2px; border-radius: 12px; background: var(--fill-control); }
 .seg button { flex: 1; min-height: 40px; padding: 0 6px; border: 0; border-radius: 10px; background: none; color: var(--text-primary); font-size: 15px; white-space: nowrap; transition: background-color var(--duration-fast) var(--ease); }
 .seg button[aria-pressed="true"] { background: var(--control-selected); color: var(--text-primary); font-weight: 600; box-shadow: var(--shadow-segment); }
-@media (hover: hover) { .seg button:hover:not([aria-pressed="true"]), .langs button:hover:not([aria-pressed="true"]), .theme-switch button:hover:not([aria-pressed="true"]) { background: var(--fill-control); } }
+@media (hover: hover) { .seg button:hover:not([aria-pressed="true"]), .theme-switch button:hover:not([aria-pressed="true"]) { background: var(--fill-control); } }
 #radius-hint { margin-top: -16px; padding-inline: 16px; font-size: 13px; line-height: 18px; }
 #search-group { display: flex; flex-direction: column; gap: 24px; }
 
@@ -372,9 +382,15 @@ button:disabled { cursor: default; }
       <strong class="narrow" data-t="title"></strong>
     </div>
     <div class="bar-end">
-      <div class="langs" role="group" data-tl="language">
-        <button type="button" data-lang="et" lang="et">ET</button>
-        <button type="button" data-lang="en" lang="en">EN</button>
+      <div class="langsel">
+        <select id="lang" data-tl="language">
+          <option value="en" lang="en">English</option>
+          <option value="et" lang="et">Eesti</option>
+          <option value="lv" lang="lv">Latviešu</option>
+          <option value="lt" lang="lt">Lietuvių</option>
+          <option value="fi" lang="fi">Suomi</option>
+        </select>
+        <svg data-icon="chevron-down"></svg>
       </div>
       <div class="theme-switch" role="group" data-tl="theme">
         <button type="button" data-theme-choice="system" data-tl="themeSystem"><svg data-icon="monitor"></svg></button>
@@ -743,6 +759,429 @@ const STRINGS = {
     w_outside: "Sinu kodu on selle riigi kaardist väljas.",
     w_outsideMany: "Sinu kodu on valitud riikide kaartidest väljas.",
   },
+  lv: {
+    title: "Instalēt Varu",
+    installer: "Instalētājs",
+    lead: "Kartes, ārkārtas situācijās svarīgas vietas un uzziņu izdevumi, kas darbojas bez interneta un bez elektrības no tīkla. Ievietojiet visu USB atmiņā vai šajā datorā.",
+    leadPhone: "Kartes un ārkārtas situācijās svarīgas vietas, kas šajā tālrunī darbojas bez interneta un bez elektrības no tīkla.",
+    wherePhone: "Atmiņas karte, ja tālrunim tāda ir, atstāj brīvu paša tālruņa atmiņu.",
+    donePhone: "Varu ir šajā tālrunī. Atveriet to jebkurā laikā no Varu lietotnes, arī bez interneta.",
+    loading: "Ielādējam lejupielāžu sarakstu…",
+    retry: "Mēģināt vēlreiz",
+    offlineTitle: "Lejupielāžu sarakstu neizdevās ielādēt",
+    offline: "Pārbaudiet interneta savienojumu. Varu internets vajadzīgs tikai vienreiz, lai lejupielādētu visu.",
+    goneTitle: "Instalētājs ir apstājies",
+    stepWhere: "Kur",
+    stepHome: "Jūsu mājas",
+    stepInclude: "Ko iekļaut",
+    stepInstall: "Instalēt",
+    stepOf: "{n}. solis no {total} ·",
+    theme: "Izskats",
+    language: "Valoda",
+    themeSystem: "Kā ierīcē",
+    themeLight: "Gaišs",
+    themeDark: "Tumšs",
+    toDark: "Pārslēgt uz tumšo",
+    toLight: "Pārslēgt uz gaišo",
+    country: "Jūsu valstis (viena vai vairākas)",
+    homeTitle: "Jūsu mājas",
+    homeHint: "Ielu līmeņa karte un vietas tiek saglabātas ap jūsu mājām. Visa valsts kartē paliek ceļu līmenī, ceļošanai.",
+    searchPh: "Pilsēta, ciems vai adrese",
+    find: "Meklēt",
+    locate: "Izmantot manu atrašanās vietu",
+    myLocation: "Mana pašreizējā atrašanās vieta",
+    locating: "Nosaka jūsu atrašanās vietu…",
+    locateFailed: "Neizdevās noteikt jūsu atrašanās vietu (pārlūkam var nebūt atļaujas to izmantot). Meklējiet savu pilsētu.",
+    gone: "Instalētājs ir aizvērts. Lai turpinātu, atveriet Varu instalētāju vēlreiz; pabeigtās lejupielādes tiek saglabātas.",
+    noResults: "Nekas netika atrasts. Mēģiniet ievadīt savas pilsētas vai ciema nosaukumu.",
+    homeIs: "Mājas: {name}",
+    within: "Līdz {km} km",
+    whole: "Visa valsts",
+    radiusHint: "Ielu detaļas un vietas līdz {km} km no mājām; pārējā valsts ceļu līmenī.",
+    wholeHint: "Ielu detaļas un vietas visai valstij.",
+    placesTitle: "Vietas, ko rādīt kartē",
+    placesHint: "Katrs slānis ir neliels. Atrašanās vietas ņemtas no OpenStreetMap vai oficiālajiem sarakstiem un var būt novecojušas: pārbaudiet uz vietas.",
+    libraryTitle: "Bibliotēka",
+    libraryHint: "Lasāmi Varu bez interneta. Tie ir lieli.",
+    whereTitle: "Kur vēlaties Varu?",
+    reviewTitle: "Gatavs instalēšanai",
+    updateNote: "Jūsu iepriekšējās izvēles ir aizpildītas. Instalējiet, lai viss tiktu atjaunināts, vai atgriezieties, lai tās mainītu.",
+    installTo: "Varu tiks ievietots: {where}",
+    installingTo: "Uz: {where}",
+    next: "Tālāk",
+    back: "Atpakaļ",
+    whereHint: "Pievienojiet USB atmiņu, un tā parādīsies šeit. Ar exFAT formatēta atmiņa darbojas visos datoros.",
+    computer: "Šis dators",
+    usbStick: "USB atmiņa",
+    noStick: "Pievienojiet vienu, un tā parādīsies šeit.",
+    folder: "Mape",
+    free: "{free} brīvi",
+    yourVaru: "Jūsu Varu",
+    goesTo: "Tiek ievietots",
+    home: "Mājas",
+    places: "Vietas kartē",
+    notChosen: "Vēl nav izvēlēts",
+    homeWithin: "{name} · līdz {km} km",
+    homeStreets: "{name} · ielu detaļas līdz {km} km",
+    kinds: "Slāņi: {n}",
+    allKinds: "Visi slāņi: {n}",
+    someKinds: "Slāņi: {n} no {total}",
+    none: "Nekas",
+    change: "Mainīt",
+    download: "Lejupielāde",
+    about: "apmēram {size}",
+    downloadAbout: "Lejupielāde: apmēram {size}",
+    needs: "Nepieciešami {needed} vietas; tur brīvi {free}.",
+    freeOn: "{name}: brīvi {free}",
+    miniSize: "Apmēram {size} · brīvi {free}",
+    sizeLater: "Izmēru aprēķina, kad ir izvēlētas jūsu mājas.",
+    calculating: "Aprēķina izmēru…",
+    install: "Instalēt",
+    installing: "Instalē…",
+    keepOpen: "Turiet šo lapu atvērtu. Ja savienojums pārtrūkst, palaidiet instalētāju vēlreiz: tas turpinās no vietas, kur apstājās.",
+    keepOpenPhone: "Tikmēr varat bloķēt tālruni vai lietot citas lietotnes. Ja savienojums pārtrūkst, atveriet Varu vēlreiz: tā turpinās no vietas, kur apstājās.",
+    step_app: "Lejupielādē Varu lietotni un vietas",
+    step_map: "Lejupielādē karti",
+    step_routing: "Lejupielādē ceļu datus norādēm",
+    step_places: "Lejupielādē adreses meklēšanai",
+    step_desktop: "Lejupielādē Varu operētājsistēmām Windows, macOS un Linux",
+    step_cut: "Izgriež karti ap jūsu mājām",
+    step_book: "Lejupielādē {title}",
+    of: "{done} no {total}",
+    doneTitle: "Varu ir gatavs",
+    doneProblems: "Pabeigts ar problēmām",
+    ejectFirst: "Pirms izņemat USB atmiņu, atvienojiet to drošā veidā.",
+    openOnAny: "Jebkurā datorā atveriet atmiņu un divreiz noklikšķiniet uz Varu savai sistēmai:",
+    doneApp: "Varu ir instalēts. Atveriet to jebkurā laikā no Varu lietotnes, arī bez interneta.",
+    doneComputer: "Startējiet Varu jebkurā laikā ar failu Start mapē {path}.",
+    retryLater: "Palaidiet instalētāju vēlreiz, lai mēģinātu atkārtoti. Pabeigtās daļas tiek saglabātas.",
+    openVaru: "Atvērt Varu tagad",
+    openFiles: "Parādīt failus",
+    quit: "Aizvērt instalētāju",
+    closed: "Instalētājs ir aizvērts. Varat aizvērt šo cilni.",
+    p_space: "Nepietiek vietas: vajag {needed}, brīvi {free}.",
+    p_fat32: "„{detail}“ ir lielāks par 4 GB, ko FAT32 disks nevar saturēt. Pārformatējiet atmiņu kā exFAT vai izlaidiet šo failu.",
+    p_notEmpty: "Šajā mapē jau ir citi faili. Izvēlieties tukšu vai jaunu mapi.",
+    p_notFolder: "Šis ceļš norāda uz failu, nevis mapi.",
+    p_home: "Izvēlieties savas mājas vai atlasiet „Visa valsts“.",
+    p_region: "Nezināma valsts.",
+    p_tooOld: "Šis instalētājs ir pārāk vecs pašreizējām lejupielādēm. Lejupielādējiet jaunāko instalētāju.",
+    p_bad: "Lejupielāžu saraksts izskatās bojāts ({detail}).",
+    p_noTarget: "Izvēlieties, kur ievietot Varu.",
+    p_portable: "Šī atmiņa ir formatēta kā {detail}, ko nolasa ne visi datori. 1. solī formatējiet to visiem datoriem.",
+    notPortable: "{fs}: ne visi datori var nolasīt šo atmiņu.",
+    formatButton: "Dzēst un formatēt visiem datoriem",
+    partOfStick: "Izmantoti tikai {total} no šīs {disk} atmiņas.",
+    freeOfStick: "{free} brīvi ({disk} atmiņa)",
+    stickFull: "Šajā atmiņā nepietiek vietas jūsu izvēlētajam.",
+    eraseWhole: "Dzēst atmiņu un izmantot visu tās apjomu",
+    spaceStick: "Atgriezieties 1. solī, lai izdzēstu atmiņu un izmantotu visu tās apjomu.",
+    formatConfirm: "Viss, kas ir ierīcē {name} ({size}), tiks izdzēsts. Pēc tam tā tiks formatēta kā exFAT, ko nolasa gan Windows, gan macOS, gan Linux. Dators var pieprasīt atļauju.",
+    formatYes: "Dzēst un formatēt",
+    cancel: "Atcelt",
+    formatting: "Formatē… Neizņemiet atmiņu.",
+    formatted: "Gatavs: atmiņa tagad darbojas visos datoros.",
+    formatFailed: "Neizdevās formatēt atmiņu: {error}",
+    w_outside: "Jūsu mājas atrodas ārpus šīs valsts kartes.",
+    w_outsideMany: "Jūsu mājas atrodas ārpus izvēlēto valstu kartēm.",
+    // Names of the place layers, for when the list of downloads has none in this language.
+    poi_shelter: "Patvertnes (dažām stundām)",
+    poi_hospital: "Slimnīcas",
+    poi_pharmacy: "Aptiekas",
+    poi_water: "Dzeramais ūdens",
+    poi_spring: "Avoti (vārīt pirms dzeršanas)",
+    poi_clinic: "Poliklīnikas un ģimenes ārsti",
+    poi_fuel: "Degvielas uzpildes stacijas",
+    poi_food: "Pārtikas veikali",
+    poi_police: "Policija",
+    poi_rescue: "Glābšanas dienesta depo",
+    poi_border: "Robežšķērsošanas vietas",
+    poi_protection: "Kolektīvās aizsardzības ēkas",
+    "poi_shelter-helsinki": "Publiskās patvertnes (Helsinki, Kauniainen)",
+    "poi_shelter-osm": "Brīvprātīgo kartētās patvertnes (OpenStreetMap)",
+  },
+  lt: {
+    title: "Įdiegti Varu",
+    installer: "Diegimo programa",
+    lead: "Žemėlapiai, ekstremaliosiomis situacijomis svarbios vietos ir žinynai, veikiantys be interneto ir be elektros iš tinklo. Įrašykite viską į USB atmintinę arba šiame kompiuteryje.",
+    leadPhone: "Žemėlapiai ir ekstremaliosiomis situacijomis svarbios vietos, veikiantys šiame telefone be interneto ir be elektros iš tinklo.",
+    wherePhone: "Atminties kortelė, jei telefonas ją turi, palieka laisvą paties telefono atmintį.",
+    donePhone: "Varu yra šiame telefone. Atidarykite ją bet kada iš Varu programos, ir be interneto.",
+    loading: "Įkeliamas atsisiuntimų sąrašas…",
+    retry: "Bandyti dar kartą",
+    offlineTitle: "Nepavyko įkelti atsisiuntimų sąrašo",
+    offline: "Patikrinkite interneto ryšį. Varu internetas reikalingas tik vieną kartą, viskam atsisiųsti.",
+    goneTitle: "Diegimo programa sustojo",
+    stepWhere: "Kur",
+    stepHome: "Jūsų namai",
+    stepInclude: "Ką įtraukti",
+    stepInstall: "Įdiegti",
+    stepOf: "{n} žingsnis iš {total} ·",
+    theme: "Tema",
+    language: "Kalba",
+    themeSystem: "Kaip įrenginyje",
+    themeLight: "Šviesi",
+    themeDark: "Tamsi",
+    toDark: "Perjungti į tamsią",
+    toLight: "Perjungti į šviesią",
+    country: "Jūsų šalys (viena ar kelios)",
+    homeTitle: "Jūsų namai",
+    homeHint: "Gatvių lygio žemėlapis ir vietos išsaugomi aplink jūsų namus. Visa šalis žemėlapyje lieka kelių lygiu, kelionėms.",
+    searchPh: "Miestas, kaimas ar adresas",
+    find: "Ieškoti",
+    locate: "Naudoti mano buvimo vietą",
+    myLocation: "Mano dabartinė buvimo vieta",
+    locating: "Nustatoma jūsų buvimo vieta…",
+    locateFailed: "Nepavyko nustatyti jūsų buvimo vietos (naršyklei gali būti neleista jos naudoti). Vietoj to ieškokite savo miesto.",
+    gone: "Diegimo programa uždaryta. Norėdami tęsti, vėl atidarykite Varu diegimo programą; baigti atsisiuntimai išsaugomi.",
+    noResults: "Nieko nerasta. Išbandykite savo miesto ar kaimo pavadinimą.",
+    homeIs: "Namai: {name}",
+    within: "Iki {km} km",
+    whole: "Visa šalis",
+    radiusHint: "Gatvių detalumas ir vietos iki {km} km nuo namų; likusi šalis kelių lygiu.",
+    wholeHint: "Gatvių detalumas ir vietos visai šaliai.",
+    placesTitle: "Vietos, rodomos žemėlapyje",
+    placesHint: "Kiekvienas sluoksnis nedidelis. Vietų duomenys imami iš OpenStreetMap ar oficialių sąrašų ir gali būti pasenę: patikrinkite vietoje.",
+    libraryTitle: "Biblioteka",
+    libraryHint: "Skaitomi Varu be interneto. Jie dideli.",
+    whereTitle: "Kur norite turėti Varu?",
+    reviewTitle: "Paruošta diegti",
+    updateNote: "Jūsų ankstesni pasirinkimai jau įrašyti. Įdiekite, kad viskas būtų atnaujinta, arba grįžkite juos pakeisti.",
+    installTo: "Varu bus įrašyta: {where}",
+    installingTo: "Į: {where}",
+    next: "Toliau",
+    back: "Atgal",
+    whereHint: "Prijunkite USB atmintinę ir ji pasirodys čia. Su exFAT suformatuota atmintinė veikia visuose kompiuteriuose.",
+    computer: "Šis kompiuteris",
+    usbStick: "USB atmintinė",
+    noStick: "Prijunkite, ir ji pasirodys čia.",
+    folder: "Aplankas",
+    free: "laisva {free}",
+    yourVaru: "Jūsų Varu",
+    goesTo: "Įrašoma į",
+    home: "Namai",
+    places: "Vietos žemėlapyje",
+    notChosen: "Dar nepasirinkta",
+    homeWithin: "{name} · iki {km} km",
+    homeStreets: "{name} · gatvių detalumas iki {km} km",
+    kinds: "Sluoksniai: {n}",
+    allKinds: "Visi sluoksniai: {n}",
+    someKinds: "Sluoksniai: {n} iš {total}",
+    none: "Nieko",
+    change: "Keisti",
+    download: "Atsisiuntimas",
+    about: "apie {size}",
+    downloadAbout: "Atsisiuntimas: apie {size}",
+    needs: "Reikia {needed} vietos; ten laisva {free}.",
+    freeOn: "{name}: laisva {free}",
+    miniSize: "Apie {size} · laisva {free}",
+    sizeLater: "Dydis apskaičiuojamas, kai pasirenkami jūsų namai.",
+    calculating: "Skaičiuojamas dydis…",
+    install: "Įdiegti",
+    installing: "Diegiama…",
+    keepOpen: "Laikykite šį puslapį atidarytą. Jei ryšys nutrūks, paleiskite diegimo programą iš naujo: ji tęs nuo ten, kur sustojo.",
+    keepOpenPhone: "Tuo metu galite užrakinti telefoną ar naudoti kitas programas. Jei ryšys nutrūks, vėl atidarykite Varu: ji tęs nuo ten, kur sustojo.",
+    step_app: "Atsisiunčiama Varu programa ir vietos",
+    step_map: "Atsisiunčiamas žemėlapis",
+    step_routing: "Atsisiunčiami kelių duomenys nuorodoms",
+    step_places: "Atsisiunčiami adresai paieškai",
+    step_desktop: "Atsisiunčiama Varu, skirta Windows, macOS ir Linux",
+    step_cut: "Iškerpamas žemėlapis aplink jūsų namus",
+    step_book: "Atsisiunčiama: {title}",
+    of: "{done} iš {total}",
+    doneTitle: "Varu paruošta",
+    doneProblems: "Baigta su problemomis",
+    ejectFirst: "Prieš ištraukdami atmintinę, ją saugiai atjunkite.",
+    openOnAny: "Bet kuriame kompiuteryje atidarykite atmintinę ir dukart spustelėkite savo sistemai skirtą Varu:",
+    doneApp: "Varu įdiegta. Atidarykite ją bet kada iš Varu programos, ir be interneto.",
+    doneComputer: "Paleiskite Varu bet kada failu Start aplanke {path}.",
+    retryLater: "Paleiskite diegimo programą iš naujo, kad bandytumėte dar kartą. Baigtos dalys išsaugomos.",
+    openVaru: "Atidaryti Varu dabar",
+    openFiles: "Rodyti failus",
+    quit: "Uždaryti diegimo programą",
+    closed: "Diegimo programa uždaryta. Galite uždaryti šį skirtuką.",
+    p_space: "Nepakanka vietos: reikia {needed}, laisva {free}.",
+    p_fat32: "„{detail}“ yra didesnis nei 4 GB, o FAT32 diske tokio failo laikyti negalima. Suformatuokite atmintinę iš naujo kaip exFAT arba šio failo neįtraukite.",
+    p_notEmpty: "Šiame aplanke jau yra kitų failų. Pasirinkite tuščią arba naują aplanką.",
+    p_notFolder: "Šis kelias nurodo failą, o ne aplanką.",
+    p_home: "Pasirinkite savo namus arba „Visa šalis“.",
+    p_region: "Nežinoma šalis.",
+    p_tooOld: "Ši diegimo programa per sena dabartiniams atsisiuntimams. Atsisiųskite naujausią diegimo programą.",
+    p_bad: "Atsisiuntimų sąrašas atrodo sugadintas ({detail}).",
+    p_noTarget: "Pasirinkite, kur įrašyti Varu.",
+    p_portable: "Ši atmintinė suformatuota kaip {detail}, kurio nevisi kompiuteriai gali nuskaityti. 1 žingsnyje suformatuokite ją visiems kompiuteriams.",
+    notPortable: "{fs}: ne visi kompiuteriai gali nuskaityti šią atmintinę.",
+    formatButton: "Ištrinti ir suformatuoti visiems kompiuteriams",
+    partOfStick: "Naudojama tik {total} šios {disk} atmintinės.",
+    freeOfStick: "laisva {free} ({disk} atmintinė)",
+    stickFull: "Šioje atmintinėje nepakanka vietos jūsų pasirinktam turiniui.",
+    eraseWhole: "Ištrinti atmintinę ir naudoti visą jos talpą",
+    spaceStick: "Grįžkite į 1 žingsnį, kad ištrintumėte atmintinę ir naudotumėte visą jos talpą.",
+    formatConfirm: "Viskas, kas yra {name} ({size}), bus ištrinta. Tada ji suformatuojama kaip exFAT, kurį skaito ir Windows, ir macOS, ir Linux. Kompiuteris gali paprašyti leidimo.",
+    formatYes: "Ištrinti ir suformatuoti",
+    cancel: "Atšaukti",
+    formatting: "Formatuojama… Neištraukite atmintinės.",
+    formatted: "Paruošta: atmintinė dabar veikia visuose kompiuteriuose.",
+    formatFailed: "Nepavyko suformatuoti atmintinės: {error}",
+    w_outside: "Jūsų namai yra už šios šalies žemėlapio ribų.",
+    w_outsideMany: "Jūsų namai yra už pasirinktų šalių žemėlapių ribų.",
+    // Names of the place layers, for when the list of downloads has none in this language.
+    poi_shelter: "Priedangos (kelioms valandoms)",
+    poi_hospital: "Ligoninės",
+    poi_pharmacy: "Vaistinės",
+    poi_water: "Geriamasis vanduo",
+    poi_spring: "Šaltiniai (prieš gerdami virkite)",
+    poi_clinic: "Poliklinikos ir šeimos gydytojai",
+    poi_fuel: "Degalinės",
+    poi_food: "Maisto parduotuvės",
+    poi_police: "Policija",
+    poi_rescue: "Gelbėjimo stotys",
+    poi_border: "Sienos kirtimo punktai",
+    poi_protection: "Kolektyvinės apsaugos statiniai",
+    "poi_shelter-helsinki": "Viešosios priedangos (Helsinkis, Kauniainenas)",
+    "poi_shelter-osm": "Savanorių pažymėtos priedangos (OpenStreetMap)",
+  },
+  fi: {
+    title: "Asenna Varu",
+    installer: "Asennusohjelma",
+    lead: "Kartat, hätätilanteessa tärkeät paikat ja hakuteokset, jotka toimivat ilman internetiä ja verkkosähköä. Laita kaikki USB-tikulle tai tähän tietokoneeseen.",
+    leadPhone: "Kartat ja hätätilanteessa tärkeät paikat, jotka toimivat tässä puhelimessa ilman internetiä ja verkkosähköä.",
+    wherePhone: "Muistikortti, jos puhelimessa on sellainen, säästää puhelimen oman tallennustilan.",
+    donePhone: "Varu on tässä puhelimessa. Avaa se milloin tahansa Varu-sovelluksesta, myös ilman internetiä.",
+    loading: "Ladataan latausluetteloa…",
+    retry: "Yritä uudelleen",
+    offlineTitle: "Latausluettelon lataaminen ei onnistunut",
+    offline: "Tarkista internetyhteys. Varu tarvitsee internetiä vain kerran, kaiken lataamiseen.",
+    goneTitle: "Asennusohjelma on pysähtynyt",
+    stepWhere: "Minne",
+    stepHome: "Kotisi",
+    stepInclude: "Mitä mukaan",
+    stepInstall: "Asenna",
+    stepOf: "Vaihe {n}/{total} ·",
+    theme: "Teema",
+    language: "Kieli",
+    themeSystem: "Kuten laitteessa",
+    themeLight: "Vaalea",
+    themeDark: "Tumma",
+    toDark: "Vaihda tummaan",
+    toLight: "Vaihda vaaleaan",
+    country: "Maasi (yksi tai useampi)",
+    homeTitle: "Kotisi",
+    homeHint: "Katutason kartta ja paikat tallennetaan kotisi ympäriltä. Koko maa pysyy kartalla tietasolla matkustamista varten.",
+    searchPh: "Kaupunki, kylä tai osoite",
+    find: "Hae",
+    locate: "Käytä sijaintiani",
+    myLocation: "Nykyinen sijaintini",
+    locating: "Haetaan sijaintiasi…",
+    locateFailed: "Sijaintia ei saatu (selaimella ei ehkä ole lupaa käyttää sitä). Hae sen sijaan kaupunkisi.",
+    gone: "Asennusohjelma on suljettu. Jatka avaamalla Varun asennusohjelma uudelleen; valmiit lataukset säilyvät.",
+    noResults: "Ei tuloksia. Kokeile kaupunkisi tai kyläsi nimeä.",
+    homeIs: "Koti: {name}",
+    within: "{km} km:n säteellä",
+    whole: "Koko maa",
+    radiusHint: "Katutason tarkkuus ja paikat {km} km:n säteellä kodista; muu maa tietasolla.",
+    wholeHint: "Katutason tarkkuus ja paikat koko maasta.",
+    placesTitle: "Kartalla näytettävät paikat",
+    placesHint: "Jokainen taso on pieni. Sijainnit tulevat OpenStreetMapista tai viranomaisten listoilta ja voivat olla vanhentuneita: tarkista paikan päällä.",
+    libraryTitle: "Kirjasto",
+    libraryHint: "Luettavissa Varussa ilman internetiä. Nämä ovat suuria.",
+    whereTitle: "Minne haluat Varun?",
+    reviewTitle: "Valmis asennettavaksi",
+    updateNote: "Aiemmat valintasi on täytetty valmiiksi. Asenna, niin kaikki päivittyy, tai palaa muuttamaan niitä.",
+    installTo: "Varu menee kohteeseen: {where}",
+    installingTo: "Kohde: {where}",
+    next: "Jatka",
+    back: "Takaisin",
+    whereHint: "Kytke USB-tikku, niin se näkyy tässä. exFAT-muotoiltu tikku toimii kaikilla tietokoneilla.",
+    computer: "Tämä tietokone",
+    usbStick: "USB-tikku",
+    noStick: "Kytke sellainen, niin se näkyy tässä.",
+    folder: "Kansio",
+    free: "{free} vapaana",
+    yourVaru: "Sinun Varusi",
+    goesTo: "Kohde",
+    home: "Koti",
+    places: "Paikat kartalla",
+    notChosen: "Ei vielä valittu",
+    homeWithin: "{name} · {km} km:n säteellä",
+    homeStreets: "{name} · katutason tarkkuus {km} km:n säteellä",
+    kinds: "Tasoja: {n}",
+    allKinds: "Kaikki tasot: {n}",
+    someKinds: "Tasoja: {n}/{total}",
+    none: "Ei mitään",
+    change: "Muuta",
+    download: "Lataus",
+    about: "noin {size}",
+    downloadAbout: "Lataus: noin {size}",
+    needs: "Tilaa tarvitaan {needed}; siellä vapaana {free}.",
+    freeOn: "{name}: {free} vapaana",
+    miniSize: "Noin {size} · vapaana {free}",
+    sizeLater: "Koko lasketaan, kun kotisi on valittu.",
+    calculating: "Lasketaan kokoa…",
+    install: "Asenna",
+    installing: "Asennetaan…",
+    keepOpen: "Pidä tämä sivu auki. Jos yhteys katkeaa, käynnistä asennusohjelma uudelleen: se jatkaa siitä, mihin jäi.",
+    keepOpenPhone: "Voit sillä aikaa lukita puhelimen tai käyttää muita sovelluksia. Jos yhteys katkeaa, avaa Varu uudelleen: se jatkaa siitä, mihin jäi.",
+    step_app: "Ladataan Varu-sovellusta ja paikkoja",
+    step_map: "Ladataan karttaa",
+    step_routing: "Ladataan tietietoja reittiohjeita varten",
+    step_places: "Ladataan osoitteita hakua varten",
+    step_desktop: "Ladataan Varua Windowsille, macOS:lle ja Linuxille",
+    step_cut: "Rajataan karttaa kotisi ympäriltä",
+    step_book: "Ladataan: {title}",
+    of: "{done} / {total}",
+    doneTitle: "Varu on valmis",
+    doneProblems: "Valmis, mutta kohdattiin ongelmia",
+    ejectFirst: "Poista tikku turvallisesti ennen kuin irrotat sen.",
+    openOnAny: "Avaa tikku millä tahansa tietokoneella ja kaksoisnapsauta oman järjestelmäsi Varua:",
+    doneApp: "Varu on asennettu. Avaa se milloin tahansa Varu-sovelluksesta, myös ilman internetiä.",
+    doneComputer: "Käynnistä Varu milloin tahansa Start-tiedostolla kansiossa {path}.",
+    retryLater: "Käynnistä asennusohjelma uudelleen yrittääksesi uudelleen. Valmiit osat säilyvät.",
+    openVaru: "Avaa Varu nyt",
+    openFiles: "Näytä tiedostot",
+    quit: "Sulje asennusohjelma",
+    closed: "Asennusohjelma on suljettu. Voit sulkea tämän välilehden.",
+    p_space: "Tilaa ei ole tarpeeksi: tarvitaan {needed}, vapaana {free}.",
+    p_fat32: "”{detail}” on suurempi kuin 4 GB, mitä FAT32-asema ei voi sisältää. Alusta tikku uudelleen exFAT-muotoon tai jätä tämä pois.",
+    p_notEmpty: "Kansiossa on jo muita tiedostoja. Valitse tyhjä tai uusi kansio.",
+    p_notFolder: "Polku osoittaa tiedostoon, ei kansioon.",
+    p_home: "Valitse kotisi tai ”Koko maa”.",
+    p_region: "Tuntematon maa.",
+    p_tooOld: "Tämä asennusohjelma on liian vanha nykyisille latauksille. Lataa uusin asennusohjelma.",
+    p_bad: "Latausluettelo näyttää vioittuneelta ({detail}).",
+    p_noTarget: "Valitse, minne Varu laitetaan.",
+    p_portable: "Tikku on muotoiltu {detail}-muotoon, jota kaikki tietokoneet eivät pysty lukemaan. Alusta se vaiheessa 1 kaikille tietokoneille sopivaksi.",
+    notPortable: "{fs}: kaikki tietokoneet eivät pysty lukemaan tätä tikkua.",
+    formatButton: "Tyhjennä ja alusta kaikille tietokoneille",
+    partOfStick: "Tästä {disk} tikusta on käytössä vain {total}.",
+    freeOfStick: "{free} vapaana ({disk} tikku)",
+    stickFull: "Tällä tikulla ei ole tarpeeksi tilaa valitsemallesi sisällölle.",
+    eraseWhole: "Tyhjennä tikku ja käytä sen koko tila",
+    spaceStick: "Palaa vaiheeseen 1 tyhjentääksesi tikun ja käyttääksesi sen koko tilan.",
+    formatConfirm: "Kaikki kohteessa {name} ({size}) poistetaan. Sen jälkeen se alustetaan exFAT-muotoon, jonka Windows, macOS ja Linux kaikki lukevat. Tietokone voi pyytää lupaa.",
+    formatYes: "Tyhjennä ja alusta",
+    cancel: "Peruuta",
+    formatting: "Alustetaan… Älä irrota tikkua.",
+    formatted: "Valmis: tikku toimii nyt kaikilla tietokoneilla.",
+    formatFailed: "Tikun alustaminen epäonnistui: {error}",
+    w_outside: "Kotisi on tämän maan kartan ulkopuolella.",
+    w_outsideMany: "Kotisi on valittujen maiden karttojen ulkopuolella.",
+    // Names of the place layers, for when the list of downloads has none in this language.
+    poi_shelter: "Suojat (muutamaksi tunniksi)",
+    poi_hospital: "Sairaalat",
+    poi_pharmacy: "Apteekit",
+    poi_water: "Juomavesi",
+    poi_spring: "Lähteet (keitä ennen juomista)",
+    poi_clinic: "Terveysasemat ja lääkärit",
+    poi_fuel: "Huoltoasemat",
+    poi_food: "Ruokakaupat",
+    poi_police: "Poliisi",
+    poi_rescue: "Paloasemat",
+    poi_border: "Rajanylityspaikat",
+    poi_protection: "Kollektiivisen suojan rakennukset",
+    "poi_shelter-helsinki": "Yleiset väestönsuojat (Helsinki, Kauniainen)",
+    "poi_shelter-osm": "Vapaaehtoisten kartoittamat väestönsuojat (OpenStreetMap)",
+  },
 };
 // Icons drawn inline: Lucide (https://lucide.dev), ISC License, Copyright (c)
 // 2026 Lucide Icons and Contributors; the arrows, chevron, check, download,
@@ -798,10 +1237,13 @@ function setPref(name, value) {
   try { localStorage.setItem(`varu.${name}`, value); } catch { /* private mode */ }
 }
 
+// The language chosen on this device (shared with the app), else the first of
+// the browser's languages there are strings for, else English.
 let lang = (() => {
   const saved = pref("lang");
   if (saved in STRINGS) return saved;
-  return (navigator.language || "").toLowerCase().startsWith("et") ? "et" : "en";
+  const spoken = navigator.languages?.length ? navigator.languages : [navigator.language ?? ""];
+  return spoken.map((l) => l.slice(0, 2).toLowerCase()).find((code) => code in STRINGS) ?? "en";
 })();
 const s = {
   state: null, regions: new Set(), home: null, radius: 50, wholeChosen: false,
@@ -813,6 +1255,8 @@ function t(key, vars = {}) {
   const text = STRINGS[lang][key] ?? STRINGS.en[key] ?? key;
   return text.replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? "");
 }
+// A place layer's name: the list of downloads' own, else ours for the languages it lacks.
+const poiName = (p) => p.label?.[lang] ?? STRINGS[lang]?.[`poi_${p.id}`] ?? pick(p.label);
 function pick(labels) { return labels?.[lang] ?? labels?.en ?? Object.values(labels ?? {})[0] ?? ""; }
 function size(bytes) {
   if (!bytes) return "0 MB";
@@ -854,17 +1298,17 @@ function applyLanguage() {
   document.querySelectorAll("[data-t]").forEach((node) => { node.textContent = t(node.dataset.t); });
   document.querySelectorAll("[data-ph]").forEach((node) => { node.placeholder = t(node.dataset.ph); });
   document.querySelectorAll("[data-tl]").forEach((node) => node.setAttribute("aria-label", t(node.dataset.tl)));
-  document.querySelectorAll("[data-lang]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.lang === lang)));
+  $("lang").value = lang;
   showTheme();
   renderStepper();
   if (s.state) renderAll();
   if (s.job) renderJob(s.job);
 }
-document.querySelectorAll("[data-lang]").forEach((b) => b.addEventListener("click", () => {
-  lang = b.dataset.lang;
+$("lang").addEventListener("change", () => {
+  lang = $("lang").value;
   setPref("lang", lang);
   applyLanguage();
-}));
+});
 
 const root = document.documentElement;
 const isDark = () => (root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches);
@@ -944,7 +1388,7 @@ function renderPois() {
     const dot = el("span", { className: "dot-color" });
     dot.style.background = p.color;
     const box = checkbox(s.pois.has(p.id), (on) => { on ? s.pois.add(p.id) : s.pois.delete(p.id); replan(); });
-    return el("li", { className: "card" }, el("label", { className: "choice" }, box, dot, el("span", { className: "grow", textContent: pick(p.label) })));
+    return el("li", { className: "card" }, el("label", { className: "choice" }, box, dot, el("span", { className: "grow", textContent: poiName(p) })));
   }));
 }
 
