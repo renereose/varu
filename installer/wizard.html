@@ -1802,8 +1802,9 @@ function renderJob(job) {
     ...(job.details || []).map((text) => el("li", { className: "detail", textContent: text })));
   const phone = !!s.state?.phone;
   $("done").classList.toggle("done-phone", phone);
-  $("done-usb").hidden = phone || !job.usb;
-  $("done-text").hidden = !phone && job.usb;
+  // After a failure the errors box says what to do; "Varu is ready" would be wrong.
+  $("done-usb").hidden = problems || phone || !job.usb;
+  $("done-text").hidden = problems || (!phone && job.usb);
   $("done-text").textContent = phone ? t("donePhone") : window.VaruDesktop ? t("doneApp") : t("doneComputer", { path: job.target });
 }
 
