@@ -130,7 +130,7 @@ function startMap(mapInfo) {
   // manifest); routing waits for the style.
   let picked = () => {};
   const places = setUpPois(map, geolocate, markers, layersButton, (fn) => { picked = fn; });
-  setUpSearch(map, { manifest, lang, base, routing: () => routing });
+  setUpSearch(map, { manifest, lang, base, routing: () => routing, geolocate });
   map.on("load", () => {
     routing = setUpRouting(map, { manifest, lang, geolocate });
     places.ready();
