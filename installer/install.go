@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"hash"
 	"io"
+	"log"
 	"math"
 	"net/http"
 	"net/url"
@@ -19,6 +20,7 @@ import (
 	"strings"
 	"sync"
 	"sync/atomic"
+	"syscall"
 	"time"
 )
 
@@ -465,6 +467,7 @@ type Job struct {
 	mu       sync.Mutex
 	current  *Item
 	errors   []string
+	details  []string
 	finished bool
 }
 
@@ -476,6 +479,7 @@ type Progress struct {
 	Done     int64    `json:"done"`
 	Total    int64    `json:"total"`
 	Errors   []string `json:"errors"`
+	Details  []string `json:"details"` // the system's own words for what failed, to share when reporting
 	Finished bool     `json:"finished"`
 }
 
@@ -489,13 +493,17 @@ func (j *Job) snapshot() Progress {
 	return Progress{
 		Target: j.Target, USB: j.Plan.USB, Items: append([]Item{}, j.Plan.Items...), Current: j.current,
 		Done: j.done.Load(), Total: total,
-		Errors: append([]string{}, j.errors...), Finished: j.finished,
+		Errors: append([]string{}, j.errors...), Details: append([]string{}, j.details...), Finished: j.finished,
 	}
 }
 
 func (j *Job) fail(err error) {
 	j.mu.Lock()
 	j.errors = append(j.errors, err.Error())
+	var d detailed
+	if errors.As(err, &d) {
+		j.details = append(j.details, d.detail)
+	}
 	j.mu.Unlock()
 }
 
@@ -588,8 +596,9 @@ func (j *Job) fetch(it *Item) error {
 		if !errors.As(err, &disk) {
 			return err
 		}
-		if tries == 4 {
-			return stickTrouble
+		if tries == 4 || settled(disk.err) {
+			log.Printf("install: %s: %s", it.Title, describeDisk(disk.err))
+			return diskTrouble(disk.err, j.Phone)
 		}
 		// The drive went away for a moment (a loose plug, a tired stick) and
 		// took the open file with it: start again from what reached it.
@@ -598,9 +607,61 @@ func (j *Job) fetch(it *Item) error {
 	}
 }
 
-// stickTrouble is what a drive that keeps failing writes looks like to people.
-var stickTrouble = errors.New("the drive stopped responding while Varu was writing to it. " +
-	"Check that the stick is plugged in firmly (or try another port), then run the installer again: it continues where it stopped")
+// detailed is an error that carries the system's own wording of the cause.
+type detailed struct {
+	error
+	detail string
+}
+
+func (e detailed) Unwrap() error { return e.error }
+
+// describeDisk is the failing call, the path and the error number, for a
+// report that says exactly what the drive or the phone refused.
+func describeDisk(err error) string {
+	text := err.Error()
+	var errno syscall.Errno
+	if errors.As(err, &errno) {
+		text += fmt.Sprintf(" (errno %d)", int(errno))
+	}
+	return text
+}
+
+// unsupported says the storage lacks an operation, which waiting does not cure.
+func unsupported(err error) bool {
+	return errors.Is(err, syscall.ENOSYS) || errors.Is(err, syscall.EINVAL) ||
+		errors.Is(err, syscall.ENOTSUP) || errors.Is(err, syscall.EOPNOTSUPP)
+}
+
+// settled says a failed write will fail again: retrying would only wait.
+func settled(err error) bool {
+	return unsupported(err) || errors.Is(err, syscall.ENOSPC) || errors.Is(err, syscall.EFBIG)
+}
+
+// diskTrouble is what a drive that keeps failing writes looks like to people:
+// the cause when it is known, told for a phone or for a stick.
+func diskTrouble(err error, phone bool) error {
+	var msg string
+	switch {
+	case errors.Is(err, syscall.ENOSPC) && phone:
+		msg = "there is not enough free space. Free some space on the phone, or choose another place to put Varu, then open the installer again: it continues where it stopped"
+	case errors.Is(err, syscall.ENOSPC):
+		msg = "the drive is full. Free some space on it or use a bigger one, then run the installer again: it continues where it stopped"
+	case errors.Is(err, syscall.EFBIG) && phone:
+		msg = "the file is too big for the format of this storage (FAT32 cannot hold 4 GiB). Choose the phone's own storage, or format the memory card as exFAT"
+	case errors.Is(err, syscall.EFBIG):
+		msg = "the file is too big for the format of this drive (FAT32 cannot hold 4 GiB). Format the stick as exFAT"
+	case errors.Is(err, syscall.EACCES) || errors.Is(err, syscall.EPERM) || errors.Is(err, syscall.EROFS):
+		msg = "Varu is not allowed to write to this place, or it is read-only. Choose another place for Varu, then open the installer again"
+	case unsupported(err):
+		msg = "this storage does not support a step Varu needs. Choose another place for Varu (on a phone, the phone's own storage or the memory card), then open the installer again"
+	case phone:
+		msg = "the storage stopped responding while Varu was writing to it. If you chose the memory card, check that it is in place, or try the phone's own storage. Then open the installer again: it continues where it stopped"
+	default:
+		msg = "the drive stopped responding while Varu was writing to it. " +
+			"Check that the stick is plugged in firmly (or try another port), then run the installer again: it continues where it stopped"
+	}
+	return detailed{errors.New(msg), describeDisk(err)}
+}
 
 // diskPause is how long a drive that failed a write gets to come back.
 var diskPause = 5 * time.Second
@@ -639,9 +700,15 @@ func (j *Job) download(it *Item) error {
 
 	// Re-hash what an earlier run left, so the checksum covers the whole file.
 	sum := sha256.New()
-	have, err := io.Copy(io.MultiWriter(sum, counter{&j.done}), f)
-	if err != nil {
+	var have int64
+	// A new file has nothing to read back; some phone storage layers fail
+	// reads on a file that was just created.
+	if st, err := f.Stat(); err != nil {
 		return onDisk(err)
+	} else if st.Size() > 0 {
+		if have, err = io.Copy(io.MultiWriter(sum, counter{&j.done}), f); err != nil {
+			return onDisk(err)
+		}
 	}
 	for attempt := 1; it.Size == 0 || have < it.Size; attempt++ {
 		err = j.get(j.resolve(it.url), f, sum, &have)
