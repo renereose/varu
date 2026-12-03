@@ -626,6 +626,15 @@ async function main() {
   s.without = new Set(s.installed?.without ?? []);
   s.free = await readFree();
   s.persisted = await navigator.storage.persisted?.().catch(() => undefined);
+  // From Settings (?manage with ?regions and ?without): the countries and parts it chose,
+  // on the step that shows the size and starts the download.
+  if (s.installed && query.has("manage") && query.has("without") && asked.length) {
+    s.without = new Set(query.get("without").split(",").filter((id) => CHOICES.some((c) => c.id === id)));
+    history.replaceState({ step: 1 }, "");
+    history.pushState({ step: 2 }, "");
+    go("setup", 2);
+    return;
+  }
   // Installed: what is saved, unless a link asked for other countries.
   if (s.installed && !(asked.length && asked.every((id) => s.chosen.includes(id)) && replacing())) {
     go("done");
