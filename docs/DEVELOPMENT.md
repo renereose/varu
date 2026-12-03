@@ -364,7 +364,7 @@ there and list its code under `languages` in the region file.
 The colours are the "Varu 2026" tokens at the top of `viewer/css/app.css`,
 light and dark. Icons are drawn inline from `viewer/js/icons.js`; to add one,
 copy the inside of its Lucide SVG there. A place layer's or situation's icon
-is picked by its id (`POI_ICONS` in `map.js`, `ICONS` in `ready.js`); a layer
+is picked by its id (`POI_ICONS` in `poi-meta.js`, `ICONS` in `ready.js`); a layer
 with an id not listed there gets a plain coloured dot.
 
 Two content files sit next to the pages and ship with the app:

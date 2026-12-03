@@ -164,9 +164,19 @@ export function setUpSheet({ area, panel, lang }) {
     }
   }).observe(area, { attributes: true, attributeFilter: ["class"] });
 
-  // A route or place appearing in a collapsed sheet opens it to the card.
+  // A route or place appearing in a collapsed sheet opens it to the card, and closing the card puts it back.
+  let beforeCard = null;
   new MutationObserver(() => {
-    if (phone.matches && snap === COLLAPSED && !$route().hidden) settle(HALF);
+    if (!phone.matches) return;
+    if (!$route().hidden) {
+      if (snap === COLLAPSED && beforeCard === null) {
+        beforeCard = COLLAPSED;
+        settle(HALF);
+      }
+    } else if (beforeCard !== null) {
+      if (snap === HALF) settle(beforeCard);
+      beforeCard = null;
+    }
   }).observe($route(), { attributes: true, attributeFilter: ["hidden"] });
 
   new MutationObserver(place).observe(document.body, { attributes: true, attributeFilter: ["class"] });

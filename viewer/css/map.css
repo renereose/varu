@@ -134,7 +134,7 @@
 
 /* ---------- The place card ---------- */
 
-.place-idle, .place-note, .route-panel {
+.place-idle, .route-panel {
   position: relative;
   display: flex;
   flex-direction: column;
@@ -145,7 +145,9 @@
 .route-panel p { margin: 0; }
 .place-text { display: flex; flex-direction: column; gap: 3px; }
 .route-panel .place-text { padding-right: 28px; }
-.place-eyebrow { margin: 0; font-size: var(--size-caption); line-height: var(--line-caption); font-weight: var(--weight-semibold); color: var(--green-text); }
+.place-kind { display: flex; align-items: center; gap: 10px; }
+#route-disc:empty { display: none; }
+.place-eyebrow { margin: 0; font-size: var(--size-caption); line-height: var(--line-caption); font-weight: var(--weight-semibold); color: var(--text-secondary); }
 .place-title {
   margin: 0;
   font: var(--weight-semibold) 26px/30px var(--font-heading);
@@ -153,7 +155,6 @@
   text-wrap: balance;
   overflow-wrap: anywhere;
 }
-.place-note .place-title { font-size: 22px; line-height: 26px; letter-spacing: -0.4px; }
 .place-meta {
   margin: 0;
   display: -webkit-box;
@@ -165,11 +166,10 @@
   color: var(--text-secondary);
   text-wrap: pretty;
 }
-.meta-route { display: none; }
-.place-note { gap: 3px; }
+.place-address { margin: 0; font-size: var(--size-small); line-height: var(--line-small); color: var(--text-secondary); overflow-wrap: anywhere; }
 .place-link { display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; margin-top: 11px; font-size: var(--size-small); text-decoration: none; }
 .place-link .i { width: 10px; height: 10px; stroke-width: 2.5; }
-.place-link:hover { text-decoration: underline; }
+@media (hover: hover) { .place-link:hover { text-decoration: underline; } }
 
 .route-close {
   position: absolute;
@@ -177,8 +177,8 @@
   right: var(--space-3);
   display: grid;
   place-items: center;
-  width: 28px;
-  height: 28px;
+  width: 30px;
+  height: 30px;
   padding: 0;
   border: 0;
   border-radius: 50%;
@@ -186,7 +186,7 @@
   color: var(--text-secondary);
   cursor: pointer;
 }
-.route-close::after { content: ""; position: absolute; inset: -8px; }
+.route-close::after { content: ""; position: absolute; inset: -7px; }
 .route-close .i { width: 10px; height: 10px; stroke-width: 2.5; }
 
 .seg { display: flex; padding: 2px; background: var(--fill-control); border-radius: 9px; }
@@ -213,9 +213,10 @@
 .place-buttons { display: flex; gap: 10px; }
 .place-buttons .btn { flex: 1; min-width: 0; border-radius: var(--radius-button); }
 .place-buttons .btn[hidden] { display: none; }
-.route-dist { white-space: nowrap; }
-/* With a route the card offers Directions alone (a phone also shows "All 303"). */
-@media (min-width: 600px) { .place-buttons.has-route .route-all { display: none; } }
+/* With a route the card offers Directions alone. */
+.place-buttons.has-route .route-all { display: none; }
+.place-buttons .btn.route-start { min-height: 50px; border-radius: 25px; }
+.route-start .i { width: 17px; height: 17px; }
 .route-end { display: none; }
 .route-notes p { margin: 0; font-size: var(--size-caption); line-height: var(--line-caption); color: var(--text-secondary); }
 .route-notes p + p { margin-top: 4px; }
@@ -281,44 +282,229 @@
 }
 .disc .i { width: 50%; height: 50%; }
 
-/* ---------- Layers ---------- */
+/* ---------- Nearest to you ---------- */
 
-.layers { padding: 12px 18px 16px; }
-.layers-head { display: flex; align-items: center; gap: var(--space-4); padding-bottom: 6px; }
-.layers-head .place-label { margin-right: auto; }
-.layer-list { list-style: none; margin: 0; padding: 0; }
-.layer-row { display: flex; align-items: center; gap: 10px; min-height: 38px; }
-.layer-text { flex: 1; min-width: 0; display: flex; flex-direction: column; padding: 6px 0; }
-.layer-name { font-size: var(--size-small); line-height: var(--line-small); }
-.layer-text small { font-size: var(--size-micro); line-height: var(--line-micro); color: var(--text-secondary); }
-.layer-count { flex: none; font-size: var(--size-caption); color: var(--text-secondary); }
-.layer-list .empty { padding: 8px 0; font-size: var(--size-small); color: var(--text-secondary); }
-.layers:not(.all) .layer-row:nth-child(n + 9) { display: none; }
-
-.chip-row { display: flex; flex-wrap: wrap; gap: var(--space-2); }
-.map-chip {
+.place-idle { --list-bg: var(--fill-tile); }
+.place-idle .place-label { padding: 0 4px; font-size: var(--size-caption); text-transform: uppercase; letter-spacing: 0.04em; }
+.nearest-list { list-style: none; margin: 6px 0 0; padding: 0; background: var(--list-bg); border-radius: var(--radius-list); overflow: hidden; }
+.nr-row {
   position: relative;
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  gap: 6px;
-  min-height: 32px;
-  padding: 6px 12px 6px 6px;
+  gap: 12px;
+  width: 100%;
+  min-height: 60px;
+  padding: 0 14px;
   border: 0;
-  border-radius: var(--radius-pill);
-  background: var(--fill-control);
-  color: var(--text-primary);
+  background: none;
+  color: inherit;
   font: inherit;
-  font-size: var(--size-caption);
-  font-weight: var(--weight-semibold);
-  white-space: nowrap;
+  text-align: left;
+  text-decoration: none;
   cursor: pointer;
 }
-.map-chip::after { content: ""; position: absolute; inset: -6px 0; }
-.map-chip .disc { --size: 20px; }
-.map-chip[aria-pressed="true"] { background: var(--surface-base); box-shadow: inset 0 0 0 1.5px var(--poi); }
-.map-chip[aria-pressed="false"] { color: var(--text-secondary); font-weight: var(--weight-regular); }
-.map-chip[aria-pressed="false"] .disc { background: var(--glyph-clear) !important; }
-.layer-chips { display: none; }
+/* Separators start after the disc, as in an iOS list. */
+.nearest-list li + li .nr-row::before, .ls-list .lr-row + .lr-row::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 56px;
+  right: 0;
+  height: 1px;
+  background: var(--separator-list);
+  transform: scaleY(0.5);
+  transform-origin: top;
+}
+.nr-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.nr-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--size-body); line-height: 22px; }
+.nr-sub { font-size: var(--size-caption); line-height: var(--line-caption); color: var(--text-secondary); }
+.nr-time { flex: none; font-size: var(--size-small); color: var(--text-secondary); }
+.nr-row > .i { width: 16px; height: 16px; flex: none; color: var(--glyph-clear); }
+.nr-note .nr-name { white-space: normal; color: var(--text-secondary); }
+@media (hover: hover) { .nr-row:hover, .lr-row:hover { background: var(--fill-control); } }
+
+/* ---------- The Layers button and sheet ---------- */
+
+.maplibregl-ctrl.layers-ctrl { background: none; box-shadow: none; }
+.layers-btn {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 14px 0 6px;
+  border: 0;
+  border-radius: 20px;
+  background: var(--fill-floating);
+  -webkit-backdrop-filter: blur(var(--blur-floating));
+  backdrop-filter: blur(var(--blur-floating));
+  box-shadow: var(--shadow-floating);
+  color: var(--text-primary);
+  font: var(--weight-semibold) var(--size-small)/20px var(--font-body);
+  cursor: pointer;
+}
+.layers-btn::after { content: ""; position: absolute; inset: -2px; }
+.lb-discs { display: flex; }
+.lb-discs .disc { --size: 28px; box-shadow: 0 0 0 2px var(--fill-floating); }
+.lb-discs .disc + .disc { margin-left: -8px; }
+.lb-grey { background: var(--glyph-clear); font: var(--weight-semibold) 11px/1 var(--font-body); }
+
+.layers-sheet {
+  --list-bg: var(--fill-on-tile);
+  position: fixed;
+  z-index: 20;
+  top: 64px;
+  left: 0;
+  right: 0;
+  bottom: -48px;
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-2) 0 48px;
+  background: var(--fill-tile);
+  border-radius: 16px 16px 0 0;
+  box-shadow: 0 -4px 30px #00000026;
+  will-change: transform;
+}
+.ls-top { flex: none; padding: 0 var(--space-4); touch-action: none; }
+.ls-grabber { margin-bottom: var(--space-2); }
+.ls-head { display: flex; align-items: center; gap: var(--space-3); }
+.ls-head h2 { flex: 1; min-width: 0; margin: 0; font: var(--weight-semibold) 24px/30px var(--font-heading); letter-spacing: -0.4px; outline: none; }
+.ls-all {
+  position: relative;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--green-text);
+  font: inherit;
+  font-size: var(--size-small);
+  cursor: pointer;
+}
+.ls-all::after { content: ""; position: absolute; inset: -12px -6px; }
+.ls-close {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--fill-control);
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+.ls-close::after { content: ""; position: absolute; inset: -7px; }
+.ls-close .i { width: 12px; height: 12px; stroke-width: 2.5; }
+.ls-lead { margin: 2px 0 var(--space-2); font-size: var(--size-small); line-height: var(--line-small); color: var(--text-secondary); }
+.ls-body { flex: 1; min-height: 0; padding: 0 var(--space-4) var(--space-4); overflow-y: hidden; overscroll-behavior: contain; }
+.layers-sheet.is-large .ls-body { overflow-y: auto; }
+.ls-h { margin: var(--space-4) 4px 6px; font: var(--weight-regular) var(--size-caption)/var(--line-caption) var(--font-body); text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-secondary); }
+.ls-list { background: var(--list-bg); border-radius: var(--radius-list); overflow: hidden; }
+.lr-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 60px;
+  padding: 8px 14px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.lr-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.lr-name { font-size: var(--size-body); line-height: 22px; overflow-wrap: anywhere; }
+.lr-count { font-size: var(--size-caption); line-height: var(--line-caption); color: var(--text-secondary); }
+.ls-foot { margin: 8px 4px 0; font-size: var(--size-caption); line-height: var(--line-caption); color: var(--text-secondary); }
+.ls-group .place-link { margin: 2px 4px 0; padding: 14px 0; font-size: var(--size-caption); }
+
+/* Nothing is on: the way back, above the sheet. */
+.layers-notice-wrap { position: absolute; z-index: 4; left: var(--space-4); right: var(--space-4); bottom: calc(var(--below, 0px) + var(--space-4)); pointer-events: none; }
+.layers-notice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 6px 6px var(--space-4);
+  border-radius: 22px;
+  pointer-events: auto;
+}
+.layers-notice > .i { width: 18px; height: 18px; flex: none; color: var(--text-secondary); }
+.ln-text { flex: 1; min-width: 0; font-size: var(--size-small); line-height: var(--line-small); }
+.ln-show {
+  flex: none;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 22px;
+  background: var(--green-fill);
+  color: var(--text-on-accent);
+  font: var(--weight-semibold) var(--size-small)/20px var(--font-body);
+  cursor: pointer;
+}
+
+/* A picked place: its disc grows into a pin, with the name under it. */
+.sel-pin { position: relative; width: 50px; height: 56px; pointer-events: none; }
+.sel-disc {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 50px;
+  height: 50px;
+  box-sizing: border-box;
+  border: 3px solid #ffffff;
+  border-radius: 50%;
+  color: #ffffff;
+  box-shadow: 0 3px 10px #00000059;
+  transform-origin: 50% 100%;
+  animation: pin-grow var(--duration-base) ease-out;
+}
+.sel-disc .i { width: 22px; height: 22px; }
+.sel-pin::after { content: ""; position: absolute; left: 50%; bottom: 3px; width: 12px; height: 12px; translate: -50% 0; rotate: 45deg; background: #ffffff; }
+.sel-name {
+  position: absolute;
+  top: calc(100% + 2px);
+  left: 50%;
+  translate: -50% 0;
+  padding: 1px 6px;
+  border-radius: 8px;
+  background: var(--surface-base);
+  box-shadow: 0 1px 4px #00000026;
+  font: var(--weight-semibold) 13px/18px var(--font-body);
+  white-space: nowrap;
+}
+@keyframes pin-grow { from { transform: scale(0.64); } to { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .sel-disc { animation: none; } }
+
+/* A wide screen: the Layers sheet floats under its button. */
+@media (min-width: 600px) {
+  .layers-sheet {
+    position: absolute;
+    z-index: 7;
+    top: 68px;
+    right: var(--space-4);
+    left: auto;
+    bottom: auto;
+    width: 380px;
+    max-height: calc(100% - 84px);
+    padding: var(--space-4) 0 0;
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-floating);
+    background: var(--fill-floating);
+    -webkit-backdrop-filter: blur(var(--blur-floating));
+    backdrop-filter: blur(var(--blur-floating));
+  }
+  .layers-sheet .ls-grabber { display: none; }
+  .layers-sheet { --list-bg: var(--fill-tile); }
+  .ls-body { overflow-y: auto; }
+  .layers-notice-wrap { left: 384px; right: auto; width: min(420px, calc(100% - 400px)); bottom: var(--space-4); }
+}
 
 /* ---------- Loading and the route toast ---------- */
 
@@ -392,8 +578,7 @@
 }
 .maplibregl-ctrl-geolocate-active { background: var(--green-tint) !important; }
 .maplibregl-ctrl-group button:disabled .maplibregl-ctrl-icon { opacity: 0.35; }
-.map-layers-ctrl { display: none; }
-.map-layers-ctrl .maplibregl-ctrl-icon, .map-layers-ctrl .i { width: 18px; height: 18px; margin: auto; display: block; }
+.maplibregl-ctrl-group:has(.maplibregl-ctrl-geolocate) { border-radius: 50%; }
 
 .maplibregl-ctrl-bottom-left { left: 368px; }
 .maplibregl-ctrl.maplibregl-ctrl-attrib {
@@ -493,7 +678,7 @@
 
 /* While following a route the panel is just its card. */
 @media (min-width: 600px) { .navigating .map-panel { bottom: auto; } }
-.navigating .map-find, .navigating .layers, .navigating .also, .navigating .place-idle, .navigating .layer-chips,
+.navigating .map-find, .navigating .also, .navigating .place-idle, .navigating .layers-sheet, .navigating .layers-notice-wrap, .navigating .place-address, .navigating .place-kind,
 .navigating .route-modes, .navigating .route-start, .navigating .route-retry, .navigating .route-all, .navigating .route-safety,
 .navigating .route-close, .navigating .route-meta, .navigating .maplibregl-ctrl-top-right,
 .navigating .maplibregl-user-location-dot, .navigating .maplibregl-user-location-accuracy-circle { display: none !important; }
@@ -523,6 +708,7 @@
   .map-112 .i { width: 13px; height: 13px; }
 
   .map-panel {
+    background: var(--fill-tile);
     top: auto;
     left: 0;
     right: 0;
@@ -553,14 +739,14 @@
     touch-action: none;
   }
   /* The tap target is far larger than the bar. */
-  .sheet-grabber::after { content: ""; position: absolute; inset: -14px -48px; }
+  .sheet-grabber::after { content: ""; position: absolute; inset: -20px -48px; }
   .map-find { padding: 0; touch-action: none; }
   /* The content scrolls only on a full sheet; on the lower heights a drag moves the sheet. */
   .map-body { flex: 1; min-height: 0; overflow-y: hidden; overscroll-behavior: contain; display: flex; flex-direction: column; gap: var(--space-4); }
   .sheet-full .map-body { overflow-y: auto; }
-  /* The layer chips sit under the search box, so the collapsed sheet shows them. */
-  .layer-chips { order: -1; }
-  .place-buttons .route-start { flex: 1.6; white-space: nowrap; }
+  .place-buttons .route-start { white-space: nowrap; }
+  /* A place card takes the whole sheet; closing it brings the search back. */
+  .map-area:has(.route-panel:not([hidden])) .map-find { display: none; }
   .navigating .map-panel { height: auto; bottom: 0; padding-bottom: var(--space-4); transform: none; }
   .navigating .sheet-grabber { display: none; }
   .search-field { height: 38px; padding: 0 10px; }
@@ -576,14 +762,12 @@
   }
   .search-cancel:not([hidden]) { display: block; }
 
-  .place-idle, .place-note, .route-panel { padding: var(--space-4); border: 0; border-radius: var(--space-4); background: var(--fill-tile-on-alt); }
-  .place-title { font-size: 23px; line-height: 28px; letter-spacing: -0.4px; }
-  .place-note .place-title { font-size: 21px; line-height: 26px; }
-  .place-note { gap: 3px; }
-  .meta-route { display: inline; }
-  .route-dist { display: none; }
-  .route-panel .place-text { padding-right: 36px; }
-  .route-close { top: var(--space-3); right: var(--space-3); }
+  .place-idle { --list-bg: var(--fill-on-tile); padding: 0; border: 0; }
+  .route-panel { padding: 0; border: 0; }
+  .place-title { font-size: var(--size-h3); line-height: 28px; letter-spacing: -0.4px; }
+  .route-panel .place-text { padding-right: 44px; }
+  .route-close { top: 0; right: 0; }
+  .route-all { display: none !important; }
   .seg button { min-height: 40px; }
   .sk-mode { display: none; }
   .sk-title { width: 210px; height: 20px; }
@@ -591,25 +775,6 @@
   .sk-buttons span { height: 41px; }
   .sk-buttons span:last-child { flex: 1; width: auto; }
   .also { display: none; }
-
-  .layers { display: none; padding: var(--space-2) var(--space-4); border-radius: var(--space-4); background: var(--fill-tile-on-alt); }
-  .map-area.layers-open .layers { display: block; }
-  .map-area.layers-open .layer-chips { display: none; }
-  .layers-head { padding: var(--space-2) 0; }
-  .layer-row { min-height: var(--target-min); }
-  #layers-more { display: none !important; }
-  .layers .layer-row:nth-child(n + 9) { display: flex; }
-  .layer-chips {
-    display: flex;
-    flex-wrap: nowrap;
-    margin: 0 calc(-1 * var(--space-4));
-    padding: 0 var(--space-4);
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-  .layer-chips::-webkit-scrollbar { display: none; }
-  .map-chip { font-size: var(--size-small); min-height: 34px; }
-  .map-chip .disc { --size: 22px; }
 
   /* Searching opens the sheet up; the map's buttons step aside, 112 stays. */
   .map-area.is-searching .map-find { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; }
@@ -628,17 +793,21 @@
   .search-none > .i { display: block; width: 40px; height: 40px; margin: 0 auto var(--space-2); color: var(--glyph-clear); }
   .sn-title { font-size: 20px; line-height: 25px; }
 
-  .maplibregl-ctrl-top-right { top: var(--space-3); }
-  .maplibregl-ctrl-top-right .maplibregl-ctrl { margin: 0 var(--space-4) 0 0; }
+  /* Level with the 112 pill: the Layers button, and your location under it. */
+  .maplibregl-ctrl-top-right { top: 10px; }
+  .maplibregl-ctrl-top-right .maplibregl-ctrl { margin: 0 var(--space-4) 10px 0; }
   .maplibregl-ctrl-top-right .maplibregl-ctrl:first-child { margin-top: 0; }
   .maplibregl-ctrl-top-right .maplibregl-ctrl-group:has(.maplibregl-ctrl-zoom-in) { display: none; }
-  .map-layers-ctrl { display: block; border-radius: 12px 12px 0 0 !important; }
-  .map-layers-ctrl + .maplibregl-ctrl { border-radius: 0 0 12px 12px !important; border-top: 1px solid var(--hairline-floating); }
+  .map-112::after { content: ""; position: absolute; inset: -4px -2px; }
   .maplibregl-ctrl-bottom-left { display: none; }
   .maplibregl-ctrl-bottom-right { bottom: var(--below, 0px); }
+  /* The notice sits just above the sheet, and the map's credit above it. */
+  .map-area.has-notice .maplibregl-ctrl-bottom-right { bottom: calc(var(--below, 0px) + 72px); }
 
   .map-status { top: auto; bottom: calc(var(--below, 0px) + 12px); left: 50%; width: 250px; }
   .nav-banner { top: 60px; left: var(--space-3); right: var(--space-3); }
 }
 
-.place-note .place-meta { display: block; -webkit-line-clamp: unset; overflow: visible; }
+@media (prefers-reduced-motion: reduce) { .layers-sheet { transition: none !important; } }
+
+

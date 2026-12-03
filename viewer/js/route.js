@@ -20,6 +20,7 @@ const ERRORS = ["startTooFar", "endTooFar", "notConnected", "noGraph", "otherCou
 // "Nearest" compares this many places, closest as the crow flies, by road.
 const NEAREST_TRIES = 5;
 const ALSO_NEARBY = 2;
+const PIN_ROOM = 56; // a picked place's pin stands this far above its point
 const LOCATE_MS = 8000;
 // After a position that did not come (not one refused), wait this long before asking again.
 const NO_FIX_RETRY_MS = 60 * 1000;
@@ -35,8 +36,29 @@ export function pinElement(className = "") {
   return pin;
 }
 
-/** Returns { buttons(lngLat, done, name), nearest(places, about) }, or null without road data.
- *  `about` is { id, label, color, icon, count, all() }: the layer "Find nearest" picked from. */
+// The layer's disc on the place card.
+function pickedDisc(kind) {
+  const disc = Object.assign(document.createElement("span"), { className: "disc" });
+  disc.style.setProperty("--size", "30px");
+  disc.style.background = kind.color;
+  disc.append(icon(kind.icon));
+  return disc;
+}
+
+/** The marker of a picked place: its layer's disc, grown to a pin, with the name under it. */
+function pickedPin(kind, name) {
+  const pin = Object.assign(document.createElement("div"), { className: "sel-pin" });
+  const disc = Object.assign(document.createElement("span"), { className: "sel-disc" });
+  disc.style.background = kind.color;
+  disc.append(icon(kind.icon));
+  pin.append(disc);
+  if (name) pin.append(Object.assign(document.createElement("span"), { className: "sel-name", textContent: name }));
+  return pin;
+}
+
+/** Returns { buttons(lngLat, done, name), select(place, about), nearest(places, about) }, or null without road data.
+ *  `about` is { id, label, type, color, icon, count, all() }: the layer the place comes from.
+ */
 export function setUpRouting(map, { manifest, lang, geolocate }) {
   if (!manifest.routing?.file) return null;
 
@@ -69,7 +91,20 @@ export function setUpRouting(map, { manifest, lang, geolocate }) {
   let again = () => {}; // what "Try again" does
   const startMarker = new maplibregl.Marker({ element: pinElement(), anchor: "bottom" });
   const halo = Object.assign(document.createElement("div"), { className: "map-dest" });
-  const destMarker = new maplibregl.Marker({ element: halo });
+  const haloMarker = new maplibregl.Marker({ element: halo });
+  let pinMarker = null; // a place of a layer is marked by its own disc, any other point by the halo
+  const unmarkDest = () => {
+    pinMarker?.remove();
+    pinMarker = null;
+    haloMarker.remove();
+  };
+  const markDest = () => {
+    unmarkDest();
+    if (about?.icon) pinMarker = new maplibregl.Marker({ element: pickedPin(about, destName), anchor: "bottom" }).setLngLat(dest).addTo(map);
+    else haloMarker.setLngLat(dest).addTo(map);
+  };
+  let opener = null; // what had the focus before the card, to give it back
+  let focusName = false;
 
   geolocate.on("geolocate", (pos) => {
     gps = { at: Date.now(), lngLat: [pos.coords.longitude, pos.coords.latitude] };
@@ -105,39 +140,41 @@ export function setUpRouting(map, { manifest, lang, geolocate }) {
   // ---------- The place card ----------
 
   const isShelter = () => SHELTERS.includes(about?.id);
-  const eyebrow = () => (about ? (isShelter() ? t(lang, "nearestShelter") : t(lang, "readyNearest").replace("{name}", about.label)) : t(lang, "routeTitle"));
-  const modeIcon = () => icon(mode === "car" ? "car" : "footprints");
+  const eyebrow = () => (about ? about.type ?? about.label : t(lang, "routeTitle"));
 
   // What the card says: { title, text, summary, busy, loading, notes, route, retry, noModes, finding }.
   function paint(s = {}) {
+    if (panel.hidden) {
+      opener = document.activeElement === document.body ? null : document.activeElement;
+      focusName = true;
+    }
     panel.hidden = false;
     panel.classList.toggle("is-loading", Boolean(s.loading));
     $("place").toggleAttribute("aria-busy", Boolean(s.loading));
     $("route-kind").textContent = eyebrow();
+    $("route-disc").replaceChildren(...(about?.icon && destName ? [pickedDisc(about)] : []));
     const title = s.title ?? destName ?? "";
     const name = $("route-name");
     name.textContent = title;
     name.hidden = !title;
-    // The line under the title: the address on a wide screen; on a phone the route too.
+    // Under the title: how long and how far, then the address.
     const meta = $("route-meta");
-    const kindLabel = about && destName ? about.label : "";
-    if (s.text !== undefined) {
-      meta.replaceChildren(s.text);
-    } else {
-      // The address on a wide screen; on a phone the kind of place, then the route.
-      meta.replaceChildren(
-        Object.assign(document.createElement("span"), { className: "wide", textContent: destAddress || kindLabel }),
-        Object.assign(document.createElement("span"), { className: "narrow", textContent: kindLabel }),
-      );
-    }
+    meta.replaceChildren(...(s.text !== undefined ? [s.text] : []));
     if (s.route) {
-      // The separator only follows something: a line with nothing before it starts at the time.
       meta.append(Object.assign(document.createElement("span"), {
         className: "meta-route",
-        textContent: `${(s.text !== undefined ? s.text : kindLabel) ? " · " : ""}${formatDuration(s.route.duration)} · ${t(lang, mode === "car" ? "byCar" : "onFoot").replace("{d}", formatDistance(s.route.distance, lang))}`,
+        textContent: `${s.text !== undefined ? " · " : ""}${formatDuration(s.route.duration)} · ${t(lang, mode === "car" ? "byCar" : "onFoot").replace("{d}", formatDistance(s.route.distance, lang))}`,
       }));
     }
     meta.hidden = !meta.textContent;
+    const address = $("route-address");
+    address.textContent = s.text === undefined ? destAddress ?? "" : "";
+    address.hidden = !address.textContent;
+    // The name takes the focus when the card opens, so a screen reader starts there.
+    if (focusName && title && !s.loading) {
+      focusName = false;
+      name.focus({ preventScroll: true });
+    }
     summary.textContent = s.summary ?? "";
     summary.classList.toggle("busy", Boolean(s.busy));
     summary.hidden = !s.summary;
@@ -147,10 +184,8 @@ export function setUpRouting(map, { manifest, lang, geolocate }) {
     startButton.hidden = !(s.route || s.finding);
     setDisabled(startButton, !s.route);
     setBusy(startButton, Boolean(s.finding));
-    $("route-dist").textContent = s.route ? ` · ${formatDistance(s.route.distance, lang)}` : "";
     startButton.parentElement.classList.toggle("has-route", Boolean(s.route));
     panel.classList.toggle("has-route", Boolean(s.route));
-    startButton.firstElementChild.replaceWith(modeIcon());
     retryButton.hidden = !s.retry;
     const all = about?.all && about.count > 1 ? about : null;
     allButton.hidden = !all || Boolean(s.loading);
@@ -319,7 +354,7 @@ export function setUpRouting(map, { manifest, lang, geolocate }) {
     const phone = window.matchMedia("(max-width: 599px)").matches;
     map.fitBounds(bounds, {
       padding: phone
-        ? { top: pad + 24, left: pad, right: pad, bottom: pad + sheetCover(sidebar) }
+        ? { top: PIN_ROOM + 64, left: pad, right: pad, bottom: pad + sheetCover(sidebar) }
         : { top: pad, left: pad + sidebar.offsetWidth + 16, right: pad + 60, bottom: pad },
       maxZoom: 16,
     });
@@ -330,7 +365,7 @@ export function setUpRouting(map, { manifest, lang, geolocate }) {
     destName = name;
     destAddress = address;
     about = kind;
-    destMarker.setLngLat(dest).addTo(map);
+    markDest();
     update();
   }
 
@@ -355,12 +390,14 @@ export function setUpRouting(map, { manifest, lang, geolocate }) {
     ranked = [];
     durations = {};
     startMarker.remove();
-    destMarker.remove();
+    unmarkDest();
     setLine(null);
     clearToast();
     panel.hidden = true;
     $("place").removeAttribute("aria-busy");
     $("also").hidden = true;
+    if (opener?.isConnected) opener.focus({ preventScroll: true });
+    opener = null;
   }
 
   modeButtons.forEach((b) => b.addEventListener("click", () => {
@@ -459,7 +496,7 @@ export function setUpRouting(map, { manifest, lang, geolocate }) {
     // The old destination goes, so nothing later routes there under this heading.
     request?.abort();
     dest = current = null;
-    destMarker.remove();
+    unmarkDest();
     setLine(null);
     clearToast();
     about = kind;
@@ -489,17 +526,20 @@ export function setUpRouting(map, { manifest, lang, geolocate }) {
     routeTo(best.lngLat, best.name, kind, best.address);
   }
 
-  return { buttons, nearest };
+  // A place picked on the map or in the nearest list: its card, with the way there.
+  const select = (place, kind) => routeTo(place.lngLat, place.name, kind, place.address);
+
+  return { buttons, select, nearest };
 }
 
-function formatDistance(metres, lang) {
+export function formatDistance(metres, lang) {
   const km = metres >= 1000;
   return new Intl.NumberFormat(lang, {
     style: "unit", unit: km ? "kilometer" : "meter", maximumFractionDigits: km && metres < 10000 ? 1 : 0,
   }).format(km ? metres / 1000 : Math.round(metres)).replace(/[ \u202f]/g, "\u00a0");
 }
 
-function formatDuration(seconds) {
+export function formatDuration(seconds) {
   const minutes = Math.max(1, Math.round(seconds / 60));
   const h = Math.floor(minutes / 60);
   return h ? `${h} h ${minutes % 60} min` : `${minutes} min`;
