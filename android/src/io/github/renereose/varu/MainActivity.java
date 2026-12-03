@@ -126,6 +126,7 @@ public class MainActivity extends Activity {
         } else if (installed != null) {
             startViewer(installed);
             if (olderThanApp(installed)) offerUpdate(installed);
+            else checkNewVersion(); // the data offer wins; one dialog per launch
         } else {
             startInstaller(null);
         }
@@ -305,16 +306,115 @@ public class MainActivity extends Activity {
     // library on the phone stay as they were downloaded. Offer to update
     // them; the map keeps working meanwhile, which matters offline.
     private void offerUpdate(File drive) {
-        boolean et = isEstonian();
+        int l = language();
         String version = appVersion();
         new AlertDialog.Builder(this)
-                .setTitle(et ? "Uuenda kaarte ja andmeid?" : "Update the maps and data?")
-                .setMessage(et
-                        ? "See on Varu " + version + ", kuid selle telefoni kaardid, raamatukogu ja muud andmed on varasemast versioonist, nii et osa uusi võimalusi puudub. Uuendamiseks on vaja internetti."
-                        : "This is Varu " + version + ", but the maps, library and other data on this phone come from an earlier version, so some new features are missing. Updating needs the internet.")
-                .setPositiveButton(et ? "Uuenda" : "Update", (dialog, which) -> startInstaller(drive))
-                .setNegativeButton(et ? "Hiljem" : "Later", null)
+                .setTitle(pick(l, "Update the maps and data?", "Uuenda kaarte ja andmeid?", "Atjaunināt kartes un datus?",
+                        "Atnaujinti žemėlapius ir duomenis?", "Päivitetäänkö kartat ja tiedot?"))
+                .setMessage(pick(l,
+                        "This is Varu " + version + ", but the maps, library and other data on this phone come from an earlier version, so some new features are missing. Updating needs the internet.",
+                        "See on Varu " + version + ", kuid selle telefoni kaardid, raamatukogu ja muud andmed on varasemast versioonist, nii et osa uusi võimalusi puudub. Uuendamiseks on vaja internetti.",
+                        "Šī ir Varu " + version + ", taču kartes, bibliotēka un citi dati šajā tālrunī ir no agrākas versijas, tāpēc dažu jauno iespēju trūkst. Atjaunināšanai nepieciešams internets.",
+                        "Tai Varu " + version + ", bet šio telefono žemėlapiai, biblioteka ir kiti duomenys yra iš ankstesnės versijos, todėl kai kurių naujų funkcijų trūksta. Atnaujinti reikia interneto.",
+                        "Tämä on Varu " + version + ", mutta tämän puhelimen kartat, kirjasto ja muut tiedot ovat aiemmasta versiosta, joten osa uusista ominaisuuksista puuttuu. Päivittäminen vaatii internetyhteyden."))
+                .setPositiveButton(updateWord(l), (dialog, which) -> startInstaller(drive))
+                .setNegativeButton(laterWord(l), null)
                 .show();
+    }
+
+    // The APK itself is not updated by the app: sideloaded phones are told
+    // when a newer release exists and sent to the website to get it. The one
+    // request asks GitHub where "latest" points and sends nothing about the user.
+    private static final String LATEST = "https://github.com/renereose/varu/releases/latest";
+    private static final long CHECK_EVERY = 24L * 60 * 60 * 1000;
+
+    private void checkNewVersion() {
+        int[] app = parseVersion(appVersion());
+        if (app == null || installedByPlay()) return; // a development build; Play updates its own installs
+        SharedPreferences seen = getSharedPreferences("updates", MODE_PRIVATE);
+        long now = System.currentTimeMillis();
+        long last = seen.getLong("checked", 0);
+        if (now - last < CHECK_EVERY && last <= now) return;
+        ConnectivityManager cm = getSystemService(ConnectivityManager.class);
+        android.net.NetworkCapabilities net = cm == null || cm.getActiveNetwork() == null ? null
+                : cm.getNetworkCapabilities(cm.getActiveNetwork());
+        if (net == null || !net.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_INTERNET)) return;
+        new Thread(() -> {
+            String tag = latestTag();
+            if (tag == null) return; // offline or unreachable: say nothing, try next launch
+            seen.edit().putLong("checked", now).apply();
+            int[] latest = parseVersion(tag);
+            if (latest == null || !newer(latest, app)) return;
+            int[] shown = parseVersion(seen.getString("shown", ""));
+            if (shown != null && !newer(latest, shown)) return; // each version is offered once
+            String version = tag.substring(1);
+            runOnUiThread(() -> offerVersion(version));
+        }).start();
+    }
+
+    /** The release "latest" points at, such as "v0.3.13"; null when it cannot be read. */
+    private static String latestTag() {
+        java.net.HttpURLConnection c = null;
+        try {
+            c = (java.net.HttpURLConnection) new java.net.URL(LATEST).openConnection();
+            c.setInstanceFollowRedirects(false);
+            c.setConnectTimeout(10000);
+            c.setReadTimeout(10000);
+            String to = c.getHeaderField("Location");
+            Matcher m = Pattern.compile("/tag/(v\\d+\\.\\d+\\.\\d+)$").matcher(to == null ? "" : to);
+            return m.find() ? m.group(1) : null;
+        } catch (IOException | RuntimeException e) {
+            return null;
+        } finally {
+            if (c != null) c.disconnect();
+        }
+    }
+
+    private void offerVersion(String version) {
+        if (isFinishing() || installerMode) return; // the screen moved on while the check ran
+        int l = language();
+        // The download section of the website, in the app's language.
+        Uri site = Uri.parse("https://varuapp.eu/" + (l == 0 ? "" : LANGS[l] + "/") + "#download");
+        getSharedPreferences("updates", MODE_PRIVATE).edit().putString("shown", version).apply();
+        new AlertDialog.Builder(this)
+                .setTitle(pick(l, "Varu " + version + " is available", "Varu " + version + " on saadaval",
+                        "Ir pieejama Varu " + version, "Pasiekiama Varu " + version, "Varu " + version + " on saatavilla"))
+                .setMessage(pick(l,
+                        "A new version of Varu is available. Updating needs the internet.",
+                        "Varu uus versioon on saadaval. Uuendamiseks on vaja internetti.",
+                        "Ir pieejama jauna Varu versija. Atjaunināšanai nepieciešams internets.",
+                        "Yra nauja Varu versija. Atnaujinti reikia interneto.",
+                        "Varusta on saatavilla uusi versio. Päivittäminen vaatii internetyhteyden."))
+                .setPositiveButton(updateWord(l), (dialog, which) -> {
+                    try {
+                        startActivity(new Intent(Intent.ACTION_VIEW, site));
+                    } catch (ActivityNotFoundException none) {
+                        Toast.makeText(this, pick(l, "No app can open this link.", "Seda linki ei saa avada.",
+                                "Šo saiti nevar atvērt.", "Šios nuorodos atidaryti negalima.", "Linkkiä ei voi avata."),
+                                Toast.LENGTH_LONG).show();
+                    }
+                })
+                .setNegativeButton(laterWord(l), null)
+                .show();
+    }
+
+    /** Whether Google Play installed this app; it updates its own installs. */
+    private boolean installedByPlay() {
+        try {
+            String from = Build.VERSION.SDK_INT >= 30
+                    ? getPackageManager().getInstallSourceInfo(getPackageName()).getInstallingPackageName()
+                    : getPackageManager().getInstallerPackageName(getPackageName());
+            return "com.android.vending".equals(from);
+        } catch (PackageManager.NameNotFoundException e) {
+            return false;
+        }
+    }
+
+    private static boolean newer(int[] a, int[] b) {
+        for (int i = 0; i < 3; i++) {
+            if (a[i] != b[i]) return a[i] > b[i];
+        }
+        return false;
     }
 
     private String appVersion() {
@@ -384,6 +484,28 @@ public class MainActivity extends Activity {
     private static boolean isLocal(Uri uri) {
         String host = uri.getHost();
         return "http".equals(uri.getScheme()) && ("127.0.0.1".equals(host) || "localhost".equals(host));
+    }
+
+    private static final String[] LANGS = {"en", "et", "lv", "lt", "fi"};
+
+    /** The index in LANGS of the language chosen in Varu, else the phone's, else English. */
+    private int language() {
+        String code = getSharedPreferences("choices", MODE_PRIVATE).getString("lang", Locale.getDefault().getLanguage());
+        int i = java.util.Arrays.asList(LANGS).indexOf(code);
+        return i < 0 ? 0 : i;
+    }
+
+    /** The text for language l, given in the order of LANGS. */
+    private static String pick(int l, String... texts) {
+        return texts[l];
+    }
+
+    private static String updateWord(int l) {
+        return pick(l, "Update", "Uuenda", "Atjaunināt", "Atnaujinti", "Päivitä");
+    }
+
+    private static String laterWord(int l) {
+        return pick(l, "Later", "Hiljem", "Vēlāk", "Vėliau", "Myöhemmin");
     }
 
     static boolean isEstonian() {
