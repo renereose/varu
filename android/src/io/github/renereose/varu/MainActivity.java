@@ -220,7 +220,10 @@ public class MainActivity extends Activity {
     private void start(List<String> args) {
         stop();
         try {
-            final Process started = new ProcessBuilder(args).redirectErrorStream(true).start();
+            ProcessBuilder builder = new ProcessBuilder(args).redirectErrorStream(true);
+            // Go falls back to /data/local/tmp, which apps may not write to on real phones.
+            builder.environment().put("TMPDIR", getCacheDir().getAbsolutePath());
+            final Process started = builder.start();
             process = started;
             new Thread(() -> {
                 // Open the address the program prints, and keep draining its output.
