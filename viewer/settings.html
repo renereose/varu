@@ -60,11 +60,23 @@
     </section>
     <section class="set-group" aria-labelledby="set-appearance-h">
       <h2 class="label" id="set-appearance-h" data-i18n="appearance">Appearance</h2>
-      <ul class="inset-list" role="group" aria-labelledby="set-appearance-h">
-        <li><button type="button" class="il-row set-lang" data-theme-set="system"><div class="il-body"><span class="il-text"><strong data-i18n="themeSystem">Same as the device</strong></span><svg class="i set-check" data-icon="check"></svg></div></button></li>
-        <li><button type="button" class="il-row set-lang" data-theme-set="light"><div class="il-body"><span class="il-text"><strong data-i18n="themeLight">Light</strong></span><svg class="i set-check" data-icon="check"></svg></div></button></li>
-        <li><button type="button" class="il-row set-lang" data-theme-set="dark"><div class="il-body"><span class="il-text"><strong data-i18n="themeDark">Dark</strong></span><svg class="i set-check" data-icon="check"></svg></div></button></li>
+      <ul class="inset-list" aria-labelledby="set-appearance-h">
+        <li><button type="button" class="il-row set-pick" data-theme-set="system"><div class="il-body"><span class="il-text"><strong data-i18n="themeSystem">Same as the device</strong></span><svg class="i set-check" data-icon="check"></svg></div></button></li>
+        <li><button type="button" class="il-row set-pick" data-theme-set="light"><div class="il-body"><span class="il-text"><strong data-i18n="themeLight">Light</strong></span><svg class="i set-check" data-icon="check"></svg></div></button></li>
+        <li><button type="button" class="il-row set-pick" data-theme-set="dark"><div class="il-body"><span class="il-text"><strong data-i18n="themeDark">Dark</strong></span><svg class="i set-check" data-icon="check"></svg></div></button></li>
       </ul>
+    </section>
+    <section class="set-group" id="set-countries" aria-labelledby="set-countries-h" hidden>
+      <h2 class="label" id="set-countries-h" data-i18n="settingsCountries">Countries</h2>
+      <ul class="inset-list" id="countries-list"></ul>
+    </section>
+    <section class="set-group" id="set-include" aria-labelledby="set-include-h" hidden>
+      <h2 class="label" id="set-include-h" data-i18n="settingsInclude">What's included</h2>
+      <ul class="inset-list" id="include-list"></ul>
+    </section>
+    <section class="set-group" id="set-library" aria-labelledby="set-library-h" hidden>
+      <h2 class="label" id="set-library-h" data-i18n="library">Library</h2>
+      <ul class="inset-list" id="library-list"></ul>
     </section>
     <section class="set-group" aria-labelledby="set-device-h">
       <h2 class="label" id="set-device-h" data-i18n="settingsDevice">Varu on this device</h2>
@@ -75,6 +87,7 @@
       <ul class="inset-list" id="about-list"></ul>
       <p class="set-note" data-i18n="homeHereLead">The map, the library and the guide live on this device. Nothing to download when the network goes down, and nothing is sent anywhere.</p>
     </section>
+    <div class="set-apply" id="set-apply" hidden><a class="btn btn-primary btn-pill" id="apply"></a></div>
   </main>
 
   <footer class="site-footer">

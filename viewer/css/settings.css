@@ -20,13 +20,20 @@ button.il-row:active { background: var(--fill-control); }
 .set-body .il-row { transition: background-color var(--duration-fast) var(--ease); }
 .set-body .il-row:focus-visible { outline-offset: -2px; }
 
-/* Languages and appearances: the chosen one has a check. */
-.set-lang .il-body { padding-left: 0; }
+/* Languages, appearances and countries: the chosen ones have a check. */
+.set-pick .il-body { padding-left: 0; }
 .set-lang strong { text-transform: capitalize; }
-.set-lang[data-theme-set] strong { text-transform: none; }
 .set-check { width: 18px; height: 18px; flex: none; color: var(--green-text); visibility: hidden; }
-.set-lang[aria-pressed="true"] .set-check { visibility: visible; }
-.set-lang[aria-pressed="true"] strong { font-weight: var(--weight-semibold); }
+.set-pick:is([aria-pressed="true"], [aria-checked="true"]) .set-check { visibility: visible; }
+.set-pick:is([aria-pressed="true"], [aria-checked="true"]) strong { font-weight: var(--weight-semibold); }
+
+/* A row with a switch: the whole row toggles it. */
+.set-switch[aria-disabled="true"] { opacity: 0.5; cursor: default; }
+
+/* Pending changes: the button stays in view while the page is scrolled. */
+.set-apply { position: sticky; bottom: calc(var(--tabbar) + var(--space-4)); display: flex; justify-content: center; }
+.set-apply[hidden] { display: none; }
+.set-apply .btn { box-shadow: var(--shadow-floating); }
 
 /* The storage row: the warning, then the button under it. */
 .il-text .btn { align-self: flex-start; margin-top: var(--space-2); }
