@@ -86,26 +86,32 @@
     if (!banner) {
       banner = document.createElement("div");
       banner.setAttribute("role", "status");
-      banner.style.cssText = "position:fixed;z-index:1000;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 10px);"
-        + "width:min(100% - 24px, 480px);display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:12px 14px;"
-        + "background:var(--surface,#fffdf8);color:var(--ink,#1b2420);border:1px solid var(--line,#d9d4c7);border-radius:12px;"
-        + "box-shadow:0 6px 24px rgb(0 0 0 / 0.18);font:14px/1.4 system-ui,-apple-system,sans-serif";
+      // Above the tab bar, like a phone's snackbar: never over the top bar and its 112 button.
+      banner.style.cssText = "position:fixed;z-index:1000;left:50%;transform:translateX(-50%);"
+        + "bottom:calc(var(--tabbar, 0px) + 12px);" // the tab bar's height includes the safe area
+        + "width:min(100% - 24px, 480px);display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:12px 8px;padding:16px;"
+        + "background:var(--fill-floating,#ffffffe8);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);"
+        + "color:var(--text-primary,#1d1d1f);border-radius:var(--radius-card,20px);"
+        + "box-shadow:var(--shadow-floating,0 10px 30px #00000024);font:15px/1.4 var(--font-body,system-ui,-apple-system,sans-serif)";
       document.body.append(banner);
     }
     const line = Object.assign(document.createElement("span"), { textContent: text });
-    line.style.flex = "1 1 12rem";
+    line.style.flex = "1 1 100%"; // the text on its own line, the buttons together under it
     const parts = [line, ...buttons.map(([label, primary, onClick]) => {
       const b = Object.assign(document.createElement("button"), { type: "button", textContent: label });
-      b.style.cssText = `padding:6px 12px;border-radius:8px;font:inherit;font-weight:650;cursor:pointer;border:1px solid ${primary ? "var(--accent,#0b5d4b)" : "var(--line,#d9d4c7)"};`
-        + `background:${primary ? "var(--accent,#0b5d4b)" : "none"};color:${primary ? "var(--accent-ink,#fff)" : "inherit"}`;
+      b.style.cssText = "min-height:44px;padding:0 18px;border:0;border-radius:980px;font:inherit;font-weight:600;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;"
+        + `background:${primary ? "var(--green-fill,#0a6b50)" : "var(--fill-control,#7676801f)"};color:${primary ? "var(--text-on-accent,#fff)" : "inherit"}`;
+      // A pressed state, as the app's own buttons have.
+      b.addEventListener("pointerdown", () => { b.style.filter = "brightness(0.88)"; });
+      for (const end of ["pointerup", "pointerleave", "pointercancel"]) b.addEventListener(end, () => { b.style.filter = ""; });
       b.addEventListener("click", onClick);
       return b;
     })];
     if (progress !== null) {
       const track = document.createElement("span");
-      track.style.cssText = "flex-basis:100%;height:4px;border-radius:2px;overflow:hidden;background:var(--surface-alt,#eae6dc)";
+      track.style.cssText = "flex-basis:100%;height:4px;border-radius:2px;overflow:hidden;background:var(--fill-control,#7676801f)";
       const fill = document.createElement("span");
-      fill.style.cssText = `display:block;height:100%;width:${Math.round(progress * 100)}%;background:var(--accent,#0b5d4b)`;
+      fill.style.cssText = `display:block;height:100%;width:${Math.round(progress * 100)}%;background:var(--green-fill,#0a6b50)`;
       track.append(fill);
       parts.push(track);
     }
@@ -174,6 +180,8 @@
   // install it, that country chosen.
   function live() {
     try { if (sessionStorage.getItem("varu.liveClosed")) return; } catch { /* private mode */ }
+    // On a phone's map the sheet holds the bottom of the screen; Home says it instead.
+    if (/map\.html$/.test(location.pathname) && matchMedia("(max-width: 599px)").matches) return;
     show(t("live"), [
       [t("close"), false, () => { hide(); try { sessionStorage.setItem("varu.liveClosed", "1"); } catch { /* private mode */ } }],
       [t("install"), true, () => { location.href = `${scope}install/?region=${encodeURIComponent(region)}`; }],
