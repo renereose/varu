@@ -19,9 +19,10 @@
 // plus, radio, search, x) come from Feather, MIT License,
 // Copyright (c) 2013-present Cole Bemis.
 //
-// "pin" is Varu's own map pin, filled rather than outlined.
+// "pin" is Varu's own map pin and "varu" its logo, filled rather than outlined.
 
 const ICONS = {
+  "varu": '<path fill="currentColor" stroke="none" opacity=".5" d="M15.6 3.36H21.12L14.64 20.64H9.36Z"/><path fill="currentColor" stroke="none" d="M2.88 3.36H8.4L14.64 20.64H9.36Z"/>',
   "pin": '<path fill="currentColor" stroke="none" d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/>',
   "briefcase-medical": '<path d="M12 11v4"/><path d="M14 13h-4"/><path d="M16 6V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/><path d="M18 6v14"/><path d="M6 6v14"/><rect width="20" height="14" x="2" y="6" rx="2"/>',
   "circle-alert": '<circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/>',
