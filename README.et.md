@@ -268,7 +268,7 @@ Varu avaneb avalehega. Arvutis viib ülemine riba **Kaardile**,
 vahekaartidena. Paneelil **Hädaolukorras** on **Helista 112**, **Lähim
 varjumiskoht** (kaart koos teekonnaga lähimasse avalikku varjumiskohta;
 Soomes paneelil nuppu Lähim varjumiskoht pole, sest kaardil on ainult
-Helsingi ja Kauniaineni varjumiskohad, kuid **Leia lähim** kaardil töötab
+Helsingi ja Kauniaineni varjumiskohad, kuid **Sinu lähedal** kaardil töötab
 iga kihiga) ja
 **Mida teha kohe** (hädaolukorra juhend). Allpool on näha, mis selles seadmes
 on, ja kaardiandmete kuupäev, et teaksid, kui värsked need on. Otsingukast
@@ -322,9 +322,10 @@ Kui seadmes on mitu riiki, on igal oma juhend: juhendi lehel valib lüliti
 
 <p align="center"><img src="docs/images/et/map.jpg" width="720" alt="Kaart ja kaardikihtide nimekiri"></p>
 
-- **Kaardikihid** (arvutis küljel, telefonis all) näitab, mida kaardil kuvada
+- **Kihid** (nupp üleval paremal) avab nimekirja sellest, mida kaardil kuvada
   saab: varjumiskohad, haiglad, joogivesi ja muu. Lülita kiht sisse, et see
-  nähtavale tuua, ja puuduta täppi, et näha koha nime ja aadressi. Avalikud
+  nähtavale tuua. Lähedalt vaadates on iga koht värviline ketas sümboliga;
+  puuduta seda, et näha koha nime, aadressi ja teejuhiseid. Avalikud
   varjumiskohad on Eesti (Päästeameti nimekiri), Läti (tuletõrje- ja
   päästeteenistuse nimekiri, sama mis 112.lv-s) ja Leedu (tuletõrje- ja
   päästeameti varjumiskohad ja kollektiivse kaitse ehitised) kaardil. Soome
@@ -333,10 +334,10 @@ Kui seadmes on mitu riiki, on igal oma juhend: juhendi lehel valib lüliti
   vabatahtlike poolt OpenStreetMapi kantud varjenditega, mis võivad olla
   vanad või suletud. Kaardil olev varjumiskoht võib olla lukus või
   pole veel kasutusvalmis. Ametiasutused teatavad, millised on avatud.
-- **Leia lähim** (otsingukasti all) leiab lähima varjumiskoha, haigla,
-  joogivee või apteegi **mööda teid**, mitte linnulennult, nii et jõgi või meri
-  ei saada sind pikka ringi tegema. Iga sisse lülitatud kiht saab sinna ka
-  oma nupu.
+- **Sinu lähedal** (otsingukasti all) näitab lähimat varjumiskohta, haiglat,
+  joogivett ja apteeki koos vahemaa ja jalgsi kuluva ajaga, ka siis, kui kõik
+  kihid on peidetud. Iga sisse lülitatud kiht saab sinna ka oma rea. Puuduta
+  rida, et näha teed sinna; aeg on mööda teid, mitte linnulennult.
 - **◎ nupp** (paremal) näitab, kus sa oled. Telefon kasutab GPS-i, mis töötab
   ilma internetita. Enamikus arvutites GPS-i pole.
 - Soome kaart on teistest veidi vähem detailne (see lõpeb ühe

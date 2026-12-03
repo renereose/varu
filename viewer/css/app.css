@@ -625,34 +625,34 @@ body:not(.has-local-bar) .foot-badge { display: inline-flex; }
 html { overscroll-behavior-y: none; }
 a, button, summary, label, input, select, textarea, [role="button"] { touch-action: manipulation; }
 /* Chrome and controls are not text to select; the words of a page still are. */
-.gnav, .tabbar, button, .btn, .map-chip, .seg, .icon-btn, a.tile, .il-row, .call112, .keep-tile, .print-card, .sheet-grabber, summary {
+.gnav, .tabbar, button, .btn, .seg, .icon-btn, a.tile, .il-row, .call112, .keep-tile, .print-card, .sheet-grabber, summary {
   -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
 }
 img, svg { -webkit-user-drag: none; }
 .gnav img, .tabbar img, a.tile img, .logo, .gnav svg, .tabbar svg, button svg { -webkit-touch-callout: none; }
-.map-body, .search-results, .layer-chips, .hits, .topic-list { -webkit-overflow-scrolling: touch; }
+.map-body, .search-results, .ls-body, .hits, .topic-list { -webkit-overflow-scrolling: touch; }
 
 /* Anything tappable dims while the finger is on it. */
 :where(a[href], button, summary, [role="button"]):active { opacity: 0.55; }
 .foot-langs button:active { opacity: 0.55; }
 
 /* Rows and list items fill, as an inset list does on iOS: at once, and fading out on release. */
-.il-row, .also-row, .search-results button, .situation-list a, .r-row, .keep-tile, .print-card, .sit-link, .share-link, .choice, .layer-row { transition: background-color 200ms ease-out; }
+.il-row, .also-row, .search-results button, .situation-list a, .r-row, .keep-tile, .print-card, .sit-link, .share-link, .choice, .lr-row, .nr-row { transition: background-color 200ms ease-out; }
 .il-row:active, .also-row:active, .search-results button:active, .situation-list a:not([aria-current]):active, .r-row:not([aria-pressed="true"]):active,
-.keep-tile:active, .print-card:active, .sit-link:active, .share-link:active, .choice:active {
+.keep-tile:active, .print-card:active, .sit-link:active, .share-link:active, .choice:active, .lr-row:active, .nr-row:active {
   opacity: 1;
   background: var(--fill-control);
   transition-duration: 0s;
 }
 
 /* Buttons, pills, chips and tiles go a little darker and a little smaller, quickly in and slowly out. */
-.btn, .call112, .call-tile, .map-chip, .seg button, a.tile, .scope-btn, .add-contact, .dot-btn { transition: transform 200ms ease-out, background-color 200ms ease-out, opacity 200ms ease-out; }
-.btn:active, .call112:active, .call-tile:active, .map-chip:active, .seg button:active, a.tile:active, .scope-btn:active, .add-contact:active, .dot-btn:active {
+.btn, .call112, .call-tile, .layers-btn, .ln-show, .seg button, a.tile, .scope-btn, .add-contact, .dot-btn { transition: transform 200ms ease-out, background-color 200ms ease-out, opacity 200ms ease-out; }
+.btn:active, .call112:active, .call-tile:active, .layers-btn:active, .ln-show:active, .seg button:active, a.tile:active, .scope-btn:active, .add-contact:active, .dot-btn:active {
   opacity: 1;
   transform: scale(0.97);
   transition-duration: 100ms;
 }
-.btn:not(.btn-primary):active, .map-chip:active, .seg button:not([aria-pressed="true"]):active, .scope-btn:not([aria-pressed="true"]):active {
+.btn:not(.btn-primary):active, .seg button:not([aria-pressed="true"]):active, .scope-btn:not([aria-pressed="true"]):active {
   background: color-mix(in srgb, var(--fill-control), var(--text-secondary) 16%);
 }
 a.tile:active { background: color-mix(in srgb, var(--fill-tile), var(--text-secondary) 10%); }
@@ -669,7 +669,7 @@ a.tile:active { background: color-mix(in srgb, var(--fill-tile), var(--text-seco
 
 /* A press that scales is left out for those who ask for less motion. */
 @media (prefers-reduced-motion: reduce) {
-  .btn:active, .call112:active, .call-tile:active, .map-chip:active, .seg button:active, a.tile:active, .tabbar a:active .i, .scope-btn:active, .add-contact:active, .dot-btn:active { transform: none; }
+  .btn:active, .call112:active, .call-tile:active, .layers-btn:active, .ln-show:active, .seg button:active, a.tile:active, .tabbar a:active .i, .scope-btn:active, .add-contact:active, .dot-btn:active { transform: none; }
 }
 
 /* Going from page to page fades instead of flashing white; the bars stay where they are. */

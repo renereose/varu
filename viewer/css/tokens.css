@@ -94,6 +94,10 @@
   --disc-grocery: #7b3fb5;
   --disc-police: #24306b;
   --disc-rescue: #b01e5a;
+  --disc-shelter-osm: #8d6e63;
+  --disc-clinic: #d84315;
+  --disc-spring: #00838f;
+  --disc-border: #37474f;
   --disc-vikipeedia: #1f4d3f;
   --disc-wikimed: var(--red-fill);
 
@@ -219,6 +223,8 @@
     --disc-grocery: #9459d1;
     --disc-police: #4a5fc4;
     --disc-rescue: #c9306e;
+    --disc-shelter-osm: #a1887f;
+    --disc-border: #607d8b;
     --disc-vikipeedia: #2f7a62;
   
     --map-land: #1e1e20;
@@ -275,6 +281,8 @@
   --disc-grocery: #9459d1;
   --disc-police: #4a5fc4;
   --disc-rescue: #c9306e;
+  --disc-shelter-osm: #a1887f;
+  --disc-border: #607d8b;
   --disc-vikipeedia: #2f7a62;
 
   --map-land: #1e1e20;

@@ -269,7 +269,7 @@ Varu opens to its start page. On a computer the bar at the top leads to the
 at the bottom. The **In an emergency** panel has **Call 112**, **Nearest
 shelter** (the map, with the route to the closest public shelter; in Finland
 the panel has no Nearest shelter button, since the map only has Helsinki's and
-Kauniainen's shelters, but **Find nearest** on the map still works with any
+Kauniainen's shelters, but **Nearest to you** on the map still works with any
 layer) and **What
 to do now** (the emergency guide). Below: what is on this device, and the date
 of the map data, so you know how fresh it is. The search box looks through
@@ -325,9 +325,10 @@ With several countries on the device, each has its own guide: the
 
 <p align="center"><img src="docs/images/en/map.jpg" width="720" alt="The map with its layer list"></p>
 
-- **Map layers** (down the side on a computer, at the bottom on a phone) lists
-  what the map can show: shelters, hospitals, water and more. Switch one on to
-  show it, and tap a dot for its name and address. Public shelters are on
+- **Layers** (the button at the top right) opens the list of what the map can
+  show: shelters, hospitals, water and more. Switch one on to show it. Zoomed
+  in, each place is a coloured disc with a symbol; tap one for its name,
+  address and directions. Public shelters are on
   the maps of Estonia (the Rescue Board's list), Latvia (the State Fire and
   Rescue Service's list, as on 112.lv) and Lithuania (the Fire and Rescue
   Department's shelters and collective protection buildings). Finland
@@ -336,10 +337,10 @@ With several countries on the device, each has its own guide: the
   mapped by volunteers in OpenStreetMap, which may be old or closed.
   A shelter on the map may be locked or not ready. The authorities announce
   which ones are open.
-- **Find nearest** (under the search box) finds the closest shelter, hospital,
-  water or pharmacy **by road**, not in a straight line, so a river or the sea
-  doesn't send you the long way round. A layer you switch on gets a button
-  there too.
+- **Nearest to you** (under the search box) lists the closest shelter,
+  hospital, water and pharmacy with how far and how long on foot, even with
+  every layer hidden. A layer you switch on gets a row there too. Tap a row
+  for the way there; the time is by road, not in a straight line.
 - The **◎ button** (on the right) shows where you are. Phones use GPS, which
   works without internet. Most computers have no GPS.
 - Finland's map has slightly less street detail than the others (it stops one
