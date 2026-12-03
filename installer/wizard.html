@@ -66,8 +66,9 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 [hidden] { display: none !important; }
+html { min-height: 100%; background: var(--surface-base); }
 body {
-  margin: 0; min-height: 100dvh; display: flex; flex-direction: column;
+  margin: 0; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column;
   background: var(--surface-base); color: var(--text-primary);
   font: 400 17px/25px var(--font-body); -webkit-font-smoothing: antialiased;
 }
@@ -302,6 +303,7 @@ button:disabled { cursor: default; }
 .done-icon .i { width: 30px; height: 30px; stroke-width: 2.6; }
 #errors li { display: flex; gap: 8px; align-items: flex-start; }
 #errors .i { margin-top: 4px; }
+#errors .detail { display: block; color: var(--text-secondary); font: 12px/16px var(--font-mono); overflow-wrap: anywhere; user-select: text; }
 #done-text, #done-usb p { color: var(--text-secondary); font-size: 21px; line-height: 30px; }
 #done-usb { display: flex; flex-direction: column; gap: 20px; }
 #done-usb p.box { color: var(--text-primary); font-size: 17px; line-height: 25px; }
@@ -1769,7 +1771,8 @@ function renderJob(job) {
   $("done-title").textContent = t(problems ? "doneProblems" : "doneTitle");
   $("errors-box").hidden = !problems;
   $("errors").replaceChildren(...job.errors.map((text) => el("li", {}, icon("x"), text)),
-    ...(problems ? [el("li", {}, icon("refresh-cw"), t("retryLater"))] : []));
+    ...(problems ? [el("li", {}, icon("refresh-cw"), t("retryLater"))] : []),
+    ...(job.details || []).map((text) => el("li", { className: "detail", textContent: text })));
   const phone = !!s.state?.phone;
   $("done").classList.toggle("done-phone", phone);
   $("done-usb").hidden = phone || !job.usb;

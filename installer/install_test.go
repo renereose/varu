@@ -6,6 +6,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net/http"
 	"net/http/httptest"
@@ -15,6 +16,7 @@ import (
 	"reflect"
 	"slices"
 	"strings"
+	"syscall"
 	"testing"
 	"time"
 
@@ -522,6 +524,47 @@ func TestDownloadSurvivesDriveDropout(t *testing.T) {
 	}
 	if got, _ := os.ReadFile(it.dest); !bytes.Equal(got, body) || j.done.Load() != int64(len(body)) {
 		t.Errorf("file %d bytes, progress %d, want %d", len(got), j.done.Load(), len(body))
+	}
+}
+
+// What a failing drive is called depends on the device and on what failed.
+func TestDiskTroubleWording(t *testing.T) {
+	pe := func(e error) error {
+		return &os.PathError{Op: "write", Path: "/storage/1234-5678/varu-ee.zip.part", Err: e}
+	}
+	for _, c := range []struct {
+		name  string
+		err   error
+		phone bool
+		want  string
+		not   string
+	}{
+		{"stick", pe(syscall.EIO), false, "plugged in firmly", ""},
+		{"phone", pe(syscall.EIO), true, "memory card", "stick"},
+		{"phone full", pe(syscall.ENOSPC), true, "not enough free space", "stick"},
+		{"stick full", pe(syscall.ENOSPC), false, "drive is full", ""},
+		{"phone too big", pe(syscall.EFBIG), true, "exFAT", "stick"},
+		{"stick too big", pe(syscall.EFBIG), false, "format of this drive", ""},
+	} {
+		err := diskTrouble(c.err, c.phone)
+		if !strings.Contains(err.Error(), c.want) || (c.not != "" && strings.Contains(err.Error(), c.not)) {
+			t.Errorf("%s: %q", c.name, err)
+		}
+		var d detailed
+		if !errors.As(err, &d) || !strings.Contains(d.detail, "varu-ee.zip.part") || !strings.Contains(d.detail, "errno") {
+			t.Errorf("%s: details %q", c.name, d.detail)
+		}
+	}
+}
+
+// A job that gives up on a drive reports the system's words next to the message.
+func TestFailKeepsDetails(t *testing.T) {
+	j := &Job{}
+	j.fail(fmt.Errorf("varu-ee.zip: %w", diskTrouble(&os.PathError{Op: "write", Path: "/x", Err: syscall.EIO}, true)))
+	j.fail(errors.New("plain"))
+	p := j.snapshot()
+	if len(p.Errors) != 2 || len(p.Details) != 1 || !strings.Contains(p.Details[0], "input/output error") {
+		t.Errorf("errors %q, details %q", p.Errors, p.Details)
 	}
 }
 
