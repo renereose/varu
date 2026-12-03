@@ -55,7 +55,7 @@ select { font: inherit; color: inherit; }
 .brand { display: flex; align-items: center; gap: 8px; min-width: 120px; min-height: var(--target-min); color: var(--text-primary); }
 .brand:hover { text-decoration: none; }
 .mark { display: grid; place-items: center; width: 24px; height: 24px; border-radius: var(--radius-icon); background: var(--green-fill); color: var(--text-on-accent); }
-.mark .i { width: 14px; height: 14px; }
+.mark .i { width: 16px; height: 16px; }
 .brand-name { font-size: 17px; font-weight: var(--weight-semibold); letter-spacing: -0.3px; }
 .gnav-links { display: flex; flex-shrink: 0; align-items: center; gap: 36px; }
 .gnav-links a { display: inline-flex; white-space: nowrap; align-items: center; min-height: var(--target-min); color: var(--text-primary); opacity: 0.8; font-size: 13px; }

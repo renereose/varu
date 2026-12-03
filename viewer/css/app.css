@@ -387,7 +387,7 @@ body:not(.has-local-bar) .gnav { border-bottom: 1px solid var(--separator); }
   background: var(--green-fill);
   color: var(--text-on-accent);
 }
-.logo .i { width: 13px; height: 13px; }
+.logo .i { width: 14px; height: 14px; }
 .brand strong { font-size: var(--size-small); font-weight: var(--weight-semibold); letter-spacing: -0.2px; }
 .brand .region {
   color: var(--text-secondary);
@@ -550,7 +550,7 @@ body:not(.has-local-bar) .foot-badge { display: inline-flex; }
   .gnav-row { height: 48px; display: flex; justify-content: space-between; width: min(100% - 2 * var(--page-margin), var(--content-max)); }
   .gnav-links, .local-bar { display: none; }
   .logo { width: 24px; height: 24px; border-radius: 7px; }
-  .logo .i { width: 14px; height: 14px; }
+  .logo .i { width: 16px; height: 16px; }
   .brand { gap: var(--space-2); }
   .brand strong { font-size: var(--size-body); letter-spacing: -0.3px; }
   .brand .region { display: block; }
