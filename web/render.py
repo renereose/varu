@@ -154,6 +154,10 @@ def fill(text, code):
     return re.sub(r'<\w+\b[^<>]*\bdata-(tl|ta|sl)="(\w+)"[^<>]*>', label, text)
 
 
+# The shelter in each country's map pictures (web/img/map-*-<code>-*), by its name on the map.
+SHELTER_SHOWN = {"lv": "Mākslas galerija", "lt": "Daugiabučio namo rūsiai", "fi": "Erottajan väestönsuoja"}
+
+
 def page(template, root, code=None):
     text = read(*template)
     for key, part in (("SPRITE", "sprite.html"), ("NAV", "nav.html"), ("FOOTER", "footer.html")):
@@ -178,6 +182,10 @@ def page(template, root, code=None):
             text = text.replace(f"@{key}@", html.escape(value))
         text = text.replace("@LANGPAGE@", "" if code == "en" else f' data-lang-page="{code}"')
         text = text.replace("@HREFLANGS@", hreflangs).replace("@JSONLD@", jsonld)
+        # The country's own capital on its page (the English and Estonian ones show Tallinn).
+        if code in ("lv", "lt", "fi"):
+            text = re.sub(r"img/(map-(?:hero-m|hero|tile))-(light|dark)", rf"img/\1-{code}-\2", text)
+            text = text.replace(">Kunstigalerii kelder<", f">{SHELTER_SHOWN[code]}<")
     for name, n in sizes.items():
         text = text.replace(f"@BYTES_{name}@", str(n)).replace(f"@SIZE_{name}@", size_text(n) if n else "")
     text = re.sub(r' · <span data-bytes="0"></span>', "", text)
