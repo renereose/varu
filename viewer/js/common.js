@@ -1842,6 +1842,7 @@ export function pref(name) {
 export function setPref(name, value) {
   document.cookie = `varu_${name}=${encodeURIComponent(value)}; max-age=${TEN_YEARS}; path=/; SameSite=Lax`;
   store(`varu.${name}`, value);
+  globalThis.VaruAndroid?.remember?.(name, value); // the app's installer page is on another address
 }
 
 /** Whether the page is dark: the theme chosen here, else the device's. */
@@ -1938,6 +1939,7 @@ export function applyStrings(lang) {
   for (const el of document.querySelectorAll("[data-i18n-label]")) {
     el.setAttribute("aria-label", t(lang, el.dataset.i18nLabel));
   }
+  document.documentElement.removeAttribute("data-wait"); // theme.js hid the page until now
 }
 
 export async function loadManifest() {

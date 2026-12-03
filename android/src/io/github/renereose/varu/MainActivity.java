@@ -5,6 +5,7 @@ import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.content.res.Configuration;
 import android.net.ConnectivityManager;
@@ -17,6 +18,7 @@ import android.print.PrintManager;
 import android.view.View;
 import android.view.Window;
 import android.view.WindowManager;
+import android.webkit.CookieManager;
 import android.webkit.GeolocationPermissions;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebChromeClient;
@@ -35,6 +37,7 @@ import java.net.InetAddress;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.function.Consumer;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -54,13 +57,13 @@ public class MainActivity extends Activity {
     private static Process process;
     private static volatile String page; // the address the program printed
     private static boolean askedNotifications;
+    private static final String[] CHOICES = {"lang", "theme"};
 
     private WebView web;
     private boolean installerMode;
     private File viewerRoot;
     private File updating; // the drive the installer was opened to update
-    private String geoOrigin;
-    private GeolocationPermissions.Callback geoCallback;
+    private final List<Consumer<Boolean>> geoAsks = new ArrayList<>(); // waiting for the permission dialog
 
     @Override
     protected void onCreate(Bundle state) {
@@ -92,14 +95,24 @@ public class MainActivity extends Activity {
             }
         });
         web.setWebChromeClient(new WebChromeClient() {
+            // The page's own console in the log too: adb logcat -s VaruWeb
+            @Override
+            public boolean onConsoleMessage(android.webkit.ConsoleMessage m) {
+                android.util.Log.i("VaruWeb", m.message() + " (" + m.sourceId() + ":" + m.lineNumber() + ")");
+                return false;
+            }
+
             @Override
             public void onGeolocationPermissionsShowPrompt(String origin, GeolocationPermissions.Callback callback) {
-                if (checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED) {
+                if (checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
+                        || checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED) {
                     callback.invoke(origin, true, false);
                     return;
                 }
-                geoOrigin = origin;
-                geoCallback = callback;
+                // A page often asks twice at once (a watch and a one-off request);
+                // every ask gets the answer, or the ones left waiting never end.
+                geoAsks.add(granted -> callback.invoke(origin, granted, false));
+                if (geoAsks.size() > 1) return;
                 requestPermissions(new String[]{
                         Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION}, 1);
             }
@@ -109,7 +122,7 @@ public class MainActivity extends Activity {
         File installed = installedDrive();
         if (downloading()) {
             installerMode = true; // back to the download under way
-            web.loadUrl(page);
+            open(page);
         } else if (installed != null) {
             startViewer(installed);
             if (olderThanApp(installed)) offerUpdate(installed);
@@ -120,10 +133,11 @@ public class MainActivity extends Activity {
 
     @Override
     public void onRequestPermissionsResult(int code, String[] permissions, int[] results) {
-        if (code != 1 || geoCallback == null) return;
-        boolean granted = results.length > 0 && results[0] == PackageManager.PERMISSION_GRANTED;
-        geoCallback.invoke(geoOrigin, granted, false);
-        geoCallback = null;
+        if (code != 1) return;
+        boolean granted = false; // precise or approximate, either will do
+        for (int result : results) granted |= result == PackageManager.PERMISSION_GRANTED;
+        for (Consumer<Boolean> ask : geoAsks) ask.accept(granted);
+        geoAsks.clear();
     }
 
     @Override
@@ -218,7 +232,7 @@ public class MainActivity extends Activity {
                             opened = true;
                             String url = m.group();
                             page = url;
-                            runOnUiThread(() -> web.loadUrl(url));
+                            runOnUiThread(() -> open(url));
                         }
                     }
                 } catch (IOException ignored) {
@@ -229,6 +243,21 @@ public class MainActivity extends Activity {
             web.loadData("<p style='font:16px sans-serif;padding:1em'>Varu could not start: "
                     + android.text.TextUtils.htmlEncode(e.getMessage()) + "</p>", "text/html", "utf-8");
         }
+    }
+
+    /**
+     * The installer and the map are on different addresses (127.0.0.1 and
+     * localhost), so a cookie set on one is not seen on the other. Carry the
+     * language and theme chosen last across, before the page draws.
+     */
+    private void open(String url) {
+        SharedPreferences choices = getSharedPreferences("choices", MODE_PRIVATE);
+        CookieManager cookies = CookieManager.getInstance();
+        for (String name : CHOICES) {
+            String value = choices.getString(name, null);
+            if (value != null) cookies.setCookie(url, "varu_" + name + "=" + value + "; max-age=315360000; path=/");
+        }
+        web.loadUrl(url);
     }
 
     private void stop() {
@@ -395,6 +424,13 @@ public class MainActivity extends Activity {
             });
         }
 
+        /** Pages call this when the language or theme is chosen, so the other page starts with it. */
+        @JavascriptInterface
+        public void remember(String name, String value) {
+            if (!java.util.Arrays.asList(CHOICES).contains(name) || value == null || !value.matches("[a-z]{2,5}")) return;
+            getSharedPreferences("choices", MODE_PRIVATE).edit().putString(name, value).apply();
+        }
+
         /** Pages call this with the theme they show. */
         @JavascriptInterface
         public void bars(boolean dark) {
@@ -407,7 +443,7 @@ public class MainActivity extends Activity {
             runOnUiThread(() -> {
                 if (MainActivity.downloading()) {
                     installerMode = true;
-                    web.loadUrl(page);
+                    open(page);
                 } else startInstaller(installedDrive());
             });
         }
