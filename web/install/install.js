@@ -84,7 +84,7 @@ const icon = (name, cls = "i") => el("span", { innerHTML: svg(name, cls) }).firs
 // ---------- state ----------
 
 const s = {
-  screen: "loading", // loading, setup, progress, stopped, done, ios, dock, notice
+  screen: "loading", // loading, setup, progress, stopped, done, ios, dock, notice, inapp (nothing: the page's top notice)
   step: 1,
   fresh: false, // done: just finished, not a return visit
   regions: null, // data/regions.json: the countries, the first the default
@@ -404,7 +404,7 @@ function render(focus = false) {
   $("page-title").textContent = t("pageTitle");
   $("loading").hidden = s.screen !== "loading";
   $("notice").hidden = s.screen !== "notice";
-  const view = s.screen === "loading" || s.screen === "notice" ? null : VIEWS[s.screen]();
+  const view = s.screen === "loading" || s.screen === "notice" || s.screen === "inapp" ? null : VIEWS[s.screen]();
   $("layout").hidden = !view;
   const asideBox = $("summary");
   const bar = $("actionbar");
@@ -598,6 +598,8 @@ async function main() {
     worker.postMessage({ check: true });
   });
   if (!supported) {
+    // In another app's browser the notice at the top says why and what to do.
+    if (VaruSite.inApp) return go("inapp");
     showNotice("triangle-alert", "unsupportedTitle", "unsupported", () => [
       button(t("tryOnlineInstead"), { primary: true, href: up("live/") }), linkRow(t("otherWays"), VaruSite.home("#download"))]);
     return;
