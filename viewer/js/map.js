@@ -10,7 +10,7 @@ import { setUpNearby } from "./nearby.js";
 import { POI_ICONS, placeOf, poiCss, typeLabel } from "./poi-meta.js";
 import { pinElement, setUpRouting } from "./route.js";
 import { setUpSearch } from "./search.js";
-import { setUpSheet, sheetCover } from "./sheet.js";
+import { phoneTop, setUpSheet, sheetCover } from "./sheet.js";
 import { inlineError } from "./ui.js";
 
 const POI_STATE_KEY = "varu.pois";
@@ -248,8 +248,9 @@ function setUpPois(map, geolocate, markers, layersButton, onPicked) {
     if (bounds.isEmpty()) return;
     const wide = window.matchMedia("(min-width: 600px)").matches;
     const panel = $("panel");
+    const low = sheetCover(panel) + 40;
     map.fitBounds(bounds, {
-      padding: wide ? { top: 60, bottom: 60, right: 100, left: panel.offsetWidth + 76 } : { top: 80, left: 40, right: 40, bottom: sheetCover(panel) + 40 },
+      padding: wide ? { top: 60, bottom: 60, right: 100, left: panel.offsetWidth + 76 } : { top: phoneTop(map, 0, 80, low), left: 40, right: 40, bottom: low },
       maxZoom: 15, duration: 400,
     });
   }

@@ -9,7 +9,7 @@ import * as maplibregl from "../vendor/maplibre-gl.mjs";
 import { engineWaiting, onEngine, preparingText, store, stored, t } from "./common.js";
 import { icon } from "./icons.js";
 import { setUpNavigation } from "./nav.js";
-import { sheetCover } from "./sheet.js";
+import { phoneTop, sheetCover } from "./sheet.js";
 import { clearToast, setBusy, setDisabled, showToast, tick } from "./ui.js";
 
 const MODE_KEY = "varu.routeMode";
@@ -352,9 +352,10 @@ export function setUpRouting(map, { manifest, lang, geolocate }) {
     const sidebar = $("panel");
     // A wide screen: the panel floats over the map's left; a phone: the sheet over its foot.
     const phone = window.matchMedia("(max-width: 599px)").matches;
+    const low = pad + sheetCover(sidebar);
     map.fitBounds(bounds, {
       padding: phone
-        ? { top: PIN_ROOM + 64, left: pad, right: pad, bottom: pad + sheetCover(sidebar) }
+        ? { top: phoneTop(map, PIN_ROOM, PIN_ROOM + 64, low), left: pad, right: pad, bottom: low }
         : { top: pad, left: pad + sidebar.offsetWidth + 16, right: pad + 60, bottom: pad },
       maxZoom: 16,
     });
