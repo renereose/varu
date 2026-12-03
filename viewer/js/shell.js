@@ -7,6 +7,9 @@ import { drawIcons, icon } from "./icons.js";
 
 const THEMES = ["system", "light", "dark"];
 
+// iOS Safari shows :active only when the page listens for a touch.
+document.addEventListener("touchstart", () => {}, { passive: true });
+
 /** Fill in the bars. `status` is /api/status, fetched here when not given. */
 export async function initShell(manifest, lang, status) {
   drawIcons();

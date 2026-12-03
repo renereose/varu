@@ -9,7 +9,8 @@ import * as maplibregl from "../vendor/maplibre-gl.mjs";
 import { store, stored, t } from "./common.js";
 import { icon } from "./icons.js";
 import { setUpNavigation } from "./nav.js";
-import { clearToast, setBusy, setDisabled, showToast } from "./ui.js";
+import { sheetCover } from "./sheet.js";
+import { clearToast, setBusy, setDisabled, showToast, tick } from "./ui.js";
 
 const MODE_KEY = "varu.routeMode";
 const GPS_MAX_AGE = 5 * 60 * 1000;
@@ -130,9 +131,10 @@ export function setUpRouting(map, { manifest, lang, geolocate }) {
       );
     }
     if (s.route) {
+      // The separator only follows something: a line with nothing before it starts at the time.
       meta.append(Object.assign(document.createElement("span"), {
         className: "meta-route",
-        textContent: ` · ${formatDuration(s.route.duration)} · ${t(lang, mode === "car" ? "byCar" : "onFoot").replace("{d}", formatDistance(s.route.distance, lang))}`,
+        textContent: `${(s.text !== undefined ? s.text : kindLabel) ? " · " : ""}${formatDuration(s.route.duration)} · ${t(lang, mode === "car" ? "byCar" : "onFoot").replace("{d}", formatDistance(s.route.distance, lang))}`,
       }));
     }
     meta.hidden = !meta.textContent;
@@ -307,7 +309,7 @@ export function setUpRouting(map, { manifest, lang, geolocate }) {
     const phone = window.matchMedia("(max-width: 599px)").matches;
     map.fitBounds(bounds, {
       padding: phone
-        ? { top: pad + 24, left: pad, right: pad, bottom: pad + sidebar.offsetHeight }
+        ? { top: pad + 24, left: pad, right: pad, bottom: pad + sheetCover(sidebar) }
         : { top: pad, left: pad + sidebar.offsetWidth + 16, right: pad + 60, bottom: pad },
       maxZoom: 16,
     });
@@ -384,7 +386,7 @@ export function setUpRouting(map, { manifest, lang, geolocate }) {
     formatDuration,
     say: (text, extra = []) => paint({ summary: text, notes: extra, noModes: true }),
   });
-  startButton.addEventListener("click", () => nav.start());
+  startButton.addEventListener("click", () => { tick(); nav.start(); });
   $("route-end").addEventListener("click", () => nav.stop());
 
   // name, when given, is shown with a route there.

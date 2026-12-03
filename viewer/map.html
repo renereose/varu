@@ -60,7 +60,7 @@
     <a class="call112 map-112" href="tel:112" data-i18n-label="call112"><svg data-icon="phone"></svg><span data-i18n="call112">Call 112</span></a>
 
     <aside class="map-panel float-chip" id="panel" data-i18n-label="navMap">
-      <span class="sheet-grabber" aria-hidden="true"></span>
+      <button type="button" class="sheet-grabber" aria-expanded="true"></button>
       <div class="map-find">
         <form id="search" class="map-search" role="search" hidden>
           <div class="search-field">
@@ -110,7 +110,7 @@
               <button type="button" data-mode="car"><svg data-icon="car"></svg><span data-i18n="drive">Drive</span></button>
             </div>
             <div class="place-buttons">
-              <button type="button" id="route-start" class="btn btn-primary route-start" hidden><svg id="route-start-icon" data-icon="footprints"></svg><span data-i18n="directions">Directions</span><span id="route-dist" class="route-dist num"></span></button>
+              <button type="button" id="route-start" class="btn btn-primary route-start" hidden><svg id="route-start-icon" data-icon="footprints"></svg><span data-i18n="directions">Start navigation</span><span id="route-dist" class="route-dist num"></span></button>
               <button type="button" id="route-retry" class="btn btn-primary route-retry" hidden data-i18n="shareRetry">Try again</button>
               <button type="button" id="route-all" class="btn route-all" hidden></button>
               <button type="button" id="route-end" class="btn btn-primary route-end" data-i18n="navEnd">End</button>
