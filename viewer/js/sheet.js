@@ -112,6 +112,9 @@ export function setUpSheet({ map, area, panel, lang }) {
   panel.addEventListener("pointerdown", (e) => {
     if (!phone.matches || navigating() || drag) return;
     if (e.pointerType === "mouse" && !e.target.closest(".sheet-grabber")) return;
+    // While the keyboard is up, a finger on the results or the card is a tap or a scroll of
+    // the list: closing the keyboard moves the screen under it, which must not read as a drag.
+    if (document.activeElement === input && e.target.closest(".map-body, .map-find") && !e.target.closest(".sheet-grabber")) return;
     drag = {
       id: e.pointerId, x: e.clientX, y: e.clientY, from: y, active: false,
       scroller: e.target.closest(".map-body, .map-find"), samples: [{ t: e.timeStamp, y: e.clientY }],
@@ -186,16 +189,39 @@ export function setUpSheet({ map, area, panel, lang }) {
     if (e.target.getBoundingClientRect().bottom > area.getBoundingClientRect().bottom) settle(HALF);
   });
 
-  // Searching opens the sheet up, and ending it puts the sheet back.
+  // iOS scrolls the page to a focused input, and the map page is never to scroll: put it back.
+  const home = () => {
+    if (!phone.matches) return;
+    if (window.scrollX || window.scrollY) window.scrollTo(0, 0);
+    const root = document.scrollingElement;
+    if (root && (root.scrollTop || root.scrollLeft)) { root.scrollTop = 0; root.scrollLeft = 0; }
+  };
+  // The keyboard covers the foot of a full sheet: the results stop above it.
+  const keyboard = () => {
+    const vv = window.visualViewport;
+    const hidden = vv && phone.matches && area.classList.contains("is-searching")
+      ? Math.max(0, area.getBoundingClientRect().bottom - (vv.offsetTop + vv.height)) : 0;
+    panel.style.setProperty("--keyboard", `${Math.round(hidden)}px`);
+  };
+  const viewport = () => { home(); keyboard(); };
+  window.addEventListener("scroll", home, { passive: true });
+  window.visualViewport?.addEventListener("resize", viewport);
+  window.visualViewport?.addEventListener("scroll", viewport);
+  input?.addEventListener("blur", () => { home(); setTimeout(viewport, 0); });
+
+  // Searching opens the sheet up at once, so the input is already where it ends up when
+  // the keyboard comes. Ending it puts the sheet back; a picked place shows on the map, not under a full sheet.
   new MutationObserver(() => {
     if (!phone.matches) return;
     if (area.classList.contains("is-searching")) {
       if (before === null) before = snap;
-      settle(FULL);
+      settle(FULL, false);
+      home();
     } else if (before !== null) {
-      settle(before);
+      settle(before === FULL ? HALF : before);
       before = null;
     }
+    keyboard();
   }).observe(area, { attributes: true, attributeFilter: ["class"] });
 
   // A route or place appearing in a collapsed sheet opens it to the card, and closing the card puts it back.

@@ -1,6 +1,7 @@
 /* The Map page: a floating panel over a full-bleed map (a sheet on a phone).
    Every value is a token from tokens.css. */
 
+html:has(.map-page) { overflow: hidden; overscroll-behavior: none; }
 .map-page { height: 100dvh; overflow: hidden; overscroll-behavior-y: none; }
 .map-112 { display: none; }
 .map-area { position: relative; flex: 1; min-height: 0; overflow: hidden; background: var(--map-land); }
@@ -747,7 +748,7 @@
     width: auto;
     max-width: none;
     height: var(--sheet-h, auto);
-    padding: var(--space-2) var(--space-4) calc(var(--space-4) + var(--sheet-extra));
+    padding: var(--space-2) var(--space-4) calc(var(--space-4) + var(--sheet-extra) + var(--keyboard, 0px));
     gap: var(--space-4);
     border-radius: 16px 16px 0 0;
     overflow: hidden;
