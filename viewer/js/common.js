@@ -17,7 +17,7 @@ const STRINGS = {
     appearance_light: "Light",
     appearance_dark: "Dark",
     localStatus: "Works offline",
-    localStatusLive: "Online, nothing is saved on this device",
+    localStatusLive: "Online, maps load as you go and aren’t saved on this device",
     localStatusRemote: "Opened from another device on this network",
     mapDataFrom: "Map data from {date}",
     fonts: "Fonts",
@@ -128,6 +128,7 @@ const STRINGS = {
     locationNoFix: "Your location could not be found just now.",
     fromPoint: "From the start you chose",
     routing: "Finding a route…",
+    routePreparing: "Getting directions ready… {pct}",
     needDestination: "Now choose a destination: right-click or long-press the map and pick Route here.",
     noRoute: "No route found.",
     notConnected: "No road or path connects these places.",
@@ -150,6 +151,7 @@ const STRINGS = {
     searchMap: "Search the map",
     searchMapHint: "Search addresses and places",
     searching: "Searching…",
+    searchPreparing: "Getting search ready… {pct}",
     nearestShelter: "Nearest shelter",
     guideSourceNote: "Varu's own summary of the official guidance named on each card. Where they differ, the official source is right.",
     printPlan: "Print my plan",
@@ -236,7 +238,7 @@ const STRINGS = {
     homeTitle: "Ready when the network isn’t.",
     homeLead: "Shelters, maps and first-aid guidance, stored right here on this device.",
     homeLeadRemote: "Shelters, maps and first-aid guidance, opened from another device on this network. Nothing is saved on this device.",
-    homeLeadLive: "Shelters, maps and first-aid guidance, loaded from the internet. Nothing is saved on this device.",
+    homeLeadLive: "Shelters, maps and first-aid guidance, loaded from the internet. Maps aren’t saved on this device.",
     homeFindShelter: "Find the nearest shelter",
     homePublicShelter: "Public shelter",
     homeOnFoot: "{t} on foot",
@@ -359,7 +361,7 @@ const STRINGS = {
     appearance_light: "Hele",
     appearance_dark: "Tume",
     localStatus: "Töötab ilma internetita",
-    localStatusLive: "Võrgus, siia seadmesse ei salvestata midagi",
+    localStatusLive: "Võrgus, kaardid laaditakse jooksvalt ega salvestata siia seadmesse",
     localStatusRemote: "Avatud teisest seadmest selles võrgus",
     mapDataFrom: "Kaardiandmed seisuga {date}",
     fonts: "Kirjatüübid",
@@ -470,6 +472,7 @@ const STRINGS = {
     locationNoFix: "Sinu asukohta ei õnnestunud praegu leida.",
     fromPoint: "Valitud alguspunktist",
     routing: "Otsin teekonda…",
+    routePreparing: "Teejuhiseid valmistatakse ette… {pct}",
     needDestination: "Nüüd vali sihtkoht: paremklõpsa või vajuta pikalt kaardil ja vali „Tee siia“.",
     noRoute: "Teekonda ei leitud.",
     notConnected: "Neid kohti ei ühenda ükski tee ega rada.",
@@ -492,6 +495,7 @@ const STRINGS = {
     searchMap: "Otsi kaardilt",
     searchMapHint: "Otsi aadresse ja kohti",
     searching: "Otsin…",
+    searchPreparing: "Otsingut valmistatakse ette… {pct}",
     nearestShelter: "Lähim varjumiskoht",
     guideSourceNote: "Varu enda kokkuvõte igal kaardil nimetatud ametlikest juhistest. Kui need erinevad, on õige ametlik allikas.",
     printPlan: "Prindi minu plaan",
@@ -578,7 +582,7 @@ const STRINGS = {
     homeTitle: "Valmis ka siis, kui võrku pole.",
     homeLead: "Varjumiskohad, kaardid ja esmaabijuhised, salvestatud otse selles seadmes.",
     homeLeadRemote: "Varjumiskohad, kaardid ja esmaabijuhised, avatud teisest seadmest selles võrgus. Siia seadmesse ei salvestata midagi.",
-    homeLeadLive: "Varjumiskohad, kaardid ja esmaabijuhised, laetud internetist. Siia seadmesse ei salvestata midagi.",
+    homeLeadLive: "Varjumiskohad, kaardid ja esmaabijuhised, laetud internetist. Kaarte siia seadmesse ei salvestata.",
     homeFindShelter: "Leia lähim varjumiskoht",
     homePublicShelter: "Avalik varjumiskoht",
     homeOnFoot: "{t} jalgsi",
@@ -701,7 +705,7 @@ const STRINGS = {
     appearance_light: "Gaišs",
     appearance_dark: "Tumšs",
     localStatus: "Darbojas bez interneta",
-    localStatusLive: "Tiešsaistē, šajā ierīcē nekas netiek saglabāts",
+    localStatusLive: "Tiešsaistē, kartes ielādējas pēc vajadzības un šajā ierīcē netiek saglabātas",
     localStatusRemote: "Atvērts no citas ierīces šajā tīklā",
     mapDataFrom: "Kartes dati uz {date}",
     fonts: "Fonti",
@@ -816,6 +820,7 @@ const STRINGS = {
     locationNoFix: "Jūsu atrašanās vietu pašlaik neizdevās noteikt.",
     fromPoint: "No jūsu izvēlētā sākumpunkta",
     routing: "Meklējam maršrutu…",
+    routePreparing: "Gatavo norādes… {pct}",
     needDestination: "Tagad izvēlieties galamērķi: ar peles labo pogu noklikšķiniet vai ilgi turiet nospiestu karti un izvēlieties “Maršruts uz šejieni”.",
     noRoute: "Maršruts netika atrasts.",
     notConnected: "Šīs vietas nesavieno neviens ceļš vai taka.",
@@ -839,6 +844,7 @@ const STRINGS = {
     searchMap: "Meklēt kartē",
     searchMapHint: "Meklējiet adreses un vietas",
     searching: "Meklējam…",
+    searchPreparing: "Gatavo meklēšanu… {pct}",
     nearestShelter: "Tuvākā patvertne",
     guideSourceNote: "Varu pašu kopsavilkums par oficiālajiem norādījumiem, kas minēti katrā kartītē. Ja tie atšķiras, pareizs ir oficiālais avots.",
     printPlan: "Drukāt manu plānu",
@@ -926,7 +932,7 @@ const STRINGS = {
     homeTitle: "Gatavs arī tad, kad tīkla nav.",
     homeLead: "Patvertnes, kartes un pirmās palīdzības norādījumi, saglabāti tieši šajā ierīcē.",
     homeLeadRemote: "Patvertnes, kartes un pirmās palīdzības norādījumi, atvērti no citas ierīces šajā tīklā. Šajā ierīcē nekas netiek saglabāts.",
-    homeLeadLive: "Patvertnes, kartes un pirmās palīdzības norādījumi, ielādēti no interneta. Šajā ierīcē nekas netiek saglabāts.",
+    homeLeadLive: "Patvertnes, kartes un pirmās palīdzības norādījumi, ielādēti no interneta. Kartes šajā ierīcē netiek saglabātas.",
     homeFindShelter: "Atrast tuvāko patvertni",
     homePublicShelter: "Publiskā patvertne",
     homeOnFoot: "{t} kājām",
@@ -1049,7 +1055,7 @@ const STRINGS = {
     appearance_light: "Šviesi",
     appearance_dark: "Tamsi",
     localStatus: "Veikia be interneto",
-    localStatusLive: "Prisijungus, šiame įrenginyje nieko neišsaugoma",
+    localStatusLive: "Internete, žemėlapiai įkeliami pagal poreikį ir šiame įrenginyje neišsaugomi",
     localStatusRemote: "Atidaryta iš kito šio tinklo įrenginio",
     mapDataFrom: "Žemėlapio duomenys – {date}",
     fonts: "Šriftai",
@@ -1164,6 +1170,7 @@ const STRINGS = {
     locationNoFix: "Šiuo metu nepavyko nustatyti jūsų buvimo vietos.",
     fromPoint: "Nuo jūsų pasirinktos pradžios",
     routing: "Ieškoma maršruto…",
+    routePreparing: "Ruošiami nurodymai… {pct}",
     needDestination: "Dabar pasirinkite tikslą: dešiniuoju pelės mygtuku spustelėkite arba ilgai palaikykite žemėlapį ir pasirinkite „Maršrutas čia“.",
     noRoute: "Maršruto nerasta.",
     notConnected: "Šių vietų nejungia joks kelias ar takas.",
@@ -1187,6 +1194,7 @@ const STRINGS = {
     searchMap: "Ieškoti žemėlapyje",
     searchMapHint: "Ieškokite adresų ir vietų",
     searching: "Ieškoma…",
+    searchPreparing: "Ruošiama paieška… {pct}",
     nearestShelter: "Artimiausia priedanga",
     guideSourceNote: "Paties Varu santrauka oficialių nurodymų, paminėtų kiekvienoje kortelėje. Jei jie skiriasi, teisingas yra oficialus šaltinis.",
     printPlan: "Spausdinti mano planą",
@@ -1274,7 +1282,7 @@ const STRINGS = {
     homeTitle: "Pasiruošęs, kai tinklo nėra.",
     homeLead: "Priedangos, žemėlapiai ir pirmosios pagalbos nurodymai, saugomi čia pat, šiame įrenginyje.",
     homeLeadRemote: "Priedangos, žemėlapiai ir pirmosios pagalbos nurodymai, atidaryti iš kito šio tinklo įrenginio. Šiame įrenginyje nieko neišsaugoma.",
-    homeLeadLive: "Priedangos, žemėlapiai ir pirmosios pagalbos nurodymai, įkelti iš interneto. Šiame įrenginyje nieko neišsaugoma.",
+    homeLeadLive: "Priedangos, žemėlapiai ir pirmosios pagalbos nurodymai, įkelti iš interneto. Žemėlapiai šiame įrenginyje neišsaugomi.",
     homeFindShelter: "Rasti artimiausią priedangą",
     homePublicShelter: "Viešoji priedanga",
     homeOnFoot: "{t} pėsčiomis",
@@ -1397,7 +1405,7 @@ const STRINGS = {
     appearance_light: "Vaalea",
     appearance_dark: "Tumma",
     localStatus: "Toimii ilman internetiä",
-    localStatusLive: "Verkossa, tälle laitteelle ei tallenneta mitään",
+    localStatusLive: "Verkossa, kartat latautuvat tarpeen mukaan eikä niitä tallenneta tähän laitteeseen",
     localStatusRemote: "Avattu toiselta tämän verkon laitteelta",
     mapDataFrom: "Karttatiedot: {date}",
     fonts: "Fontit",
@@ -1508,6 +1516,7 @@ const STRINGS = {
     locationNoFix: "Sijaintiasi ei juuri nyt löytynyt.",
     fromPoint: "Valitsemastasi lähtöpisteestä",
     routing: "Etsitään reittiä…",
+    routePreparing: "Reittiohjeet valmistuvat… {pct}",
     needDestination: "Valitse nyt määränpää: napsauta karttaa hiiren kakkospainikkeella tai paina sitä pitkään ja valitse ”Reitti tänne”.",
     noRoute: "Reittiä ei löytynyt.",
     notConnected: "Näitä paikkoja ei yhdistä tie eikä polku.",
@@ -1530,6 +1539,7 @@ const STRINGS = {
     searchMap: "Hae kartalta",
     searchMapHint: "Hae osoitteita ja paikkoja",
     searching: "Haetaan…",
+    searchPreparing: "Haku valmistuu… {pct}",
     nearestShelter: "Lähin suoja",
     guideSourceNote: "Varun oma tiivistelmä kullakin kortilla mainitusta virallisesta ohjeistuksesta. Jos ne poikkeavat toisistaan, virallinen lähde on oikeassa.",
     printPlan: "Tulosta suunnitelmani",
@@ -1616,7 +1626,7 @@ const STRINGS = {
     homeTitle: "Valmiina, vaikka verkkoa ei ole.",
     homeLead: "Suojat, kartat ja ensiapuohjeet tallennettuna suoraan tähän laitteeseen.",
     homeLeadRemote: "Suojat, kartat ja ensiapuohjeet avattuna toiselta tämän verkon laitteelta. Tähän laitteeseen ei tallenneta mitään.",
-    homeLeadLive: "Suojat, kartat ja ensiapuohjeet ladataan internetistä. Tähän laitteeseen ei tallenneta mitään.",
+    homeLeadLive: "Suojat, kartat ja ensiapuohjeet ladataan internetistä. Karttoja ei tallenneta tähän laitteeseen.",
     homeFindShelter: "Etsi lähin suoja",
     homePublicShelter: "Julkinen suoja",
     homeOnFoot: "{t} kävellen",
@@ -1803,6 +1813,25 @@ export function t(lang, key) {
 const PLURAL_SUFFIX = { zero: "Zero", one: "One", two: "Two", few: "Few", many: "Many" };
 
 /** A count in words: plural(lang, "books", 1) is "1 book", from the key "booksOne". */
+// Web builds only: the engine still downloading in the background. On a
+// drive, Android or desktop window.varuEngine is never set.
+export function engineWaiting() {
+  const e = window.varuEngine;
+  return Boolean(e && !e.done && !e.failed);
+}
+
+export function preparingText(lang, key) {
+  const { loaded, total } = window.varuEngine ?? {};
+  const pct = total > 0 ? `${Math.round((loaded / total) * 100)}%` : "";
+  return t(lang, key).replace("{pct}", pct).trim();
+}
+
+// Calls fn on every engine change; returns the function that stops it.
+export function onEngine(fn) {
+  window.addEventListener("varu-engine", fn);
+  return () => window.removeEventListener("varu-engine", fn);
+}
+
 export function plural(lang, key, n) {
   const suffix = PLURAL_SUFFIX[new Intl.PluralRules(lang).select(n)] ?? "";
   const own = STRINGS[lang];

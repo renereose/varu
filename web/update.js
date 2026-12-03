@@ -22,6 +22,7 @@
       live: "This is Varu online. Install it to keep it working without the internet.",
       install: "Install",
       close: "Close",
+      engine: "Getting Varu ready",
     },
     et: {
       available: "Varu uus versioon on valmis ({size}).",
@@ -34,6 +35,7 @@
       live: "See on Varu veebis. Paigalda see, et see töötaks ka ilma internetita.",
       install: "Paigalda",
       close: "Sulge",
+      engine: "Varu valmistub",
     },
     lv: {
       available: "Ir gatava jauna Varu versija ({size}).",
@@ -46,6 +48,7 @@
       live: "Šī ir Varu tiešsaistē. Instalējiet to, lai tas darbotos arī bez interneta.",
       install: "Instalēt",
       close: "Aizvērt",
+      engine: "Varu gatavojas",
     },
     lt: {
       available: "Paruošta nauja Varu versija ({size}).",
@@ -58,6 +61,7 @@
       live: "Tai Varu internete. Įdiekite, kad veiktų ir be interneto.",
       install: "Įdiegti",
       close: "Uždaryti",
+      engine: "Varu ruošiasi",
     },
     fi: {
       available: "Varun uusi versio on valmis ({size}).",
@@ -70,6 +74,7 @@
       live: "Tämä on Varu verkossa. Asenna se, niin se toimii myös ilman internetiä.",
       install: "Asenna",
       close: "Sulje",
+      engine: "Varu valmistautuu",
     },
   };
 
@@ -79,6 +84,65 @@
     .format(bytes < 1e9 ? Math.max(1, bytes / 1e6) : bytes / 1e9)} ${bytes < 1e9 ? "MB" : "GB"}`;
   const stored = (key) => { try { return localStorage.getItem(key); } catch { return null; } };
   const store = (key, value) => { try { localStorage.setItem(key, value); } catch { /* private mode */ } };
+
+  // The thin bar at the top while the online Varu's launcher is loading
+  // (sw.js tells how far it is). Pages are shown before it is ready, and
+  // search and directions wait for it: window.varuEngine and the
+  // "varu-engine" event give them the same state.
+  const engine = { bar: null, fill: null };
+  function engineBar(state) {
+    if (!engine.bar) {
+      if (state.done || state.failed) return;
+      const style = document.createElement("style");
+      style.textContent = "#varu-engine{position:fixed;top:env(safe-area-inset-top,0px);left:0;right:0;height:3px;z-index:1001;pointer-events:none;overflow:hidden;transition:opacity .3s}"
+        + "#varu-engine i{display:block;height:100%;background:var(--green-fill,#0a6b50);transform-origin:left;transform:scaleX(0);transition:transform .2s}"
+        + "#varu-engine.unknown i{width:40%;transform:none;transition:none;animation:varu-engine 1.4s ease-in-out infinite}"
+        + "@keyframes varu-engine{from{transform:translateX(-100%)}to{transform:translateX(250%)}}"
+        + "@media (prefers-reduced-motion:reduce){#varu-engine.unknown i{width:100%;opacity:.5;animation:none}}";
+      engine.bar = document.createElement("div");
+      engine.bar.id = "varu-engine";
+      engine.bar.setAttribute("role", "progressbar");
+      engine.bar.setAttribute("aria-valuemin", "0");
+      engine.bar.setAttribute("aria-valuemax", "100");
+      engine.bar.setAttribute("aria-label", t("engine"));
+      engine.fill = document.createElement("i");
+      engine.bar.append(style, engine.fill);
+      document.body.append(engine.bar);
+    }
+    const { bar, fill } = engine;
+    if (state.failed) {
+      bar.remove();
+      engine.bar = null;
+    } else if (state.done) {
+      bar.classList.remove("unknown");
+      bar.setAttribute("aria-valuenow", "100");
+      fill.style.transform = "scaleX(1)";
+      bar.style.opacity = "0";
+      setTimeout(() => { bar.remove(); if (engine.bar === bar) engine.bar = null; }, 300);
+    } else if (state.total > 0) {
+      const part = Math.min(1, state.loaded / state.total);
+      bar.classList.remove("unknown");
+      bar.setAttribute("aria-valuenow", String(Math.round(part * 100)));
+      fill.style.transform = `scaleX(${part})`;
+    } else {
+      bar.classList.add("unknown");
+      bar.removeAttribute("aria-valuenow");
+    }
+  }
+  let latest = null;
+  let late = false; // not for the first moments: a warm start never shows it
+  navigator.serviceWorker?.addEventListener("message", ({ data }) => {
+    if (data?.type !== "varu-engine") return;
+    const { type, ...state } = data;
+    latest = window.varuEngine = state;
+    window.dispatchEvent(new CustomEvent("varu-engine", { detail: state }));
+    if (late || state.done) engineBar(state);
+  });
+  navigator.serviceWorker?.controller?.postMessage("varu-engine?");
+  setTimeout(() => {
+    late = true;
+    if (latest && !latest.done) engineBar(latest);
+  }, 400);
 
   // The banner: one line, buttons, and a bar while downloading.
   let banner = null;

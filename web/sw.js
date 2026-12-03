@@ -13,6 +13,9 @@
 importScripts("wasm_exec.js");
 
 const SHELL = "varu-shell-v5";
+// The launcher compiled to WebAssembly, gzipped, kept for the online Varu
+// (both registrations share the origin's caches, so neither may delete it).
+const ENGINE = "varu-engine";
 // The site's own pages, scripts, styles, fonts and photos, so the website and
 // the install page open without the internet once visited. (The photos at
 // other sizes are kept when a page asks for them: see shell below.)
@@ -42,7 +45,7 @@ self.addEventListener("install", (event) => {
 self.addEventListener("activate", (event) => {
   if (LIVE) return event.waitUntil(self.clients.claim());
   event.waitUntil(caches.keys()
-    .then((keys) => Promise.all(keys.filter((k) => k !== SHELL).map((k) => caches.delete(k))))
+    .then((keys) => Promise.all(keys.filter((k) => k !== SHELL && k !== ENGINE).map((k) => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
 
@@ -68,12 +71,13 @@ async function shell(request) {
 
 // Varu online: live/<region>/ for each country in data/regions.json.
 let regions = null;
+let engineInfo = null; // the shared gzipped launcher: { file, hash, size }, if the site has one
 async function live(request, url) {
   let list;
   try {
-    list = await (regions ??= retry(`${SITE}data/regions.json`, { cache: "no-cache" }, "regions.json")
-      .then((res) => res.json())
-      .then((list) => list.regions));
+    const all = await (regions ??= retry(`${SITE}data/regions.json`, { cache: "no-cache" }, "regions.json").then((res) => res.json()));
+    list = all.regions;
+    engineInfo = all.engine ?? null;
   } catch (err) {
     regions = null;
     return failed(request, err);
@@ -130,17 +134,34 @@ button{font:inherit;padding:8px 16px;margin:8px 0 24px}small{opacity:.6}</style>
 // ---------- the drive ----------
 
 // The launcher running, and for which region (live/; null for the saved one).
-let started = null;
+// Each start has two stages: the drive's files (quick: a list, or the saved
+// files), which answer most requests by themselves (local below), and the
+// launcher (slow: fetched and compiled), started at once in the background.
+let started = null; // { files, engine }
 let running = null;
-// They start one after another: each takes over globalThis.fs and varuServe.
+// Launchers start one after another: each takes over globalThis.fs and varuServe.
 let starting = Promise.resolve();
+
+// How far the launcher is, told to the pages (update.js shows it) as
+// { type: "varu-engine", loaded, total, done, failed }; total 0 is not known.
+let engineState = { loaded: 0, total: 0, done: false, failed: false };
+let lastTold = 0;
+async function tell(patch, always) {
+  Object.assign(engineState, patch);
+  const now = Date.now();
+  if (!always && now - lastTold < 150) return;
+  lastTold = now;
+  for (const page of await self.clients.matchAll({ type: "window" })) page.postMessage({ type: "varu-engine", ...engineState });
+}
 
 // "reload": the install page changed the saved files, read them again on
 // the next request. To a version waiting, "takeOverNow" (from a page about
 // to reload, or the install page) and "takeOver" (from a page gone to the
-// background: only if every Varu page is).
+// background: only if every Varu page is). "varu-engine?": how far the
+// launcher is.
 self.addEventListener("message", (event) => {
   if (event.data === "reload") started = null;
+  if (event.data === "varu-engine?") event.source?.postMessage({ type: "varu-engine", ...engineState });
   if (event.data === "takeOverNow") self.skipWaiting();
   if (event.data === "takeOver") {
     event.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((pages) => {
@@ -153,26 +174,43 @@ async function app(request, url, region) {
   const APP = region ? `${scope}${region}/` : `${scope}app/`;
   if (!started || running !== region) {
     running = region;
-    started = starting = starting.catch(() => {}).then(() => start(region));
+    started = begin(region);
   }
-  const starts = started;
-  let go;
-  try {
-    go = await starts;
-  } catch (err) {
-    if (started === starts) started = null;
+  const run = started;
+  const nothing = (err) => {
+    if (started === run) started = null;
     if (LIVE) return failed(request, err);
     return Response.redirect(`${scope}install/`, 302); // nothing installed (yet): the install page
+  };
+  let files;
+  try {
+    files = await run.files;
+  } catch (err) {
+    return nothing(err);
   }
   const path = `/${url.pathname.slice(APP.length)}${url.search}`;
   let res;
   try {
-    res = await go(request.method, path, request.headers.get("Range") ?? "");
+    res = await local(files, request, path);
   } catch (err) {
     return new Response(`Varu could not read ${path}: ${err?.message ?? err}`, { status: 500 });
   }
+  if (!res) {
+    let go;
+    try {
+      go = await run.engine;
+    } catch (err) {
+      return nothing(err);
+    }
+    try {
+      res = await go(request.method, path, request.headers.get("Range") ?? "");
+    } catch (err) {
+      return new Response(`Varu could not read ${path}: ${err?.message ?? err}`, { status: 500 });
+    }
+  }
   const type = res.headers["Content-Type"] ?? "";
   let body = [101, 204, 205, 304].includes(res.status) ? null : res.body;
+  const headers = new Headers(res.headers);
   if (body && type.startsWith("text/html")) {
     // The pages are written for a drive's root; here they live under app/ (or live/<region>/).
     body = new TextDecoder().decode(body).replace('<base href="/">', LIVE
@@ -180,25 +218,192 @@ async function app(request, url, region) {
       : `<base href="${APP}"><link rel="manifest" href="${scope}manifest.webmanifest">` +
         `<link rel="apple-touch-icon" href="${scope}apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes">` +
         `<script src="${scope}update.js" data-scope="${scope}" defer></script>`);
+    headers.delete("Content-Length"); // the page is longer now
   }
-  const headers = new Headers(res.headers);
   const to = headers.get("Location");
   if (to) headers.set("Location", to.startsWith("/") ? `${APP}${to.slice(1)}` : new URL(to, url).href);
   return new Response(body, { status: res.status, headers });
 }
 
-// Loads the drive's file list and starts the launcher. Fails when nothing
-// is installed. A launcher started before is left to the garbage collector.
-async function start(region) {
-  const files = region ? await siteFiles(region) : await savedFiles();
-  if (!files.has("/drive/manifest.json") || !files.has("/drive/varu.wasm")) throw new Error("not installed");
-  driveFS(files);
-  const go = new Go();
-  const { instance } = await WebAssembly.instantiate(await files.get("/drive/varu.wasm").arrayBuffer(), go.importObject);
-  delete globalThis.varuServe;
-  go.run(instance);
-  while (typeof globalThis.varuServe !== "function") await new Promise((r) => setTimeout(r, 0));
-  return globalThis.varuServe;
+// Loads the drive's file list and, behind it, starts the launcher. Fails
+// when nothing is installed. A launcher started before is left to the
+// garbage collector.
+function begin(region) {
+  const files = (region ? siteFiles(region) : savedFiles()).then((files) => {
+    if (!files.has("/drive/manifest.json") || !files.has("/drive/varu.wasm")) throw new Error("not installed");
+    return files;
+  });
+  const engine = starting = starting.catch(() => {}).then(() => files).then((files) => boot(files, region));
+  files.catch(() => {});
+  engine.catch(() => {});
+  return { files, engine };
+}
+
+async function boot(files, region) {
+  engineState = { loaded: 0, total: 0, done: false, failed: false };
+  try {
+    const go = new Go();
+    const { instance } = await instantiate(files, region && engineInfo, go.importObject);
+    driveFS(files);
+    delete globalThis.varuServe;
+    go.run(instance);
+    while (typeof globalThis.varuServe !== "function") await new Promise((r) => setTimeout(r, 0));
+    await tell({ done: true }, true);
+    return globalThis.varuServe;
+  } catch (err) {
+    await tell({ failed: true }, true);
+    throw err;
+  }
+}
+
+// The launcher as a WebAssembly instance. Online it is the site's one
+// gzipped copy, kept in the cache by its hash (so a visit after the first
+// downloads nothing); installed, the saved varu.wasm.
+async function instantiate(files, engine, imports) {
+  if (!engine || typeof DecompressionStream !== "function") {
+    return WebAssembly.instantiate(await files.get("/drive/varu.wasm").arrayBuffer(), imports);
+  }
+  const blob = await engineBlob(engine);
+  const wasm = () => new Response(blob.stream().pipeThrough(new DecompressionStream("gzip")), { headers: { "Content-Type": "application/wasm" } });
+  try {
+    return await WebAssembly.instantiateStreaming(wasm(), imports);
+  } catch {
+    return WebAssembly.instantiate(await wasm().arrayBuffer(), imports);
+  }
+}
+
+async function engineBlob(engine) {
+  const url = `${SITE}${engine.file}?v=${engine.hash}`;
+  const cache = await caches.open(ENGINE);
+  const kept = await cache.match(url);
+  if (kept) return kept.blob();
+  const res = await retry(url, {}, engine.file);
+  await tell({ loaded: 0, total: engine.size }, true);
+  const chunks = [];
+  let loaded = 0;
+  if (res.body) {
+    const reader = res.body.getReader();
+    for (let r; !(r = await reader.read()).done;) {
+      chunks.push(r.value);
+      loaded += r.value.byteLength;
+      tell({ loaded });
+    }
+  } else {
+    chunks.push(await res.arrayBuffer());
+  }
+  const blob = new Blob(chunks, { type: "application/gzip" });
+  try {
+    await cache.put(url, new Response(blob));
+    // An older launcher is no use any more.
+    const now = new URL(url, location.href).href;
+    for (const key of await cache.keys()) if (key.url !== now) await cache.delete(key);
+  } catch { /* storage full: it is fetched again next time */ }
+  return blob;
+}
+
+// ---------- answering without the launcher ----------
+
+// What launcher/server.go answers from the drive's files alone: the
+// manifest, the status, the library when there is none, and the files
+// themselves (with Range, which the map reads its tiles by). Null for
+// the rest (a missing file, routes, places, a book's pages): the launcher
+// answers those.
+const TYPES = {
+  html: "text/html; charset=utf-8", js: "text/javascript; charset=utf-8", mjs: "text/javascript; charset=utf-8",
+  css: "text/css; charset=utf-8", json: "application/json", geojson: "application/geo+json", svg: "image/svg+xml",
+  pbf: "application/x-protobuf", pmtiles: "application/octet-stream", pdf: "application/pdf",
+  png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", webp: "image/webp", gif: "image/gif", ico: "image/x-icon",
+  woff: "font/woff", woff2: "font/woff2", txt: "text/plain; charset=utf-8", wasm: "application/wasm",
+  webmanifest: "application/manifest+json",
+};
+const DATA_DIRS = ["maps", "pois", "docs"];
+
+async function local(files, request, path) {
+  if (request.method !== "GET" && request.method !== "HEAD") return null;
+  const [raw] = path.split("?");
+  let name;
+  try {
+    name = decodeURIComponent(raw);
+  } catch {
+    return null;
+  }
+  const common = { "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer", "Cache-Control": "no-cache" };
+  const json = (value) => {
+    const body = new TextEncoder().encode(JSON.stringify(value));
+    return { status: 200, headers: { "Content-Type": "application/json", ...common }, body: request.method === "HEAD" ? null : body };
+  };
+  const text = async (file) => new TextDecoder().decode(await file.arrayBuffer());
+  if (name === "/manifest.json") {
+    const file = files.get("/drive/manifest.json");
+    let manifest;
+    try {
+      manifest = JSON.parse(await text(file));
+    } catch {
+      return null;
+    }
+    return json(present(files, manifest));
+  }
+  if (name === "/api/status") {
+    const version = files.has("/drive/version") ? (await text(files.get("/drive/version"))).trim() : "";
+    return json({ version: version || "dev", library: hasBooks(files), lan: false, addresses: [], remote: false });
+  }
+  if (name === "/api/library") return hasBooks(files) ? null : json([]);
+  if (name.startsWith("/api/") || (name.startsWith("/library/") && name !== "/library/")) return null;
+
+  let key;
+  if (name === "/library/") key = "/drive/app/library.html";
+  else {
+    if (name.endsWith("/index.html")) return null; // the launcher redirects it to its folder
+    const top = name.split("/")[1];
+    key = `/drive${DATA_DIRS.includes(top) && name.startsWith(`/${top}/`) ? "" : "/app"}${name.endsWith("/") ? `${name}index.html` : name}`;
+  }
+  if (key.split("/").some((part) => part.startsWith(".") || part === "..")) return null;
+  const file = files.get(key);
+  if (!file) {
+    // A folder asked for without its closing slash.
+    if (!name.endsWith("/") && files.has(`${key}/index.html`)) {
+      return { status: 301, headers: { Location: `${raw}/${path.slice(raw.length)}`, ...common }, body: null };
+    }
+    return null;
+  }
+
+  const size = file.size;
+  const headers = { "Content-Type": TYPES[key.slice(key.lastIndexOf(".") + 1).toLowerCase()] ?? "application/octet-stream", "Accept-Ranges": "bytes", ...common };
+  let status = 200;
+  let from = 0;
+  let to = size; // exclusive
+  const range = /^bytes=(\d*)-(\d*)$/.exec(request.headers.get("Range") ?? "");
+  if (range && (range[1] || range[2])) {
+    const [a, b] = [range[1], range[2]];
+    if (!a) from = Math.max(0, size - Number(b)); // the last n bytes
+    else {
+      from = Number(a);
+      to = b ? Math.min(size, Number(b) + 1) : size;
+    }
+    if (from >= size || to <= from || (!a && Number(b) === 0)) {
+      return { status: 416, headers: { ...headers, "Content-Range": `bytes */${size}`, "Content-Length": "0" }, body: null };
+    }
+    status = 206;
+    headers["Content-Range"] = `bytes ${from}-${to - 1}/${size}`;
+  }
+  headers["Content-Length"] = String(to - from);
+  return { status, headers, body: request.method === "HEAD" ? null : await file.slice(from, to).arrayBuffer() };
+}
+
+// Whether the drive has a library, as hasBooks in launcher/library.go.
+const hasBooks = (files) => [...files.keys()].some((k) => /^\/drive\/library\/[^/]+\.zim$/.test(k));
+
+// The manifest without the parts whose files are missing, as present in
+// launcher/server.go: the pages offer only what is there.
+function present(files, manifest) {
+  const has = (part) => {
+    const file = part?.file;
+    if (typeof file !== "string" || file === "") return true; // nothing to check
+    return !file.startsWith("/") && !file.split("/").includes("..") && files.has(`/drive/${file}`);
+  };
+  for (const key of ["map", "routing", "places"]) if (key in manifest && !has(manifest[key])) delete manifest[key];
+  if (Array.isArray(manifest.pois)) manifest.pois = manifest.pois.filter(has);
+  return manifest;
 }
 
 async function savedFiles() {

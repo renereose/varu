@@ -6,7 +6,7 @@
 // installer recorded. The place card in the panel shows where it stands.
 
 import * as maplibregl from "../vendor/maplibre-gl.mjs";
-import { store, stored, t } from "./common.js";
+import { engineWaiting, onEngine, preparingText, store, stored, t } from "./common.js";
 import { icon } from "./icons.js";
 import { setUpNavigation } from "./nav.js";
 import { sheetCover } from "./sheet.js";
@@ -246,9 +246,11 @@ export function setUpRouting(map, { manifest, lang, geolocate }) {
     return null;
   }
 
+  const routingText = () => (engineWaiting() ? preparingText(lang, "routePreparing") : t(lang, "routing"));
+
   const waitingCard = () => paint(willAsk()
     ? { title: t(lang, "findingYou"), text: t(lang, "waitingLocation"), finding: true, noModes: true }
-    : { loading: !destName, summary: destName ? t(lang, "routing") : "", busy: Boolean(destName), noModes: !destName });
+    : { loading: !destName, summary: destName ? routingText() : "", busy: Boolean(destName), noModes: !destName });
 
   const point = ([lon, lat]) => `${lat.toFixed(6)},${lon.toFixed(6)}`;
   const routeUrl = (a, b, m) => `api/route?from=${point(a)}&to=${point(b)}&mode=${m}`;
@@ -270,10 +272,18 @@ export function setUpRouting(map, { manifest, lang, geolocate }) {
     if (mine !== run) return;
     const origin = from();
     if (!origin) return lost();
-    paint({ summary: t(lang, "routing"), busy: true, noModes: !destName });
+    const paintWaiting = () => paint({ summary: routingText(), busy: true, noModes: !destName });
+    paintWaiting();
+    // While the engine downloads, the wait says so, and follows its progress.
+    const stopEngine = engineWaiting()
+      ? onEngine(() => {
+        if (mine === run) paintWaiting();
+        if (mine !== run || !engineWaiting()) stopEngine();
+      })
+      : () => {};
     request = new AbortController();
     try {
-      const res = await fetch(routeUrl(origin.lngLat, dest, mode), { signal: request.signal });
+      const res = await fetch(routeUrl(origin.lngLat, dest, mode), { signal: request.signal }).finally(stopEngine);
       const body = await res.json();
       if (!res.ok) return fail(body.error);
       setLine(body);

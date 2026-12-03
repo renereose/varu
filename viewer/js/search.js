@@ -3,7 +3,7 @@
 // matched here. Picking a result flies there and offers directions.
 
 import * as maplibregl from "../vendor/maplibre-gl.mjs";
-import { pick, t } from "./common.js";
+import { engineWaiting, onEngine, pick, preparingText, t } from "./common.js";
 import { pinElement } from "./route.js";
 
 const LIMIT = 10;
@@ -113,11 +113,19 @@ export function setUpSearch(map, { manifest, lang, base, routing }) {
     const local = layers.filter((p) => words.every((w) => p.words.includes(` ${w}`)))
       .map((p) => [rank(p), p]).sort(([a], [b]) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2])
       .map(([, p]) => p).slice(0, FROM_LAYERS);
-    show(local, t(lang, "searching"));
+    const waiting = () => (engineWaiting() ? preparingText(lang, "searchPreparing") : t(lang, "searching"));
+    show(local, waiting());
+    // While the engine downloads, the wait says so, and follows its progress.
+    const stopEngine = engineWaiting()
+      ? onEngine(() => {
+        if (seq === runs) show(local, waiting());
+        if (seq !== runs || !engineWaiting()) stopEngine();
+      })
+      : () => {};
     request = new AbortController();
     try {
       const res = await fetch(`api/places?q=${encodeURIComponent(q)}&near=${c.lat.toFixed(5)},${c.lng.toFixed(5)}`,
-        { signal: request.signal });
+        { signal: request.signal }).finally(stopEngine);
       const found = (res.ok ? await res.json() : []).map((r) => ({ ...r, lngLat: [r.lon, r.lat] }));
       // Towns first, then the drive's own places, then streets and addresses.
       const areas = found.filter((r) => r.kind === "area");
@@ -143,7 +151,8 @@ export function setUpSearch(map, { manifest, lang, base, routing }) {
       item.append(button);
       return item;
     }));
-    if (!hits.length && searching) list.append(Object.assign(document.createElement("li"), { className: "empty", textContent: searching }));
+    // While the engine downloads, the wait shows under what the drive already found.
+    if (searching && (!hits.length || engineWaiting())) list.append(Object.assign(document.createElement("li"), { className: "empty", textContent: searching }));
     list.hidden = !list.children.length;
   }
 

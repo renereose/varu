@@ -9,7 +9,8 @@
 # (the countries, the first the default) and data/<region>/ for each: the
 # drive's app, manifest, map layers, map, road network and places (not the
 # library), plus varu.wasm (the launcher compiled for the browser), each
-# listed in files.json with its size and hash.
+# listed in files.json with its size and hash. The launcher is also at the
+# site's root once, gzipped (varu.wasm.gz, named in regions.json) for Varu online.
 #
 # Files up to 4 MB stay in site/, on GitHub Pages. Larger ones (the map,
 # roads, places, varu.wasm) go in site-r2/<region>/ in 48 MB parts (.0, .1,
@@ -74,7 +75,7 @@ wasm="$site/varu.wasm.tmp"
 printf '%s\n' "$version" > "$site/version.tmp"
 
 python3 - "$site" "$wasm" "$site/version.tmp" "$here/../regions" "$data" "$@" <<'EOF'
-import glob, hashlib, json, os, shutil, sys, tomllib
+import glob, gzip, hashlib, json, os, shutil, sys, tomllib
 
 site, wasm, version, configs, data_url, *drives = sys.argv[1:]
 PART = 48 * 1024 * 1024
@@ -114,6 +115,14 @@ for drive in drives:
     for f in files:
         f["size"] = os.path.getsize(f["src"])
     regions.append({"manifest": manifest, "files": files})
+
+# One gzipped copy of the launcher for Varu online (sw.js), by the hash of the
+# raw one: every country shares it, and mtime=0 keeps it byte for byte the same.
+raw = open(wasm, "rb").read()
+engine = {"file": "varu.wasm.gz", "hash": hashlib.sha256(raw).hexdigest()[:16]}
+packed = gzip.compress(raw, 9, mtime=0)
+open(os.path.join(site, engine["file"]), "wb").write(packed)
+engine["size"] = len(packed)
 
 small = sum(os.path.getsize(p) for p in walk(site) if not p.endswith(".tmp"))
 small += sum(f["size"] for r in regions for f in r["files"] if f["size"] <= SMALL)
@@ -156,7 +165,7 @@ for r in regions:
     listed.append({"id": region, "name": name, "languages": manifest.get("languages", []), "size": total,
                    "center": manifest.get("map", {}).get("center"), "bounds": manifest.get("map", {}).get("bounds")})
     print(f"web: {region}, {len(files)} files, {total / 1e6:.0f} MB")
-json.dump({"regions": listed}, open(os.path.join(site, "data", "regions.json"), "w"), ensure_ascii=False, indent=1)
+json.dump({"engine": engine, "regions": listed}, open(os.path.join(site, "data", "regions.json"), "w"), ensure_ascii=False, indent=1)
 os.remove(wasm)
 os.remove(version)
 for tmp in glob.glob(os.path.join(site, "manifest-*.tmp")):
