@@ -21,6 +21,7 @@ export function setUpSearch(map, { manifest, lang, base, routing }) {
   const clearButton = document.getElementById("search-clear");
   const cancelButton = document.getElementById("search-cancel");
   const none = document.getElementById("search-none");
+  const status = document.getElementById("search-status");
   const area = document.getElementById("map-area");
   form.hidden = false;
   input.placeholder = t(lang, "searchMapHint");
@@ -137,6 +138,19 @@ export function setUpSearch(map, { manifest, lang, base, routing }) {
     if (seq === runs && !shown.length) showNone(q);
   }
 
+  // The row is for the eye; the status line says it to a screen reader.
+  function waitRow(text) {
+    const { loaded, total } = window.varuEngine ?? {};
+    const bar = Object.assign(document.createElement("div"), { className: "sw-bar" });
+    if (engineWaiting() && total > 0) bar.style.setProperty("--pct", `${Math.round((loaded / total) * 100)}%`);
+    const line = Object.assign(document.createElement("div"), { className: "sw-line" });
+    line.append(Object.assign(document.createElement("span"), { className: "spinner" }), Object.assign(document.createElement("span"), { textContent: text }));
+    const row = Object.assign(document.createElement("li"), { className: "search-wait" });
+    row.setAttribute("aria-hidden", "true");
+    row.append(line, bar);
+    return row;
+  }
+
   function show(hits, searching = "") {
     shown = hits;
     if (hits.length || !searching) showNone("");
@@ -152,7 +166,11 @@ export function setUpSearch(map, { manifest, lang, base, routing }) {
       return item;
     }));
     // While the engine downloads, the wait shows under what the drive already found.
-    if (searching && (!hits.length || engineWaiting())) list.append(Object.assign(document.createElement("li"), { className: "empty", textContent: searching }));
+    const waiting = Boolean(searching) && (!hits.length || engineWaiting());
+    if (waiting) list.append(waitRow(searching));
+    // Said once when the wait starts, not on each keystroke or percent that redraws the row.
+    const said = waiting ? t(lang, "searching") : "";
+    if (status.textContent !== said) status.textContent = said;
     list.hidden = !list.children.length;
   }
 

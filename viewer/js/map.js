@@ -136,7 +136,7 @@ function startMap(mapInfo) {
     places.ready();
     status.tilesDone();
   });
-  setUpSheet({ area: $("map-area"), panel: $("panel"), lang });
+  setUpSheet({ map, area: $("map-area"), panel: $("panel"), lang });
 
   // Handy when poking at the map from the browser console.
   window.varuMap = map;
