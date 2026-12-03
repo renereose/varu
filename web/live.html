@@ -15,19 +15,37 @@
 <meta property="og:image:alt" content="Varu: maps, shelters and a library that keep working when the internet doesn't. Estonia, Latvia, Lithuania, Finland.">
 <meta name="twitter:card" content="summary_large_image">
 <style>
-  :root { color-scheme: light dark; --bg: #fffdf8; --ink: #1b2420; --muted: #5d6762; }
-  @media (prefers-color-scheme: dark) { :root { --bg: #1a211e; --ink: #e8ece9; --muted: #a3ada8; } }
-  body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 16px; box-sizing: border-box;
-    background: var(--bg); color: var(--ink); font: 16px/1.5 system-ui, -apple-system, sans-serif; text-align: center; }
-  p { color: var(--muted); }
+  /* The app's tokens (viewer/css/tokens.css), the few this page needs. */
+  :root { color-scheme: light dark; --bg: #ffffff; --ink: #1d1d1f; --muted: #6e6e73; --track: #e8e8ed; --green-text: #0a6b50; --green-fill: #0a6b50; --green-hover: #085c45; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #000000; --ink: #f5f5f7; --muted: #a1a1a6; --track: #2c2c2e; --green-text: #3dbe8b; --green-fill: #0c7a5b; --green-hover: #0e8a67; } }
+  body { margin: 0; min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; padding: 24px; box-sizing: border-box;
+    background: var(--bg); color: var(--ink); font: 17px/1.47 Inter, system-ui, -apple-system, sans-serif; text-align: center; -webkit-font-smoothing: antialiased; }
+  main { display: flex; flex-direction: column; align-items: center; gap: 20px; max-width: 360px; }
+  #icon { width: 64px; height: 64px; border-radius: 15px; }
+  h1 { margin: 0; font: 600 28px/1.15 "Inter Tight", Inter, system-ui, sans-serif; letter-spacing: -0.5px; text-wrap: balance; }
+  #note { margin: -8px 0 0; color: var(--muted); font-size: 15px; line-height: 1.47; text-wrap: pretty; }
+  #note:empty { display: none; }
+  /* Varu starts in a second or two, but the first time on a slow line it is a download: a moving bar shows it is working. */
+  .bar { position: relative; width: 200px; height: 4px; border-radius: 2px; background: var(--track); overflow: hidden; }
+  .bar::after { content: ""; position: absolute; inset: 0 auto 0 0; width: 40%; border-radius: 2px; background: var(--green-fill); animation: slide 1.4s ease-in-out infinite; }
+  @keyframes slide { from { translate: -100% 0; } to { translate: 250% 0; } }
+  @media (prefers-reduced-motion: reduce) { .bar::after { animation: none; inset: 0; width: auto; opacity: 0.5; } }
+  .done .bar { display: none; }
+  a { color: var(--green-text); font-weight: 600; text-decoration: none; border-radius: 980px; }
+  a:hover { text-decoration: underline; }
+  a:focus-visible { outline: 2px solid var(--green-text); outline-offset: 3px; }
+  /* When Varu can't start (or the page is missing), the way on is the main action. */
+  .done a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 22px; background: var(--green-fill); color: #fff; }
+  .done a:hover { background: var(--green-hover); text-decoration: none; }
 </style>
 </head>
 <body>
 <main>
-  <img id="icon" width="72" height="72" alt="">
+  <img id="icon" width="64" height="64" alt="">
   <h1 id="title">Starting Varu…</h1>
-  <p id="note"></p>
-  <p><a id="back">Install Varu instead</a></p>
+  <p id="note" aria-live="polite"></p>
+  <div class="bar" role="progressbar" id="bar"></div>
+  <a id="back">Install Varu instead</a>
 </main>
 <script>
 // The online Varu: sw.js, registered for live/, answers every page there
@@ -42,22 +60,34 @@ const at = path.indexOf("/live/");
 const local = /(^|\.)github\.io$|^(127\.0\.0\.1|localhost)$/.test(location.hostname);
 const root = at >= 0 ? path.slice(0, at + 1) : local && path.startsWith("/varu/") ? "/varu/" : "/";
 const TEXT = {
-  en: { start: "Starting Varu…", back: "Install Varu instead", fail: "This browser can't start Varu", try: "Try a recent Safari, Chrome, Edge or Firefox.", missing: "Page not found", open: "Open Varu" },
-  et: { start: "Varu käivitub…", back: "Paigalda Varu hoopis", fail: "See brauser ei saa Varut käivitada", try: "Proovi uut Safarit, Chrome'i, Edge'i või Firefoxi.", missing: "Lehte ei leitud", open: "Ava Varu" },
-  lv: { start: "Varu startē…", back: "Instalēt Varu tā vietā", fail: "Šis pārlūks nevar startēt Varu", try: "Izmēģiniet jaunu Safari, Chrome, Edge vai Firefox.", missing: "Lapa nav atrasta", open: "Atvērt Varu" },
-  lt: { start: "Paleidžiama Varu…", back: "Vietoj to įdiegti Varu", fail: "Ši naršyklė negali paleisti Varu", try: "Išbandykite naują Safari, Chrome, Edge arba Firefox.", missing: "Puslapis nerastas", open: "Atidaryti Varu" },
-  fi: { start: "Varu käynnistyy…", back: "Asenna Varu sen sijaan", fail: "Tämä selain ei voi käynnistää Varua", try: "Kokeile uutta Safaria, Chromea, Edgeä tai Firefoxia.", missing: "Sivua ei löydy", open: "Avaa Varu" },
+  en: { start: "Starting Varu…", back: "Install Varu instead", fail: "This browser can't start Varu", try: "Try a recent Safari, Chrome, Edge or Firefox.", missing: "Page not found", open: "Open Varu", slow: "The first start can take a moment on a slow connection." },
+  et: { start: "Varu käivitub…", back: "Paigalda Varu hoopis", fail: "See brauser ei saa Varut käivitada", try: "Proovi uut Safarit, Chrome'i, Edge'i või Firefoxi.", missing: "Lehte ei leitud", open: "Ava Varu", slow: "Esimene käivitus võib aeglase ühendusega veidi aega võtta." },
+  lv: { start: "Varu startē…", back: "Instalēt Varu tā vietā", fail: "Šis pārlūks nevar startēt Varu", try: "Izmēģiniet jaunu Safari, Chrome, Edge vai Firefox.", missing: "Lapa nav atrasta", open: "Atvērt Varu", slow: "Pirmā palaišana lēnā savienojumā var aizņemt kādu brīdi." },
+  lt: { start: "Paleidžiama Varu…", back: "Vietoj to įdiegti Varu", fail: "Ši naršyklė negali paleisti Varu", try: "Išbandykite naują Safari, Chrome, Edge arba Firefox.", missing: "Puslapis nerastas", open: "Atidaryti Varu", slow: "Pirmas paleidimas esant lėtam ryšiui gali šiek tiek užtrukti." },
+  fi: { start: "Varu käynnistyy…", back: "Asenna Varu sen sijaan", fail: "Tämä selain ei voi käynnistää Varua", try: "Kokeile uutta Safaria, Chromea, Edgeä tai Firefoxia.", missing: "Sivua ei löydy", open: "Avaa Varu", slow: "Ensimmäinen käynnistys voi kestää hetken hitaalla yhteydellä." },
 };
 // The language chosen in Varu (as install.js), else the browser's, else English.
 const saved = (document.cookie.match(/(?:^|; )varu_lang=([^;]*)/) || [])[1];
 const lang = [saved, ...(navigator.languages || [navigator.language])].map((l) => String(l).slice(0, 2)).find((l) => TEXT[l]) || "en";
 const text = TEXT[lang];
 $("icon").src = `${root}icon-192.png`;
+// The app's fonts, from the site's own copy (the root is only known here).
+const fonts = document.createElement("style");
+fonts.textContent = `@font-face { font-family: Inter; src: url("${root}fonts/Inter.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "Inter Tight"; src: url("${root}fonts/InterTight-SemiBold.woff2") format("woff2"); font-weight: 600; font-display: swap; }`;
+document.head.append(fonts);
 $("back").href = root;
 document.documentElement.lang = lang;
 $("title").textContent = text.start;
 $("back").textContent = text.back;
+$("bar").setAttribute("aria-label", text.start);
+const slow = setTimeout(() => { $("note").textContent = text.slow; }, 5000);
+const stop = () => {
+  clearTimeout(slow);
+  document.body.classList.add("done");
+};
 const fail = () => {
+  stop();
   $("title").textContent = text.fail;
   $("note").textContent = text.try;
 };
@@ -71,6 +101,7 @@ const once = () => {
   location.reload();
 };
 if (at < 0) {
+  stop();
   $("title").textContent = text.missing;
   $("back").textContent = text.open;
 } else if (!("serviceWorker" in navigator)) fail();
