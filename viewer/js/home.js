@@ -1,21 +1,24 @@
+// The start page: the nearest shelter, what is nearby, the emergency guide's
+// way in, how ready you are, and what is on this device. Everything on it
+// is read from this device (the manifest, the layers' files, the guide, the
+// ticks and the plan saved in this browser); nothing is invented.
+
 import {
-  applyStrings, currentLanguage, formatBytes, loadManifest, loadStatus, pick, plural, t,
+  applyStrings, currentLanguage, engineWaiting, loadManifest, loadStatus, pick, t,
 } from "./common.js";
+import { guideSource, PLAN_KEY, readJson, SUPPLIES_KEY } from "./guide-data.js";
 import { icon } from "./icons.js";
-import { initShare } from "./share.js";
-import { initShell } from "./shell.js";
+import { byRoad, closestPlace } from "./nearest.js";
+import { POI_ICONS, poiCss, typeLabel } from "./poi-meta.js";
+import { formatDate, initShell } from "./shell.js";
 import { setBusy, setDisabled } from "./ui.js";
 
-const [manifest, status, books, guides] = await Promise.all([
-  loadManifest(),
-  loadStatus(),
-  fetch("api/library").then((res) => (res.ok ? res.json() : [])).catch(() => []),
-  fetch("guides.json").then((res) => (res.ok ? res.json() : {})).catch(() => ({})),
-]);
+const [manifest, status] = await Promise.all([loadManifest(), loadStatus()]);
 const lang = currentLanguage(manifest);
 applyStrings(lang);
 initShell(manifest, lang, status);
 document.title = pick(lang, manifest.name) || "Varu";
+document.getElementById("home-title").textContent = document.title;
 
 const $ = (id) => document.getElementById(id);
 function el(tag, props = {}, ...children) {
@@ -24,27 +27,10 @@ function el(tag, props = {}, ...children) {
   return node;
 }
 const nbsp = (text) => text.replaceAll(" ", " ");
-
-for (const img of document.querySelectorAll("img[data-alt]")) img.alt = t(lang, img.dataset.alt);
-
-// A phone using a computer's drive over Wi-Fi stores nothing itself.
-$("hero-lead").textContent = t(lang, status.remote ? "homeLeadRemote" : "homeLead");
+const fill = (text, values) => Object.entries(values).reduce((out, [key, value]) => out.replace(`{${key}}`, value), text);
 
 const pois = manifest.pois ?? [];
-const shelterLayer = manifest.map ? pois.find((poi) => poi.id === "shelter") : null;
-const hasLibrary = Boolean(status.library) && books.length > 0;
-
-// ---------- Hero ----------
-
-$("find-shelter").hidden = !shelterLayer;
-$("search-library").hidden = !hasLibrary;
-// The picture is the real map, started once the page has drawn; until then, and if it cannot start, the land colour.
-$("hero-map").hidden = !manifest.map;
-
-// "Nearest shelter": the closest by road when the drive has road data, else as the crow flies.
-const NEAREST_TRIES = 5;
-const LOCATE_MS = 8000;
-const LOCATE_MAX_AGE = 5 * 60 * 1000;
+const guides = await guideSource(manifest).guides().catch(() => ({}));
 
 function distance(metres) {
   const km = metres >= 1000;
@@ -58,42 +44,108 @@ function duration(seconds) {
   return h ? `${h} h ${minutes % 60} min` : `${minutes} min`;
 }
 
-const card = $("place");
-// Imported on the side so the page's own script is not held up by it; calls wait for the map's code.
-const heroMap = import("./homemap.js")
-  .then((module) => module.startHomeMap({ frame: $("hero-map"), canvas: $("hero-map-canvas"), card, manifest, lang }))
-  .catch(() => null);
-// Tapping the picture opens the map, as "All shelters" does.
-$("hero-map").addEventListener("click", (event) => {
-  if (!card.contains(event.target) && !event.target.closest("a")) location.href = "map.html";
-});
+// One request for each layer's file, whoever asks first.
+const layerFiles = new Map();
+const layerData = (poi) => {
+  if (!layerFiles.has(poi.id)) layerFiles.set(poi.id, fetch(poi.file).then((res) => res.json()).catch(() => null));
+  return layerFiles.get(poi.id);
+};
+
+// ---------- Nearby ----------
+
+const NEARBY = ["hospital", "pharmacy", "water"];
+const nearbyPois = manifest.map ? NEARBY.map((id) => pois.find((poi) => poi.id === id)).filter((poi) => poi && poi.count !== 0) : [];
+$("nearby").hidden = nearbyPois.length === 0;
+
+// A tile for each layer: how far and how long on foot, or, with no position, "Open on the map".
+function paintNearby(items) {
+  $("near-list").replaceChildren(...nearbyPois.map((poi) => {
+    const item = items?.find((i) => i.poi === poi);
+    const kind = typeLabel(lang, poi);
+    const mark = el("span", { className: "near-icon" }, icon(POI_ICONS[poi.id] ?? "map"));
+    mark.style.background = poiCss(poi);
+    const link = el("a", { className: "near", href: `map.html?nearest=${encodeURIComponent(poi.id)}` }, mark,
+      el("span", { className: "near-name", textContent: kind }));
+    if (item) {
+      const time = duration(item.seconds);
+      link.append(
+        el("strong", { className: "near-dist num", textContent: distance(item.metres) }),
+        el("span", { className: "near-time num", textContent: time }),
+        el("span", { className: "near-time-long num", textContent: t(lang, "homeOnFoot").replace("{t}", nbsp(time)) }));
+    } else {
+      link.append(el("span", { className: "near-open", textContent: t(lang, "homeOpenOnMap") }));
+    }
+    link.append(icon("chevron-right", "near-chev"));
+    return el("li", {}, link);
+  }));
+}
+paintNearby(null);
+
+let nearbyRun = 0;
+async function updateNearby(here) {
+  const mine = ++nearbyRun;
+  const items = (await Promise.all(nearbyPois.map(async (poi) => {
+    const best = closestPlace(here, await layerData(poi), lang);
+    return best && { poi, ...best };
+  }))).filter(Boolean);
+  if (mine !== nearbyRun) return;
+  paintNearby(items);
+  if (!manifest.routing || engineWaiting()) return;
+  await Promise.all(items.map((item) => byRoad(here, item)));
+  if (mine === nearbyRun) paintNearby(items);
+}
+
+// ---------- Nearest shelter ----------
+
+const shelterLayer = manifest.map ? pois.find((poi) => poi.id === "shelter") : null;
+const card = $("nearest");
+card.hidden = !shelterLayer;
+
+// "Nearest shelter": the closest by road when the drive has road data, else as the crow flies.
+const NEAREST_TRIES = 5;
+const LOCATE_MS = 8000;
 
 if (shelterLayer) {
   const primary = $("place-primary");
   const label = $("place-primary-label");
-  const count = shelterLayer.count ?? 0;
-  card.hidden = false;
-  $("place-all-wide").textContent = t(lang, "homeAllShelters").replace("{n}", count.toLocaleString(lang));
-  $("place-all-narrow").textContent = t(lang, "homeAllSheltersShort").replace("{n}", count.toLocaleString(lang));
+  const frame = $("hero-map");
+  const bounds = manifest.map.bounds;
+  const inside = ([lon, lat]) => !bounds || (lon >= bounds[0] && lon <= bounds[2] && lat >= bounds[1] && lat <= bounds[3]);
+  // The picture is the real map, loaded only once there is a trip to show on it.
+  let heroMap = null;
+  const withMap = (use) => {
+    heroMap ??= import("./homemap.js")
+      .then((module) => module.startHomeMap({ frame, canvas: $("hero-map-canvas"), manifest, lang }))
+      .catch(() => null);
+    heroMap.then((map) => map && use(map));
+  };
 
   let shelters = null; // a promise of [{ lngLat, name }], requested once
+  let features = [];
   let run = 0; // the latest attempt; an older one stops when it wakes
   let ready = false;
+  let shown = false; // a card with a shelter on it, which "Finding you" leaves in place
 
   const show = (state, title, body) => {
     ready = state === "ready";
-    $("place-title").textContent = title;
-    $("place-meta").textContent = body;
+    if (state === "finding" && shown) {
+      $("place-meta").textContent = t(lang, "homeFinding");
+    } else {
+      $("place-title").textContent = title;
+      $("place-meta").textContent = body;
+    }
     card.dataset.state = state;
-    label.textContent = t(lang, state === "denied" || state === "nofix" ? "shareRetry" : "homeDirections");
+    const away = state === "denied" || state === "nofix";
+    label.textContent = t(lang, state === "denied" ? "homeAllowLocation" : state === "nofix" ? "shareRetry" : "directions");
+    $("place-search").hidden = !away;
+    if (away) frame.hidden = true;
     setBusy(primary, false);
     setDisabled(primary, state === "finding");
   };
 
-  // One request, whoever asks first; the picture gets the shelters whatever the state of the card.
   function loadShelters() {
-    shelters ??= fetch(shelterLayer.file).then((res) => res.json()).then((data) => data.features ?? []).catch(() => []).then((features) => {
-      heroMap.then((map) => map?.shelters(features));
+    shelters ??= layerData(shelterLayer).then((data) => {
+      features = data?.features ?? [];
       return features.map((f) => ({
         lngLat: f.geometry.coordinates,
         name: f.properties?.[`name:${lang}`] || f.properties?.name || "",
@@ -108,7 +160,7 @@ if (shelterLayer) {
       navigator.geolocation.getCurrentPosition(
         (pos) => resolve({ lngLat: [pos.coords.longitude, pos.coords.latitude] }),
         (err) => resolve({ error: err.code === 1 ? "denied" : "nofix" }),
-        { enableHighAccuracy: true, timeout: LOCATE_MS, maximumAge: LOCATE_MAX_AGE });
+        { enableHighAccuracy: true, timeout: LOCATE_MS, maximumAge: 5 * 60 * 1000 });
     });
   }
 
@@ -136,15 +188,22 @@ if (shelterLayer) {
   }
 
   function showBest(best, from) {
+    shown = true;
     show("ready", best.place.name || t(lang, "homePublicShelter"), [
       t(lang, "homePublicShelter"),
       distance(best.metres),
       best.seconds && t(lang, "homeOnFoot").replace("{t}", nbsp(duration(best.seconds))),
     ].filter(Boolean).join(" · "));
-    heroMap.then((map) => map?.trip({ from, to: best.place.lngLat, line: best.line }));
+    if (!inside(from)) { frame.hidden = true; return; }
+    frame.hidden = false;
+    withMap((map) => {
+      map.shelters(features);
+      map.trip({ from, to: best.place.lngLat, line: best.line });
+    });
   }
 
-  async function find(byKeyboard = false) {
+  // `asked`: the person pressed the button, so a refusal is explained rather than offered again.
+  async function find(byKeyboard = false, asked = false) {
     const mine = ++run;
     show("finding", t(lang, "homeFinding"), t(lang, "homeFindingBody"));
     const [places, fix] = await Promise.all([loadShelters(), locate()]);
@@ -152,11 +211,12 @@ if (shelterLayer) {
     if (places.length === 0) { card.hidden = true; return; } // no list to look in
     if (fix.error) {
       const denied = fix.error !== "nofix";
-      show(denied ? "denied" : "nofix", t(lang, denied ? "homeNoAccess" : "homeNoFix"),
-        t(lang, denied ? (window.VaruAndroid ? "homeNoAccessApp" : "homeNoAccessBody") : "homeNoFixBody"));
+      show(denied ? "denied" : "nofix", t(lang, denied && !asked ? "homeNoLocTitle" : denied ? "homeNoAccess" : "homeNoFix"),
+        t(lang, denied ? (asked ? (window.VaruAndroid ? "homeNoAccessApp" : "homeNoAccessBody") : "homeNoLocBody") : "homeNoFixBody"));
       if (byKeyboard) primary.focus();
       return;
     }
+    updateNearby(fix.lngLat);
     // Show the nearest straight away, then the nearest on foot when the routes are in.
     const near = closest(fix.lngLat, places);
     showBest(near[0], fix.lngLat);
@@ -165,17 +225,18 @@ if (shelterLayer) {
     if (mine === run && best) showBest(best, fix.lngLat);
   }
 
+  // "Start navigation": the map opens on the nearest shelter, as it does from the guide.
   primary.addEventListener("click", (event) => {
     if (ready) location.href = "map.html?nearest=shelter";
-    else find(event.detail === 0);
+    else find(event.detail === 0, true);
   });
 
-  // Location is only asked for when it is already allowed, or when "Try again" is pressed.
+  // Location is only asked for when it is already allowed, or when the button is pressed.
   show("finding", t(lang, "homeFinding"), t(lang, "homeFindingBody"));
   loadShelters();
   const blocked = () => {
     run++;
-    show("denied", t(lang, "homeNoAccess"), t(lang, window.VaruAndroid ? "homeNoAccessApp" : "homeNoAccessBody"));
+    show("denied", t(lang, "homeNoLocTitle"), t(lang, "homeNoLocBody"));
   };
   (navigator.permissions?.query({ name: "geolocation" }) ?? Promise.reject()).catch(() => null).then((permission) => {
     if (!permission) return find();
@@ -183,78 +244,90 @@ if (shelterLayer) {
     permission.addEventListener("change", settle);
     settle();
   });
+} else if (nearbyPois.length) {
+  // No shelter list, but the nearby tiles still want a position, when it is already allowed.
+  navigator.permissions?.query({ name: "geolocation" }).then((permission) => {
+    if (permission.state === "granted") {
+      navigator.geolocation.getCurrentPosition((pos) => updateNearby([pos.coords.longitude, pos.coords.latitude]), () => {},
+        { maximumAge: 5 * 60 * 1000, timeout: 8000 });
+    }
+  }).catch(() => {});
 }
 
 // ---------- In an emergency ----------
 
-const situations = (guides.situations ?? []).filter((s) => s.id !== "call-112");
-const textOf = (s) => s[lang] ?? s.en ?? Object.values(s).find((v) => v?.title) ?? {};
-$("situations").hidden = situations.length === 0;
+// The guide's situations by id; the three shown here, then the way to all of them.
+const situations = guides.situations ?? [];
+const SITUATIONS = [["power", "zap", "homeSitPower"], ["warning", "siren", "homeSitSiren"], ["storm", "cloud-lightning", "homeSitStorm"]];
+const tiles = SITUATIONS.filter(([id]) => situations.some((s) => s.id === id)).map(([id, glyph, key]) =>
+  el("a", { className: "sit", href: `ready.html#situation-${id}` }, icon(glyph), el("strong", { textContent: t(lang, key) })));
 if (situations.length) {
-  const titles = situations.map((s) => textOf(s).title).filter(Boolean);
-  $("sit-eyebrow").textContent = `${t(lang, "homeStepByStep")} · ${plural(lang, "situations", situations.length)}`;
-  $("sit-words").replaceChildren(...titles.slice(0, 11).map((title, i) =>
-    el("span", { className: i % 2 ? "alt" : "", textContent: /[.!?]$/.test(title) ? `${title} ` : `${title}. ` })));
-  $("sit-rows").replaceChildren(...situations.slice(0, 5).map((s) => el("li", {},
-    el("a", { className: "il-row", href: `ready.html#situation-${s.id}` },
-      el("span", { className: "il-body" },
-        el("span", { className: "il-text" }, el("strong", { textContent: textOf(s).title })),
-        icon("chevron-right", "il-chevron"))))));
-  $("sit-all").replaceChildren(t(lang, "homeAllSituations").replace("{n}", situations.length), icon("chevron-right"));
+  tiles.push(el("a", { className: "sit sit-all", href: "ready.html#situations" }, icon("arrow-right"),
+    el("strong", { textContent: t(lang, "homeAllSituations").replace("{n}", situations.length) })));
 }
+$("sit-grid").replaceChildren(...tiles);
+$("sit-grid").hidden = tiles.length === 0;
 
-// ---------- On this device ----------
+// ---------- Your readiness ----------
 
-// Book sizes come from the manifest, which names a book by its file.
-const sizeOf = Object.fromEntries((manifest.library ?? []).map((zim) =>
-  [(zim.file ?? "").split("/").pop().replace(/\.zim$/, ""), zim.size]));
-const total = books.reduce((sum, b) => sum + (sizeOf[b.id] ?? 0), 0);
-
-$("home-library").hidden = !hasLibrary;
-const search = $("home-search");
-const searchText = total ? t(lang, "homeSearchSize").replace("{size}", nbsp(formatBytes(total))) : t(lang, "searchLibrary");
-search.q.placeholder = searchText;
-search.q.setAttribute("aria-label", t(lang, "searchLibrary"));
-$("home-books").replaceChildren(...books.map((b) => el("li", {},
-  el("a", { className: "il-row", href: `library/${encodeURIComponent(b.id)}/` },
-    el("span", { className: `il-icon ${/med/i.test(b.id) ? "book-med" : "book-wiki"}` },
-      icon(/med/i.test(b.id) ? "heart-pulse" : "book-open")),
-    el("span", { className: "il-body" },
-      el("span", { className: "il-text" }, el("strong", { textContent: b.title })),
-      el("span", { className: "il-value num", textContent: nbsp(formatBytes(sizeOf[b.id])) }))))));
-// With no library the map takes the row.
-$("here-row").classList.toggle("single", !hasLibrary);
-
-// Each layer's icon and, where the design names one, its colour.
-const LAYER_ICONS = {
-  shelter: "shield", "shelter-osm": "shield", "shelter-helsinki": "shield", hospital: "hospital", pharmacy: "pill", water: "droplet",
-  spring: "droplets", clinic: "stethoscope", fuel: "fuel", food: "shopping-basket", police: "badge", rescue: "flame", border: "flag",
-};
-const LAYER_DISCS = {
-  shelter: "shelter", hospital: "hospital", pharmacy: "pharmacy", water: "water", fuel: "fuel", food: "grocery", police: "police", rescue: "rescue",
-};
-$("home-map").hidden = !manifest.map;
-if (manifest.map) {
-  const count = shelterLayer?.count;
-  $("map-title").textContent = count ? t(lang, "homeMapTitle").replace("{n}", count.toLocaleString(lang)) : t(lang, "homeMapTitlePlain");
-  $("map-lead").textContent = [
-    pois.length ? t(lang, "homeMapLead").replace("{layers}", plural(lang, "layerCount", pois.length)) : t(lang, "homeMapLeadPlain"),
-    manifest.routing && t(lang, "homeMapRoute"),
-  ].filter(Boolean).join(" ");
-  // The layers with a colour in the design come first.
-  const ordered = [...pois.filter((p) => p.id in LAYER_DISCS), ...pois.filter((p) => !(p.id in LAYER_DISCS))];
-  const rows = ordered.map((poi) => {
-    const disc = el("span", { className: "layer-disc" }, icon(LAYER_ICONS[poi.id] ?? "map"));
-    disc.style.background = poi.id in LAYER_DISCS ? `var(--disc-${LAYER_DISCS[poi.id]})` : poi.color;
-    return el("li", { className: "layer" }, disc,
-      el("span", { className: "layer-name", textContent: pick(lang, poi.label) }),
-      el("span", { className: "layer-count num", textContent: poi.count ? poi.count.toLocaleString(lang) : "" }));
-  });
-  if (ordered.length > 4) {
-    rows.push(el("li", { className: "layers-more", textContent: t(lang, "homeMoreLayers").replace("{layers}", plural(lang, "layerCount", ordered.length - 4)) }, icon("chevron-right")));
+const supplyIds = (guides.supplies?.groups ?? []).flatMap((group) => group.items.map((item) => item.id));
+$("ready-supplies").hidden = supplyIds.length === 0;
+if (supplyIds.length) {
+  const saved = readJson(SUPPLIES_KEY, []);
+  const have = Array.isArray(saved) ? supplyIds.filter((id) => saved.includes(id)).length : 0;
+  const meter = $("supplies-meter");
+  meter.setAttribute("aria-label", t(lang, "homeSupplies"));
+  meter.setAttribute("aria-valuemax", supplyIds.length);
+  meter.setAttribute("aria-valuenow", have);
+  meter.setAttribute("aria-valuetext", fill(t(lang, "homeSuppliesCount"), { n: have, total: supplyIds.length }));
+  $("supplies-bar").style.width = `${(have / supplyIds.length) * 100}%`;
+  $("supplies-count").textContent = fill(t(lang, "homeSuppliesCount"), { n: have, total: supplyIds.length });
+  // Nothing ticked yet: say what the list is for.
+  if (have === 0 && guides.supplies.days) {
+    $("supplies-hint").textContent = fill(t(lang, "homeSuppliesHint"), { n: supplyIds.length, days: guides.supplies.days });
   }
-  $("map-layers").replaceChildren(...rows);
 }
+
+// A plan is ready once it names someone to call or a place to meet.
+const plan = readJson(PLAN_KEY, {});
+const filled = (value) => typeof value === "string" && value.trim() !== "";
+const planReady = (Array.isArray(plan.contacts) && plan.contacts.some((c) => c && (filled(c.name) || filled(c.phone))))
+  || filled(plan.near) || filled(plan.far);
+$("plan-state").classList.toggle("is-ready", planReady);
+$("plan-state").replaceChildren(...(planReady ? [icon("circle-check"), t(lang, "homePlanReady")] : [t(lang, "homePlanMake")]));
+$("plan-hint").textContent = planReady ? "" : t(lang, "homePlanHint");
+
+// ---------- This device ----------
+
+const web = document.querySelector("script[data-scope]")?.dataset; // sw.js adds it in the web app
+const online = web && "live" in web;
+const installed = web && !online; // the web app, with its files saved here
+// There is no "update available" signal on this device, so "Update" is a way to the installer, not a claim.
+const update = window.VaruAndroid?.downloads ? () => window.VaruAndroid.downloads()
+  : window.VaruDesktop?.manage ? () => window.VaruDesktop.manage()
+    : installed ? `${web.scope}?manage` : null;
+
+const nameOf = (name) => pick(lang, name).replace(/^Varu\s*[–-]\s*/, "");
+const countries = (manifest.regions?.length > 1 ? manifest.regions.map((r) => r.name) : [manifest.name]).map(nameOf).filter(Boolean);
+const build = /^(\d{4})(\d{2})(\d{2})$/.exec(manifest.map?.build ?? "");
+const mapDate = build ? formatDate(lang, `${build[1]}-${build[2]}-${build[3]}T12:00`, "short") : "";
+
+const action = (text, target) => (typeof target === "function"
+  ? el("button", { type: "button", className: "dev-action", textContent: text, onclick: target })
+  : el("a", { className: "dev-action", href: target, textContent: text }));
+const row = (text, ...rest) => el("li", { className: "dev-row" }, el("span", { className: "dev-text", textContent: text }), ...rest);
+
+const rows = [];
+if (online) {
+  // Nothing of Varu is stored here: say so, and offer the copy.
+  rows.push(row(t(lang, "localStatusLive")),
+    row(t(lang, "settingsInstall"), action(t(lang, "installApp"), `${web.scope}?region=${encodeURIComponent(web.live)}`)));
+} else {
+  if (mapDate) rows.push(row(t(lang, "homeOfflineMap").replace("{date}", mapDate), ...(update ? [action(t(lang, "homeUpdate"), update)] : [])));
+  if (countries.length) rows.push(row(t(lang, "settingsCountries"), el("span", { className: "dev-value", textContent: countries.join(", ") })));
+}
+$("device-list").replaceChildren(...rows);
+$("device").hidden = rows.length === 0;
 
 const docs = manifest.documents ?? [];
 $("documents").hidden = docs.length === 0;
@@ -263,16 +336,7 @@ $("doc-list").replaceChildren(...docs.map((doc) => {
     el("span", { className: "il-icon" }, icon("clipboard-list")),
     el("span", { className: "il-body" },
       el("span", { className: "il-text" }, el("strong", { textContent: pick(lang, doc.title) || doc.file })),
-      el("span", { className: "il-value num", textContent: nbsp(formatBytes(doc.size)) })));
+      icon("chevron-right", "il-chevron")));
   if (doc.file.endsWith(".pdf")) link.target = "_blank";
   return el("li", {}, link);
 }));
-
-// In the Android app, the installer to update or add to what is on the phone.
-$("downloads").hidden = !window.VaruAndroid?.downloads;
-$("downloads").addEventListener("click", () => window.VaruAndroid.downloads());
-
-// ---------- Sharing ----------
-
-$("lan-note").hidden = !(status.lan && status.remote);
-initShare($("share-host"), status, () => lang, "home");

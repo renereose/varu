@@ -5,10 +5,8 @@
 // The ticks live in this browser's localStorage and nowhere else.
 
 import { pick, plural, store, t } from "./common.js";
-import { $, countrySwitch, el, guideSource, readJson, showLoadError, sourceLinks, startPage } from "./guide-data.js";
+import { $, countrySwitch, el, guideSource, readJson, showLoadError, SUPPLIES_KEY, sourceLinks, startPage } from "./guide-data.js";
 import { icon } from "./icons.js";
-
-const SUPPLIES_KEY = "varu.supplies";
 
 // The links in old bookmarks, the other pages and the Android app.
 const MOVED = { "#radio": "radio.html", "#plan": "plan.html" };

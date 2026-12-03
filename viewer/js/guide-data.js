@@ -10,6 +10,10 @@ import { applyStrings, currentLanguage, loadManifest, pick, pref, setPref, store
 import { initShell } from "./shell.js";
 import { inlineError } from "./ui.js";
 
+// Where the ticked supplies and the saved plan live in this browser.
+export const SUPPLIES_KEY = "varu.supplies";
+export const PLAN_KEY = "varu.plan";
+
 export const $ = (id) => document.getElementById(id);
 
 export const el = (tag, props = {}, ...children) => {

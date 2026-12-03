@@ -13,7 +13,6 @@
   <link rel="preload" href="fonts/InterTight-SemiBold.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/tokens.css">
   <link rel="stylesheet" href="css/app.css">
-  <link rel="stylesheet" href="css/share.css">
   <link rel="stylesheet" href="css/home.css">
 </head>
 <body class="home-page has-local-bar">
@@ -54,130 +53,89 @@
     </div>
   </header>
   <main class="home">
-    <section class="hero" aria-labelledby="hero-title">
-      <div class="hero-intro">
-        <p class="hero-eyebrow" data-i18n="offline">Works without internet</p>
-        <h1 id="hero-title" data-i18n="homeTitle">Ready when the network isn’t.</h1>
-        <p class="hero-lead" id="hero-lead"></p>
-        <div class="hero-ctas">
-          <a class="btn btn-primary btn-pill" id="find-shelter" href="map.html?nearest=shelter" hidden><svg data-icon="navigation"></svg><span data-i18n="homeFindShelter">Find the nearest shelter</span></a>
-          <a class="hero-link" id="search-library" href="library/" hidden><span data-i18n="searchLibrary">Search the library</span><svg data-icon="chevron-right"></svg></a>
-        </div>
-      </div>
-      <div class="hero-map" id="hero-map" hidden>
-        <div class="hero-map-canvas" id="hero-map-canvas" aria-hidden="true"></div>
-        <div class="place-card float-chip" id="place" aria-live="polite" hidden>
-          <div class="place-text">
-            <p class="place-eyebrow" data-i18n="nearestShelter">Nearest shelter</p>
-            <p class="place-title" id="place-title"></p>
-            <p class="place-meta" id="place-meta"></p>
+    <h1 class="sr-only" id="home-title">Varu</h1>
+    <div class="dash">
+      <div class="dash-col">
+        <section class="nearest" id="nearest" aria-labelledby="place-title" data-state="finding">
+          <div class="nearest-map" id="hero-map" hidden>
+            <div class="nearest-map-canvas" id="hero-map-canvas" aria-hidden="true"></div>
           </div>
-          <div class="place-buttons">
-            <button type="button" class="btn btn-primary" id="place-primary"><svg data-icon="footprints"></svg><span id="place-primary-label"></span></button>
-            <a class="btn" id="place-all" href="map.html"><span class="wide" id="place-all-wide"></span><span class="narrow" id="place-all-narrow"></span></a>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="emergency" aria-labelledby="em-title">
-      <div class="section-head">
-        <h2 id="em-title" data-i18n="homeEmergencyTitle">In an emergency.</h2>
-        <a class="hero-link" href="ready.html"><span data-i18n="homeOpenGuide">Open the emergency guide</span><svg data-icon="chevron-right"></svg></a>
-      </div>
-      <div class="em-tiles">
-        <a class="call-tile" href="tel:112" data-i18n-label="call112">
-          <span class="call-top"><span data-i18n="homeCallForHelp">Call for help</span><span class="call-disc"><svg data-icon="phone"></svg></span></span>
-          <span class="call-body">
-            <span class="call-number num" aria-hidden="true">112</span>
-            <strong data-i18n="homeRescue">Rescue, ambulance and police.</strong>
-            <span class="call-text" data-i18n="homeFree">Free from any phone, anywhere in the EU. Say where you are first, then what happened.</span>
-          </span>
-        </a>
-        <div class="em-right">
-          <a class="tile siren-tile" href="ready.html#situation-warning">
-            <span class="tile-head"><span class="tile-eyebrow" data-i18n="homeSirenEyebrow">Siren or public warning</span><strong class="tile-title" data-i18n="homeSirenTitle">Go in. Close up. Tune in.</strong></span>
-            <ul class="siren-steps">
-              <li><svg data-icon="house"></svg><strong data-i18n="homeGoIn">Go indoors</strong><span data-i18n="homeGoInText">Get inside the nearest building.</span></li>
-              <li><svg data-icon="window"></svg><strong data-i18n="homeCloseUp">Close up</strong><span data-i18n="homeCloseUpText">Shut windows, doors and vents.</span></li>
-              <li><svg data-icon="radio"></svg><strong data-i18n="homeTuneIn">Turn on the radio</strong><span data-i18n="homeTuneInText">The official radio carries instructions.</span></li>
-            </ul>
-          </a>
-          <div class="tile sit-tile" id="situations" hidden>
-            <a class="sit-link" href="ready.html#situations">
-              <span class="tile-eyebrow" id="sit-eyebrow"></span>
-              <span class="sit-words" id="sit-words"></span>
-            </a>
-            <div class="sit-list">
-              <p class="label" data-i18n="homeStepByStep">Step by step</p>
-              <ul class="inset-list" id="sit-rows"></ul>
-              <a class="hero-link" id="sit-all" href="ready.html#situations"></a>
+          <div class="nearest-body" id="place" aria-live="polite">
+            <span class="nearest-off" aria-hidden="true"><svg data-icon="locate-fixed"></svg></span>
+            <p class="nearest-eyebrow" data-i18n="nearestShelter">Nearest shelter</p>
+            <h2 class="nearest-title" id="place-title"></h2>
+            <p class="nearest-meta" id="place-meta"></p>
+            <div class="nearest-buttons">
+              <button type="button" class="btn btn-primary" id="place-primary"><svg class="ic-go" data-icon="footprints"></svg><svg class="ic-locate" data-icon="locate-fixed"></svg><span id="place-primary-label"></span></button>
+              <a class="btn" id="place-search" href="map.html?search" hidden><svg data-icon="search"></svg><span data-i18n="homeSearchAddress">Search for an address</span></a>
             </div>
           </div>
-        </div>
-      </div>
-    </section>
+        </section>
 
-    <section class="here band-alt" aria-labelledby="here-title">
-      <div class="here-inner">
-        <div class="here-head">
-          <h2 id="here-title" data-i18n="homeHereTitle">Everything’s already here.</h2>
-          <p class="here-lead" data-i18n="homeHereLead">The map, the library and the guide live on this device. Nothing to download when the network goes down, and nothing is sent anywhere.</p>
-          <button type="button" class="btn downloads" id="downloads" hidden><svg data-icon="download"></svg><span data-i18n="downloads">Update maps and data</span></button>
-        </div>
-        <div class="here-row" id="here-row">
-          <div class="tile lib-tile" id="home-library" hidden>
-            <div class="lib-top">
-              <div class="tile-head">
-                <p class="tile-eyebrow" data-i18n="library">Library</p>
-                <h3 class="tile-title" data-i18n="homeLibraryTitle">Look anything up. No internet needed.</h3>
-              </div>
-              <form id="home-search" class="lib-search" role="search" action="library/">
-                <svg data-icon="search"></svg>
-                <input name="q" type="search" enterkeyhint="search" autocomplete="off" spellcheck="false">
-              </form>
-            </div>
-            <ul class="inset-list book-list" id="home-books"></ul>
-            <picture class="tile-photo books-photo">
-              <source type="image/webp" srcset="img/books-640.webp 640w, img/books-1264.webp 1264w" sizes="(min-width: 1024px) 550px, (min-width: 720px) 688px, 0px">
-              <img src="img/books-640.jpg" srcset="img/books-640.jpg 640w, img/books-1264.jpg 1264w" sizes="(min-width: 1024px) 550px, (min-width: 720px) 688px, 0px" width="1264" height="842" alt="" loading="lazy" data-alt="homeBooksAlt">
-            </picture>
-          </div>
-          <a class="tile map-tile" id="home-map" href="map.html" hidden>
-            <span class="tile-head">
-              <span class="tile-eyebrow" data-i18n="navMap">Map</span>
-              <span class="tile-title" id="map-title"></span>
-              <span class="tile-lead" id="map-lead"></span>
-            </span>
-            <ul class="layers" id="map-layers"></ul>
+        <section class="dash-sec" id="emergency" aria-labelledby="em-title">
+          <h2 class="label" id="em-title" data-i18n="homeEmergency">In an emergency</h2>
+          <a class="call-row" href="tel:112">
+            <span class="call-disc"><svg data-icon="phone"></svg></span>
+            <span class="call-text"><strong data-i18n="call112">Call 112</strong><span data-i18n="homeCallSub">Ambulance, fire, police</span></span>
+            <svg class="call-chev" data-icon="chevron-right"></svg>
           </a>
-        </div>
-        <a class="tile plan-tile" href="plan.html">
-          <span class="plan-text">
-            <span class="tile-eyebrow" data-i18n="navMyPlan">My plan</span>
-            <span class="tile-title" data-i18n="homePlanTitle">Agree on a plan. Then put it on the fridge.</span>
-            <span class="tile-lead" data-i18n="homePlanText">Where to meet, who to call, which medicines to grab. Varu keeps it on this device and prints it on one page.</span>
-            <span class="hero-link plan-link"><span data-i18n="homePlanLink">Make your plan</span><svg data-icon="chevron-right"></svg></span>
-          </span>
-          <picture class="tile-photo plan-photo">
-            <source type="image/webp" srcset="img/fridge-640.webp 640w, img/fridge-1086.webp 1086w" sizes="(min-width: 1024px) 620px, 100vw">
-            <img src="img/fridge-640.jpg" srcset="img/fridge-640.jpg 640w, img/fridge-1086.jpg 1086w" sizes="(min-width: 1024px) 620px, 100vw" width="1086" height="1448" alt="" loading="lazy" data-alt="homePlanAlt">
-          </picture>
-        </a>
-        <section id="documents" class="docs" hidden aria-labelledby="docs-title">
-          <h3 id="docs-title" class="label" data-i18n="documents">Documents</h3>
+          <div class="sit-grid" id="sit-grid"></div>
+        </section>
+
+        <section class="dash-sec" id="more" aria-labelledby="more-title">
+          <h2 class="label" id="more-title" data-i18n="homeMore">More</h2>
+          <ul class="inset-list more-list">
+            <li><a class="il-row" href="radio.html"><span class="il-icon"><svg data-icon="radio"></svg></span><span class="il-body"><span class="il-text"><strong data-i18n="readyRadio">Radio</strong></span><svg class="il-chevron" data-icon="chevron-right"></svg></span></a></li>
+            <li data-needs="library"><a class="il-row" href="library/"><span class="il-icon"><svg data-icon="book-open"></svg></span><span class="il-body"><span class="il-text"><strong data-i18n="library">Library</strong></span><svg class="il-chevron" data-icon="chevron-right"></svg></span></a></li>
+            <li data-share><a class="il-row" href="share.html"><span class="il-icon"><svg data-icon="share-2"></svg></span><span class="il-body"><span class="il-text"><strong data-i18n="homeShareVaru">Share Varu</strong></span><svg class="il-chevron" data-icon="chevron-right"></svg></span></a></li>
+          </ul>
+        </section>
+
+        <section class="dash-sec" id="documents" aria-labelledby="docs-title" hidden>
+          <h2 class="label" id="docs-title" data-i18n="documents">Documents</h2>
           <ul id="doc-list" class="inset-list"></ul>
         </section>
       </div>
-    </section>
 
-    <section class="share-section" id="share" aria-labelledby="share-title">
-      <svg class="share-glyph" data-icon="wifi"></svg>
-      <h2 id="share-title" data-i18n="shareHero">Share it with the street.</h2>
-      <p class="here-lead" data-i18n="homeShareLead">Phones and laptops on the same Wi‑Fi can open Varu from this device. No internet, nothing to install.</p>
-      <div class="share-host" id="share-host"></div>
-      <p id="lan-note" class="share-note" hidden data-i18n="lanNote">This drive is being shared with other devices on the local network.</p>
-    </section>
+      <div class="dash-col">
+        <section class="dash-sec" id="nearby" aria-labelledby="near-title" hidden>
+          <h2 class="label" id="near-title" data-i18n="homeNearby">Nearby</h2>
+          <ul class="near-list" id="near-list"></ul>
+        </section>
+
+        <section class="dash-sec" id="readiness" aria-labelledby="ready-title">
+          <h2 class="label" id="ready-title" data-i18n="homeReadiness">Your readiness</h2>
+          <ul class="inset-list ready-list">
+            <li>
+              <a class="il-row" id="ready-supplies" href="ready.html#supplies" hidden>
+                <span class="il-icon"><svg data-icon="briefcase-medical"></svg></span>
+                <span class="il-body">
+                  <span class="il-text"><strong data-i18n="homeSupplies">Home supplies</strong><span id="supplies-hint"></span></span>
+                  <span class="il-value" id="supplies-count"></span>
+                  <svg class="il-chevron" data-icon="chevron-right"></svg>
+                  <span class="meter" id="supplies-meter" role="progressbar" aria-valuemin="0"><span id="supplies-bar"></span></span>
+                </span>
+              </a>
+            </li>
+            <li>
+              <a class="il-row" href="plan.html">
+                <span class="il-icon"><svg data-icon="clipboard-list"></svg></span>
+                <span class="il-body">
+                  <span class="il-text"><strong data-i18n="navMyPlan">My plan</strong><span id="plan-hint"></span></span>
+                  <span class="il-value plan-state" id="plan-state"></span>
+                  <svg class="il-chevron" data-icon="chevron-right"></svg>
+                </span>
+              </a>
+            </li>
+          </ul>
+        </section>
+
+        <section class="dash-sec" id="device" aria-labelledby="device-title" hidden>
+          <h2 class="label" id="device-title" data-i18n="homeThisDevice">This device</h2>
+          <ul class="inset-list device-list" id="device-list"></ul>
+        </section>
+      </div>
+    </div>
   </main>
 
   <footer class="site-footer">

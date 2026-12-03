@@ -4,10 +4,8 @@
 // else; the sheet also carries the radio transmitters picked on radio.html.
 
 import { store, t } from "./common.js";
-import { $, el, guideSource, mhz, pickedRow, readJson, startPage, stationRows } from "./guide-data.js";
+import { $, el, guideSource, mhz, PLAN_KEY, pickedRow, readJson, startPage, stationRows } from "./guide-data.js";
 import { icon } from "./icons.js";
-
-const PLAN_KEY = "varu.plan";
 
 const { manifest, lang } = await startPage("navMyPlan");
 

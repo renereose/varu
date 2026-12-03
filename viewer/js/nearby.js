@@ -5,13 +5,11 @@
 
 import { engineWaiting, pick, t } from "./common.js";
 import { icon } from "./icons.js";
-import { disc, NEAREST_ALWAYS, placeOf, typeLabel } from "./poi-meta.js";
+import { byRoad, closestPlace, metres } from "./nearest.js";
+import { disc, NEAREST_ALWAYS, typeLabel } from "./poi-meta.js";
 import { formatDistance, formatDuration } from "./route.js";
 
 const MOVED_M = 50; // a new position counts after this much movement
-const WALK_MS = 1.25; // metres per second on foot, for an estimate without a route
-const DETOUR = 1.3; // a road is longer than the crow flies
-const ROUTE_WAIT_MS = 3000;
 const GPS_MAX_AGE = 5 * 60 * 1000;
 
 const $ = (id) => document.getElementById(id);
@@ -20,13 +18,6 @@ const el = (tag, className, ...children) => {
   node.append(...children);
   return node;
 };
-
-// Metres between two [lon, lat] points.
-export function metres([lon1, lat1], [lon2, lat2]) {
-  const rad = Math.PI / 180;
-  const a = Math.sin(((lat2 - lat1) * rad) / 2) ** 2 + Math.cos(lat1 * rad) * Math.cos(lat2 * rad) * Math.sin(((lon2 - lon1) * rad) / 2) ** 2;
-  return 12742000 * Math.asin(Math.sqrt(a));
-}
 
 /**
  * `load(poi)` gives a layer's GeoJSON; `routing()` the route module, once there is one;
@@ -88,36 +79,14 @@ export function setUpNearby({ lang, pois, finland, geolocate, load, routing, isO
 
   // The closest place of a layer, as the crow flies.
   async function closest(poi) {
-    const data = await load(poi);
-    let best = null;
-    for (const f of data?.features ?? []) {
-      if (f.geometry?.type !== "Point") continue;
-      const away = metres(here, f.geometry.coordinates);
-      if (!best || away < best.metres) best = { f, metres: away };
-    }
-    if (!best) return null;
-    return {
-      poi,
-      place: placeOf(best.f, lang),
-      metres: best.metres * DETOUR,
-      seconds: (best.metres * DETOUR) / WALK_MS,
-    };
+    const best = closestPlace(here, await load(poi), lang);
+    return best && { poi, ...best };
   }
 
   // The road's own distance and time, when it can say within a moment.
-  async function byRoad(item) {
-    if (!routing() || engineWaiting()) return;
-    const point = ([lon, lat]) => `${lat.toFixed(6)},${lon.toFixed(6)}`;
-    const stop = new AbortController();
-    const timeout = setTimeout(() => stop.abort(), ROUTE_WAIT_MS);
-    try {
-      const res = await fetch(`api/route?from=${point(here)}&to=${point(item.place.lngLat)}&mode=foot`, { signal: stop.signal });
-      const p = res.ok ? (await res.json()).properties : null;
-      if (p) Object.assign(item, { metres: p.distance_m, seconds: p.duration_s });
-    } catch { /* the estimate stays */ } finally {
-      clearTimeout(timeout);
-    }
-  }
+  const roadTime = async (item) => {
+    if (routing() && !engineWaiting()) await byRoad(here, item);
+  };
 
   // `force`: the position changed; otherwise only a different set of rows is worth a new look.
   async function refresh(force = false) {
@@ -133,7 +102,7 @@ export function setUpNearby({ lang, pois, finland, geolocate, load, routing, isO
     const items = (await Promise.all(wanted.map(closest))).filter(Boolean);
     if (mine !== run) return;
     paint(items);
-    await Promise.all(items.map(byRoad));
+    await Promise.all(items.map(roadTime));
     if (mine === run) paint(items);
   }
 
