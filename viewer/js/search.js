@@ -4,7 +4,8 @@
 
 import * as maplibregl from "../vendor/maplibre-gl.mjs";
 import { engineWaiting, onEngine, pick, preparingText, t } from "./common.js";
-import { pinElement } from "./route.js";
+import { metres } from "./nearby.js";
+import { formatDistance, pinElement } from "./route.js";
 
 const LIMIT = 10;
 const FROM_LAYERS = 3; // at most this many results from the place layers
@@ -13,7 +14,7 @@ const ZOOM = { area: 13, street: 16, address: 17, layer: 17 };
 /** Words without accents or punctuation: "Pärnu mnt." -> "parnu mnt". */
 const fold = (s) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
 
-export function setUpSearch(map, { manifest, lang, base, routing }) {
+export function setUpSearch(map, { manifest, lang, base, routing, geolocate }) {
   if (!manifest.places?.file) return; // a drive from before search
   const form = document.getElementById("search");
   const input = document.getElementById("search-input");
@@ -28,6 +29,16 @@ export function setUpSearch(map, { manifest, lang, base, routing }) {
   input.setAttribute("aria-label", t(lang, "searchMap"));
 
   const marker = new maplibregl.Marker({ element: pinElement("is-result"), anchor: "bottom" });
+  // Where you are, once known: results nearest to you first, each with how far it is.
+  let here = null; // [lon, lat]
+  const fix = (pos) => { here = [pos.coords.longitude, pos.coords.latitude]; };
+  geolocate?.on("geolocate", fix);
+  // A position that is already allowed needs no question: asked again as a search starts, in case you moved.
+  const quietly = () => navigator.permissions?.query({ name: "geolocation" }).then((status) => {
+    if (status.state === "granted") navigator.geolocation.getCurrentPosition(fix, () => {}, { maximumAge: 60000, timeout: 8000 });
+  }).catch(() => {});
+  quietly();
+  input.addEventListener("focus", quietly);
   const layers = []; // the place layers' named points, loaded on first use
   let loading = null;
   let request = null;
@@ -107,7 +118,9 @@ export function setUpSearch(map, { manifest, lang, base, routing }) {
     await ready();
     if (seq !== runs) return; // typing went on meanwhile
     const words = fold(q).split(" ").filter(Boolean);
-    const c = map.getCenter();
+    // Nearest to you; before your position is known, to the middle of the map.
+    const [lng, lat] = here ?? map.getCenter().toArray();
+    const c = { lng, lat };
     const away = ({ lngLat: [lon, lat] }) => ((lon - c.lng) * Math.cos((c.lat * Math.PI) / 180)) ** 2 + (lat - c.lat) ** 2;
     // Names that start with the first word, then shorter ones, then nearer ones.
     const rank = (p) => [p.words.startsWith(` ${words[0]}`) ? 0 : 1, p.name.length, away(p)];
@@ -156,6 +169,7 @@ export function setUpSearch(map, { manifest, lang, base, routing }) {
     if (hits.length || !searching) showNone("");
     list.replaceChildren(...hits.map((hit) => {
       const button = Object.assign(document.createElement("button"), { type: "button" });
+      if (here && hit.lngLat) button.append(Object.assign(document.createElement("span"), { className: "dist", textContent: formatDistance(metres(here, hit.lngLat), lang) }));
       button.append(
         Object.assign(document.createElement("span"), { className: "name", textContent: hit.name }),
         Object.assign(document.createElement("span"), { className: "context", textContent: hit.context }),

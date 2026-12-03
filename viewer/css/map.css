@@ -122,6 +122,7 @@
 @media (hover: hover) { .search-results button:hover { background: var(--fill-control); } }
 .search-results .name { display: block; font-size: var(--size-small); line-height: var(--line-small); color: var(--text-primary); }
 .search-results .context { display: block; font-size: var(--size-caption); line-height: var(--line-caption); color: var(--text-secondary); }
+.search-results .dist { float: right; margin-left: var(--space-3); font-size: var(--size-small); line-height: var(--line-small); color: var(--text-secondary); font-variant-numeric: tabular-nums; }
 .search-results .empty { padding: 9px var(--space-3); font-size: var(--size-small); color: var(--text-secondary); }
 /* A search under way: a spinner and the words, with a bar that runs while the answer is not there yet. */
 .search-results .search-wait { padding: 9px var(--space-3) 10px; font-size: var(--size-small); line-height: var(--line-small); color: var(--text-secondary); }
