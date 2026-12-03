@@ -7,7 +7,7 @@ import (
 	"context"
 	"crypto/rand"
 	"crypto/subtle"
-	_ "embed"
+	"embed"
 	"encoding/hex"
 	"encoding/json"
 	"errors"
@@ -40,6 +40,12 @@ const idleExit = 30 * time.Minute
 
 //go:embed wizard.html
 var wizard []byte
+
+// The wizard's fonts, copies of the app's (viewer/fonts), so it looks like
+// the app without the internet. The licences travel with them.
+//
+//go:embed fonts
+var fonts embed.FS
 
 func main() {
 	source := flag.String("source", "", "where releases files come from: a URL or a local folder (default: this version's GitHub release)")
@@ -221,6 +227,8 @@ func (a *App) Handler(addr string) http.Handler {
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
 		_, _ = w.Write(wizard)
 	})
+	// The fonts are not secret and carry no token: the page's stylesheet asks for them.
+	mux.Handle("/fonts/", http.FileServerFS(fonts))
 	api := func(method, path string, fn func(*http.Request) (any, error)) {
 		mux.HandleFunc(path, func(w http.ResponseWriter, r *http.Request) {
 			if r.Method != method {
