@@ -188,7 +188,8 @@ a.tile { color: inherit; text-decoration: none; }
   .em-tiles { grid-template-columns: minmax(0, 1fr); min-height: 0; }
   .call-tile { min-height: 380px; }
   .call-number { font-size: 168px; letter-spacing: -7px; line-height: 144px; }
-  .siren-tile, .sit-tile { gap: var(--space-7); }
+  /* Stacked, they take their content's height: .tile hides overflow, so a shrinking tile would cut off larger text. */
+  .siren-tile, .sit-tile { flex: none; gap: var(--space-7); }
   .here-head .here-lead { font-size: 19px; line-height: 28px; max-width: 600px; }
   .here-inner { gap: var(--space-9); }
   .here-row { grid-template-columns: minmax(0, 1fr); min-height: 0; }
