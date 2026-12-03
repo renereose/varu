@@ -116,13 +116,18 @@ async function liveCountries(lang, web) {
   for (const r of list.regions) {
     select.append(new Option(pick(lang, r.name).replace(/^Varu\s*[–-]\s*/, ""), r.id, false, r.id === web.live));
   }
+  select.autocomplete = "off";
   select.addEventListener("change", () => { location.href = `${web.scope}live/${select.value}/`; });
+  // Back from another country, a phone's browser restores the page with the
+  // menu still on that country, so choosing it again would change nothing.
+  addEventListener("pageshow", () => { select.value = web.live; });
   // In place of the country's name beside "Varu": "Varu | Estonia ⌄".
   const brand = document.querySelector(".gnav .brand");
   if (!brand) return;
   const group = Object.assign(document.createElement("div"), { className: "brand-group" });
   const wrap = Object.assign(document.createElement("span"), { className: "live-country" });
   wrap.append(select, icon("chevron-down"));
+  brand.querySelector(".region")?.remove(); // the menu names the country
   brand.replaceWith(group);
   group.append(brand, wrap);
 }

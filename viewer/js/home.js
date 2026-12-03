@@ -112,26 +112,36 @@ if (shelterLayer) {
     });
   }
 
-  async function nearest(origin, places) {
+  // The closest few as the crow flies, at once.
+  function closest(origin, places) {
     const [x, y] = origin;
     const k = Math.cos((y * Math.PI) / 180);
     // Flat-earth distance, fine for ranking within a country.
     const crow = ({ lngLat: [lon, lat] }) => Math.hypot((lon - x) * k, lat - y) * 111320;
-    const near = [...places].sort((a, b) => crow(a) - crow(b)).slice(0, NEAREST_TRIES);
-    if (manifest.routing) {
-      const point = ([lon, lat]) => `${lat.toFixed(6)},${lon.toFixed(6)}`;
-      const routes = await Promise.all(near.map((p) =>
-        fetch(`api/route?from=${point(origin)}&to=${point(p.lngLat)}&mode=foot`)
-          .then((res) => (res.ok ? res.json() : null))
-          .then((body) => (body?.properties ? body : null), () => null)));
-      const lengths = routes.map((r) => r?.properties.distance_m ?? Infinity);
-      const best = lengths.indexOf(Math.min(...lengths));
-      if (routes[best]) {
-        const { distance_m: metres, duration_s: seconds } = routes[best].properties;
-        return { place: near[best], metres, seconds, line: routes[best].geometry };
-      }
-    }
-    return { place: near[0], metres: crow(near[0]), seconds: null };
+    return [...places].sort((a, b) => crow(a) - crow(b)).slice(0, NEAREST_TRIES).map((place) => ({ place, metres: crow(place), seconds: null }));
+  }
+
+  // Of those, the nearest on foot, once the routes come (Varu online first downloads the roads).
+  async function walking(origin, near) {
+    const point = ([lon, lat]) => `${lat.toFixed(6)},${lon.toFixed(6)}`;
+    const routes = await Promise.all(near.map(({ place }) =>
+      fetch(`api/route?from=${point(origin)}&to=${point(place.lngLat)}&mode=foot`)
+        .then((res) => (res.ok ? res.json() : null))
+        .then((body) => (body?.properties ? body : null), () => null)));
+    const lengths = routes.map((r) => r?.properties.distance_m ?? Infinity);
+    const best = lengths.indexOf(Math.min(...lengths));
+    if (!routes[best]) return null;
+    const { distance_m: metres, duration_s: seconds } = routes[best].properties;
+    return { place: near[best].place, metres, seconds, line: routes[best].geometry };
+  }
+
+  function showBest(best, from) {
+    show("ready", best.place.name || t(lang, "homePublicShelter"), [
+      t(lang, "homePublicShelter"),
+      distance(best.metres),
+      best.seconds && t(lang, "homeOnFoot").replace("{t}", nbsp(duration(best.seconds))),
+    ].filter(Boolean).join(" · "));
+    heroMap.then((map) => map?.trip({ from, to: best.place.lngLat, line: best.line }));
   }
 
   async function find(byKeyboard = false) {
@@ -147,14 +157,12 @@ if (shelterLayer) {
       if (byKeyboard) primary.focus();
       return;
     }
-    const best = await nearest(fix.lngLat, places);
-    if (mine !== run) return;
-    show("ready", best.place.name || t(lang, "homePublicShelter"), [
-      t(lang, "homePublicShelter"),
-      distance(best.metres),
-      best.seconds && t(lang, "homeOnFoot").replace("{t}", nbsp(duration(best.seconds))),
-    ].filter(Boolean).join(" · "));
-    heroMap.then((map) => map?.trip({ from: fix.lngLat, to: best.place.lngLat, line: best.line }));
+    // Show the nearest straight away, then the nearest on foot when the routes are in.
+    const near = closest(fix.lngLat, places);
+    showBest(near[0], fix.lngLat);
+    if (!manifest.routing) return;
+    const best = await walking(fix.lngLat, near);
+    if (mine === run && best) showBest(best, fix.lngLat);
   }
 
   primary.addEventListener("click", (event) => {
