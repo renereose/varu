@@ -1,4 +1,4 @@
-// The real map behind the start page's "Nearest shelter" card. It is a
+// The real map in the start page's "Nearest shelter" card. It is a
 // picture: nothing to drag or press, and its code loads only after the page
 // has drawn. If the map cannot start, the plain land colour stays.
 
@@ -7,10 +7,10 @@ import { isDark } from "./common.js";
 const CITY_ZOOM = 12;
 // The picture opens on the country's capital, a place everyone knows.
 const CAPITALS = { ee: [24.7536, 59.437], lv: [24.1052, 56.9496], lt: [25.2797, 54.6872], fi: [24.9384, 60.1699] };
-const FIT_TOP = 48; // clear space above the points
+const FIT_TOP = 48; // clear space above the points, for the pin
 const FIT_SIDE = 32;
-const FIT_GAP = 24; // clear space between the points and the card
-const FIT_MIN_HEIGHT = 120; // less room than this above a card: just centre on the trip
+const FIT_BOTTOM = 40; // clear of the attribution
+const FIT_MIN_HEIGHT = 80; // less room than this for the points: just centre on the trip
 const FIT_MAX_ZOOM = 17;
 const CENTRE_ZOOM = 16;
 const PIN = '<svg viewBox="0 0 24 32" aria-hidden="true"><path d="M12 0C5.4 0 0 5.4 0 12c0 9 12 20 12 20s12-11 12-20C24 5.4 18.6 0 12 0z"/><circle cx="12" cy="12" r="4.5"/></svg>';
@@ -29,10 +29,10 @@ function loadStyle(href) {
   });
 }
 
-/** Starts the map in `canvas` once the browser is idle, inside `frame` (the picture's box) and
- *  clear of `card`. Returns { shelters(features), trip({ from, to, line }) }, which can be called
+/** Starts the map in `canvas` once the browser is idle, inside `frame` (the picture's box).
+ *  Returns { shelters(features), trip({ from, to, line }) }, which can be called
  *  at any time: the map draws what it has been given when it is ready. */
-export function startHomeMap({ frame, canvas, card, manifest, lang }) {
+export function startHomeMap({ frame, canvas, manifest, lang }) {
   const mapInfo = manifest.map;
   const bounds = mapInfo?.bounds;
   const center = CAPITALS[manifest.region] ?? mapInfo?.center ?? (bounds && [(bounds[0] + bounds[2]) / 2, (bounds[1] + bounds[3]) / 2]);
@@ -61,7 +61,6 @@ export function startHomeMap({ frame, canvas, card, manifest, lang }) {
       style: buildStyle(isDark()),
       center,
       zoom: CITY_ZOOM,
-      padding: clearOfCard(0, 0, 0),
       maxZoom: 19,
       interactive: false,
       attributionControl: { compact: true },
@@ -109,27 +108,14 @@ export function startHomeMap({ frame, canvas, card, manifest, lang }) {
         new maplibregl.Marker({ element: pin, anchor: "bottom" }).setLngLat(route.to).addTo(map));
     }
 
-    // The card is measured when it is needed: beside the points on a wide screen, below them on a phone.
-    function clearOfCard(top, side, gap) {
-      const box = frame.getBoundingClientRect();
-      const cardBox = card.getBoundingClientRect();
-      const padding = { top, right: side, bottom: top ? side : 0, left: side };
-      if (!card.hidden) {
-        if (cardBox.width > box.width * 0.7) padding.bottom = box.bottom - cardBox.top + gap;
-        else padding.left = cardBox.right - box.left + gap;
-      }
-      return padding;
-    }
-    // Both ends of the trip in view, or the opening spot in the middle of what the card leaves.
+    // Both ends of the trip in view, or the opening spot in the middle.
     place = (animate) => {
-      if (!route) return map.jumpTo({ center, zoom: CITY_ZOOM, padding: clearOfCard(0, 0, 0) });
-      const padding = clearOfCard(FIT_TOP, FIT_SIDE, FIT_GAP);
-      // A padding left on the map from the opening view would be counted twice by the fit.
-      map.setPadding({ top: 0, right: 0, bottom: 0, left: 0 });
+      if (!route) return map.jumpTo({ center, zoom: CITY_ZOOM });
+      const padding = { top: FIT_TOP, right: FIT_SIDE, bottom: FIT_BOTTOM, left: FIT_SIDE };
       const duration = animate && !reduced.matches ? 600 : 0;
       if (frame.getBoundingClientRect().height - padding.top - padding.bottom < FIT_MIN_HEIGHT) {
         const middle = [(route.from[0] + route.to[0]) / 2, (route.from[1] + route.to[1]) / 2];
-        return map.easeTo({ center: middle, zoom: CENTRE_ZOOM, padding: { top: 0, right: 0, bottom: padding.bottom, left: 0 }, duration });
+        return map.easeTo({ center: middle, zoom: CENTRE_ZOOM, duration });
       }
       const view = new maplibregl.LngLatBounds(route.from, route.from).extend(route.to);
       for (const point of route.line?.coordinates ?? []) view.extend(point);
@@ -153,7 +139,7 @@ export function startHomeMap({ frame, canvas, card, manifest, lang }) {
       keepView = true;
       map.setStyle(buildStyle(isDark()), { diff: false });
     });
-    // The card and the picture change size together; keep both ends clear of it.
+    // The picture changes size with the window; keep both ends in view.
     let resizing = 0;
     new ResizeObserver(() => {
       clearTimeout(resizing);

@@ -4,7 +4,7 @@
 
 import * as maplibregl from "../vendor/maplibre-gl.mjs";
 import { engineWaiting, onEngine, pick, preparingText, t } from "./common.js";
-import { metres } from "./nearby.js";
+import { metres } from "./nearest.js";
 import { formatDistance, pinElement } from "./route.js";
 
 const LIMIT = 10;
@@ -91,6 +91,8 @@ export function setUpSearch(map, { manifest, lang, base, routing, geolocate }) {
     syncBox();
   });
   input.addEventListener("blur", () => setTimeout(syncBox, 0));
+  // map.html?search, from the start page's "Search for an address": the box is ready to type in.
+  if (new URLSearchParams(location.search).has("search")) input.focus();
   // Pressing either button must not take the focus off the box before it is clicked.
   for (const button of [clearButton, cancelButton]) button.addEventListener("mousedown", (event) => event.preventDefault());
 
