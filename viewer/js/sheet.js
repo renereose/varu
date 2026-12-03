@@ -11,6 +11,7 @@ const SETTLE_MS = 280;
 const EASE = "cubic-bezier(0.2, 0.8, 0.2, 1)";
 const COLLAPSED = 0;
 const HALF = 1;
+const PIN_GAP = 8;
 const FULL = 2;
 
 export function setUpSheet({ area, panel, lang }) {
@@ -24,6 +25,7 @@ export function setUpSheet({ area, panel, lang }) {
   let y = 0;
   let drag = null;
   let ignoreClick = false;
+  let beforeCard = null; // the height to go back to when the card closes, if it opened the sheet
 
   // How much of the sheet shows at each height, from the screen's bottom edge up.
   const full = () => area.clientHeight - GAP;
@@ -122,13 +124,26 @@ export function setUpSheet({ area, panel, lang }) {
     const was = drag;
     drag = null;
     if (!was.active) return;
-    ignoreClick = true;
-    setTimeout(() => { ignoreClick = false; }, 0);
     // The speed over the last moments of the move, positive going down.
     const last = was.samples[was.samples.length - 1];
     const first = was.samples.find((s) => last.t - s.t <= 100) ?? last;
     const velocity = last.t > first.t ? (last.y - first.y) / (last.t - first.t) : 0;
-    settle(e.type === "pointercancel" ? target(0) : target(velocity));
+    const to = e.type === "pointercancel" ? target(0) : target(velocity);
+    // Swiping the card down to the bottom closes it, like its X. The click
+    // goes first: once ignoreClick is set the panel swallows clicks.
+    if (to === COLLAPSED && !$route().hidden && !navigating()) {
+      const opened = beforeCard !== null;
+      document.getElementById("route-clear").click();
+      ignoreClick = true;
+      setTimeout(() => { ignoreClick = false; }, 0);
+      // A sheet the card opened goes back down; one that was already up goes back to where the drag began.
+      const back = [COLLAPSED, HALF, FULL].find((i) => Math.abs(offset(i) - was.from) < 1) ?? HALF;
+      settle(opened ? COLLAPSED : back);
+      return;
+    }
+    ignoreClick = true;
+    setTimeout(() => { ignoreClick = false; }, 0);
+    settle(to);
   };
   panel.addEventListener("pointerup", release);
   panel.addEventListener("pointercancel", release);
@@ -165,7 +180,6 @@ export function setUpSheet({ area, panel, lang }) {
   }).observe(area, { attributes: true, attributeFilter: ["class"] });
 
   // A route or place appearing in a collapsed sheet opens it to the card, and closing the card puts it back.
-  let beforeCard = null;
   new MutationObserver(() => {
     if (!phone.matches) return;
     if (!$route().hidden) {
@@ -187,6 +201,19 @@ export function setUpSheet({ area, panel, lang }) {
 }
 
 function $route() { return document.getElementById("route-panel"); }
+
+// How far down the map the top-right buttons reach, so a fitted route stays clear of them.
+export function topRightClear(map) {
+  const top = map.getContainer().getBoundingClientRect().top;
+  const parts = document.querySelectorAll(".maplibregl-ctrl-top-right, .layers-btn");
+  return Math.max(0, ...[...parts].map((n) => n.getBoundingClientRect().bottom - top));
+}
+
+// The top padding of a phone fit: below those buttons plus room for a pin, unless that leaves no map to fit in.
+export function phoneTop(map, room, least, bottom) {
+  const wanted = Math.max(least, Math.ceil(topRightClear(map)) + room + PIN_GAP);
+  return wanted + bottom > map.getContainer().clientHeight - 80 ? least : wanted;
+}
 
 // How much of the map the sheet covers, for the padding of a move to fit a route in.
 // A tall sheet counts as half: the map is not fitted into a sliver.

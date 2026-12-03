@@ -61,7 +61,6 @@ async function renderDisc(poi) {
 export function setUpMarkers(map, { lang, onPick }) {
   const want = new Map(); // layer id -> { poi, on }: should it show
   const adding = new Set();
-  const byLayer = new Map(); // map layer id -> poi, for the layers on the map now
   let ready = false; // the basemap's style is loaded, so layers can be added
   let generation = 0; // a new style drops everything; a slow draw for the old one gives up
 
@@ -122,13 +121,17 @@ export function setUpMarkers(map, { lang, onPick }) {
         "text-halo-width": 1.5,
       },
     });
-    byLayer.set(own.circle, poi);
-    byLayer.set(own.disc, poi);
   }
 
   // The marker nearest to a point, within the tap target.
   function hit(point) {
-    const layers = [...byLayer.keys()].filter((id) => map.getLayer(id) && map.getLayoutProperty(id, "visibility") !== "none");
+    // Read from the map itself: a style that loads again can keep the layers it already had.
+    const byLayer = new Map();
+    for (const { poi, on } of want.values()) {
+      const own = names(poi);
+      if (on) for (const id of [own.circle, own.disc]) if (map.getLayer(id)) byLayer.set(id, poi);
+    }
+    const layers = [...byLayer.keys()].filter((id) => map.getLayoutProperty(id, "visibility") !== "none");
     if (!ready || !layers.length) return null;
     const found = map.queryRenderedFeatures([[point.x - HIT, point.y - HIT], [point.x + HIT, point.y + HIT]], { layers });
     let best = null;
@@ -170,7 +173,6 @@ export function setUpMarkers(map, { lang, onPick }) {
     styleLoaded() {
       ready = true;
       generation++;
-      byLayer.clear();
       for (const { poi, on } of want.values()) if (on) add(poi);
     },
   };
