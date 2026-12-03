@@ -1,7 +1,7 @@
 /* The Map page: a floating panel over a full-bleed map (a sheet on a phone).
    Every value is a token from tokens.css. */
 
-.map-page { height: 100dvh; overflow: hidden; }
+.map-page { height: 100dvh; overflow: hidden; overscroll-behavior-y: none; }
 .map-112 { display: none; }
 .map-area { position: relative; flex: 1; min-height: 0; overflow: hidden; background: var(--map-land); }
 #map { position: absolute; inset: 0; -webkit-touch-callout: none; user-select: none; }
@@ -526,19 +526,43 @@
     top: auto;
     left: 0;
     right: 0;
-    bottom: 0;
+    bottom: calc(-1 * var(--sheet-extra));
     width: auto;
     max-width: none;
-    max-height: 78%;
-    padding: var(--space-2) var(--space-4) var(--space-4);
+    height: var(--sheet-h, auto);
+    padding: var(--space-2) var(--space-4) calc(var(--space-4) + var(--sheet-extra));
     gap: var(--space-4);
     border-radius: 16px 16px 0 0;
-    overflow-y: auto;
-    overscroll-behavior: contain;
+    overflow: hidden;
+    /* setUpSheet moves it: the map's bottom sheet follows the finger. */
+    transform: translateY(var(--sheet-y, 0px));
+    will-change: transform;
   }
-  .sheet-grabber { display: block; flex: none; width: 36px; height: 5px; margin: 0 auto; border-radius: 3px; background: var(--glyph-clear); }
-  .map-find { padding: 0; }
-  .map-body { overflow: visible; display: flex; flex-direction: column; gap: var(--space-4); }
+  .map-area { --sheet-extra: 48px; }
+  .sheet-grabber {
+    position: relative;
+    display: block;
+    flex: none;
+    width: 36px;
+    height: 5px;
+    margin: 0 auto;
+    padding: 0;
+    border: 0;
+    border-radius: 3px;
+    background: var(--glyph-clear);
+    touch-action: none;
+  }
+  /* The tap target is far larger than the bar. */
+  .sheet-grabber::after { content: ""; position: absolute; inset: -14px -48px; }
+  .map-find { padding: 0; touch-action: none; }
+  /* The content scrolls only on a full sheet; on the lower heights a drag moves the sheet. */
+  .map-body { flex: 1; min-height: 0; overflow-y: hidden; overscroll-behavior: contain; display: flex; flex-direction: column; gap: var(--space-4); }
+  .sheet-full .map-body { overflow-y: auto; }
+  /* The layer chips sit under the search box, so the collapsed sheet shows them. */
+  .layer-chips { order: -1; }
+  .place-buttons .route-start { flex: 1.6; white-space: nowrap; }
+  .navigating .map-panel { height: auto; bottom: 0; padding-bottom: var(--space-4); transform: none; }
+  .navigating .sheet-grabber { display: none; }
   .search-field { height: 38px; padding: 0 10px; }
   .search-field input { font-size: var(--size-body); }
   .search-cancel {
@@ -588,7 +612,7 @@
   .map-chip .disc { --size: 22px; }
 
   /* Searching opens the sheet up; the map's buttons step aside, 112 stays. */
-  .map-area.is-searching .map-panel { top: 124px; max-height: none; }
+  .map-area.is-searching .map-find { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; }
   .map-area.is-searching .map-body, .map-area.is-searching .maplibregl-ctrl-top-right { display: none; }
   .map-area.is-searching .map-search { gap: var(--space-3); flex-wrap: wrap; }
   .map-area.is-searching .search-results {

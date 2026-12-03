@@ -1,0 +1,187 @@
+// A phone's bottom sheet: it follows the finger and settles on one of three
+// heights. A wide screen keeps the floating panel; none of this runs there.
+import { t } from "./common.js";
+import { tick } from "./ui.js";
+
+const GAP = 56; // the map peeks above the full sheet, and the 112 button stays clear
+const EXTRA = 48; // the sheet runs this far below the screen, so a rubber band shows no gap
+const SLOP = 6; // a move shorter than this is a tap; its direction is decided after it
+const FLICK = 0.4; // px per ms: faster than this moves on to the next height
+const SETTLE_MS = 280;
+const EASE = "cubic-bezier(0.2, 0.8, 0.2, 1)";
+const COLLAPSED = 0;
+const HALF = 1;
+const FULL = 2;
+
+export function setUpSheet({ area, panel, lang }) {
+  const phone = window.matchMedia("(max-width: 599px)");
+  const still = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const grabber = panel.querySelector(".sheet-grabber");
+  const input = document.getElementById("search-input");
+  const navigating = () => document.body.classList.contains("navigating");
+  let snap = HALF;
+  let before = null; // the height to go back to when searching ends
+  let y = 0;
+  let drag = null;
+  let ignoreClick = false;
+
+  // How much of the sheet shows at each height, from the screen's bottom edge up.
+  const full = () => area.clientHeight - GAP;
+  const shown = (i) => [area.clientHeight * 0.25, area.clientHeight * 0.5, full()][i];
+  const offset = (i) => full() - shown(i);
+
+  const move = (to, ms = 0) => {
+    y = to;
+    panel.style.transition = ms ? `transform ${ms}ms ${EASE}` : "none";
+    panel.style.setProperty("--sheet-y", `${to}px`);
+  };
+
+  // The map keeps clear of the sheet at the height it settles on, not at every
+  // frame of the move. The route and the layer count read it too.
+  const place = () => {
+    // A full sheet covers the map: the attribution stays under it, not up by the 112 button.
+    const height = !phone.matches ? 0 : navigating() ? panel.offsetHeight : Math.min(shown(snap), area.clientHeight * 0.5);
+    if (phone.matches && !navigating()) panel.dataset.shown = String(shown(snap)); else delete panel.dataset.shown;
+    area.style.setProperty("--below", `${height}px`);
+    area.style.setProperty("--toast-bottom", `${height + 12}px`);
+  };
+
+  const settle = (i, animate = true) => {
+    if (animate && i !== snap) tick();
+    snap = i;
+    panel.classList.toggle("sheet-full", i === FULL);
+    grabber.setAttribute("aria-expanded", String(i !== COLLAPSED));
+    grabber.setAttribute("aria-label", t(lang, i === COLLAPSED ? "sheetMore" : "sheetLess"));
+    move(offset(i), animate && !still.matches ? SETTLE_MS : 0);
+    place();
+  };
+
+  // Lay the sheet out for the screen it is on now.
+  const fit = () => {
+    if (!phone.matches) {
+      panel.style.removeProperty("--sheet-y");
+      panel.style.removeProperty("transition");
+      area.style.removeProperty("--sheet-h");
+      place();
+      return;
+    }
+    area.style.setProperty("--sheet-h", `${full() + EXTRA}px`);
+    settle(snap, false);
+  };
+
+  // The height nearest to where the sheet is, or the next one on when it is flicked.
+  const target = (velocity) => {
+    const stops = [COLLAPSED, HALF, FULL].map(offset);
+    if (Math.abs(velocity) > FLICK) {
+      const ahead = stops.map((at, i) => [at, i]).filter(([at]) => (velocity > 0 ? at > y + 1 : at < y - 1));
+      if (ahead.length) return (velocity > 0 ? ahead[ahead.length - 1] : ahead[0])[1];
+      return velocity > 0 ? COLLAPSED : FULL;
+    }
+    return stops.reduce((best, at, i) => (Math.abs(at - y) < Math.abs(stops[best] - y) ? i : best), 0);
+  };
+
+  // Past the top or the bottom the sheet still follows, but with less and less of the finger.
+  const band = (raw) => {
+    const top = 0;
+    const bottom = offset(COLLAPSED);
+    const give = (over) => 120 * (1 - 1 / (over * 0.55 / 120 + 1));
+    return raw < top ? top - give(top - raw) : raw > bottom ? bottom + give(raw - bottom) : raw;
+  };
+
+  panel.addEventListener("pointerdown", (e) => {
+    if (!phone.matches || navigating() || drag) return;
+    if (e.pointerType === "mouse" && !e.target.closest(".sheet-grabber")) return;
+    drag = {
+      id: e.pointerId, x: e.clientX, y: e.clientY, from: y, active: false,
+      scroller: e.target.closest(".map-body, .map-find"), samples: [{ t: e.timeStamp, y: e.clientY }],
+    };
+  });
+
+  panel.addEventListener("pointermove", (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const dx = e.clientX - drag.x;
+    const dy = e.clientY - drag.y;
+    if (!drag.active) {
+      if (Math.abs(dx) < SLOP && Math.abs(dy) < SLOP) return;
+      // Sideways is the chips' to scroll. Inside content that has scrolled, or
+      // that scrolls up from a full sheet, the content moves first.
+      const inside = drag.scroller && (drag.scroller.scrollTop > 0 || (snap === FULL && dy < 0));
+      if (Math.abs(dx) > Math.abs(dy) || inside) { drag = null; return; }
+      drag.active = true;
+      panel.setPointerCapture(e.pointerId);
+    }
+    drag.samples.push({ t: e.timeStamp, y: e.clientY });
+    move(band(drag.from + dy));
+  });
+
+  // A touch move that has become a drag must not also scroll the page.
+  panel.addEventListener("touchmove", (e) => { if (drag?.active) e.preventDefault(); }, { passive: false });
+
+  const release = (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const was = drag;
+    drag = null;
+    if (!was.active) return;
+    ignoreClick = true;
+    setTimeout(() => { ignoreClick = false; }, 0);
+    // The speed over the last moments of the move, positive going down.
+    const last = was.samples[was.samples.length - 1];
+    const first = was.samples.find((s) => last.t - s.t <= 100) ?? last;
+    const velocity = last.t > first.t ? (last.y - first.y) / (last.t - first.t) : 0;
+    settle(e.type === "pointercancel" ? target(0) : target(velocity));
+  };
+  panel.addEventListener("pointerup", release);
+  panel.addEventListener("pointercancel", release);
+
+  // A tap, Enter or Space on the grip. A tap goes between collapsed and half;
+  // the keyboard also reaches full.
+  grabber.addEventListener("click", (e) => {
+    if (ignoreClick) return;
+    const next = snap === COLLAPSED ? HALF : e.detail === 0 && snap === HALF ? FULL : COLLAPSED;
+    settle(next);
+  });
+  panel.addEventListener("click", (e) => { if (ignoreClick) e.stopPropagation(); }, true);
+
+  panel.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && e.target !== input && snap !== COLLAPSED && phone.matches) settle(COLLAPSED);
+  });
+
+  // Focus that lands where the sheet hides its content opens it.
+  panel.addEventListener("focusin", (e) => {
+    if (!phone.matches || snap !== COLLAPSED || navigating() || e.target === grabber) return;
+    if (e.target.getBoundingClientRect().bottom > area.getBoundingClientRect().bottom) settle(HALF);
+  });
+
+  // Searching opens the sheet up, and ending it puts the sheet back.
+  new MutationObserver(() => {
+    if (!phone.matches) return;
+    if (area.classList.contains("is-searching")) {
+      if (before === null) before = snap;
+      settle(FULL);
+    } else if (before !== null) {
+      settle(before);
+      before = null;
+    }
+  }).observe(area, { attributes: true, attributeFilter: ["class"] });
+
+  // A route or place appearing in a collapsed sheet opens it to the card.
+  new MutationObserver(() => {
+    if (phone.matches && snap === COLLAPSED && !$route().hidden) settle(HALF);
+  }).observe($route(), { attributes: true, attributeFilter: ["hidden"] });
+
+  new MutationObserver(place).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+  new ResizeObserver(fit).observe(area);
+  new ResizeObserver(place).observe(panel);
+  phone.addEventListener("change", fit);
+  fit();
+}
+
+function $route() { return document.getElementById("route-panel"); }
+
+// How much of the map the sheet covers, for the padding of a move to fit a route in.
+// A tall sheet counts as half: the map is not fitted into a sliver.
+export function sheetCover(panel) {
+  const shown = Number(panel.dataset.shown);
+  if (!shown) return panel.offsetHeight;
+  return Math.min(shown, panel.parentElement.clientHeight * 0.5);
+}

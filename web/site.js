@@ -4,6 +4,9 @@
 // it changes.
 "use strict";
 
+// iOS Safari shows :active only when the page listens for a touch.
+document.addEventListener("touchstart", () => {}, { passive: true });
+
 const SITE_STRINGS = {
   en: {
     language: "Language", menu: "Menu", skip: "Skip to the content",

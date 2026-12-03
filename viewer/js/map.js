@@ -7,6 +7,7 @@ import { icon } from "./icons.js";
 import { SOURCE, setUpBasemap } from "./basemap.js";
 import { pinElement, setUpRouting } from "./route.js";
 import { setUpSearch } from "./search.js";
+import { setUpSheet, sheetCover } from "./sheet.js";
 import { createSwitch, inlineError } from "./ui.js";
 
 const POI_STATE_KEY = "varu.pois";
@@ -172,7 +173,7 @@ function startMap(mapInfo) {
     places.ready();
     status.tilesDone();
   });
-  setUpSheet();
+  setUpSheet({ area: $("map-area"), panel: $("panel"), lang });
 
   // Handy when poking at the map from the browser console.
   window.varuMap = map;
@@ -275,7 +276,7 @@ function setUpPois(map, geolocate) {
     const wide = window.matchMedia("(min-width: 600px)").matches;
     const panel = $("panel");
     map.fitBounds(bounds, {
-      padding: wide ? { top: 60, bottom: 60, right: 100, left: panel.offsetWidth + 76 } : { top: 80, left: 40, right: 40, bottom: panel.offsetHeight + 40 },
+      padding: wide ? { top: 60, bottom: 60, right: 100, left: panel.offsetWidth + 76 } : { top: 80, left: 40, right: 40, bottom: sheetCover(panel) + 40 },
       maxZoom: 15, duration: 400,
     });
   }
@@ -390,21 +391,6 @@ function disc(poi, size) {
   el.style.background = poiCss(poi);
   if (POI_ICONS[poi.id]) el.append(icon(POI_ICONS[poi.id]));
   return el;
-}
-
-// On a phone the sheet at the bottom pushes the map's attribution and the
-// route toast up with it.
-function setUpSheet() {
-  const area = $("map-area");
-  const panel = $("panel");
-  const phone = window.matchMedia("(max-width: 599px)");
-  const place = () => {
-    const height = phone.matches ? panel.offsetHeight : 0;
-    area.style.setProperty("--below", `${height}px`);
-    area.style.setProperty("--toast-bottom", `${height + 12}px`);
-  };
-  new ResizeObserver(place).observe(panel);
-  phone.addEventListener("change", place);
 }
 
 function setUpMore(count) {

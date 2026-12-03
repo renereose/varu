@@ -14,7 +14,7 @@ h1, h2, h3, p, ol, ul, dl, dd, figure { margin: 0; }
 h1, h2, h3 { font-family: var(--font-heading); font-weight: var(--weight-semibold); text-wrap: balance; }
 p { text-wrap: pretty; }
 a { color: var(--green-text); text-decoration: none; }
-a:hover { text-decoration: underline; }
+@media (hover: hover) { a:hover { text-decoration: underline; } }
 img { display: block; max-width: 100%; }
 [hidden] { display: none !important; }
 button { font: inherit; color: inherit; cursor: pointer; }
@@ -38,10 +38,10 @@ select { font: inherit; color: inherit; }
 }
 .btn:hover { text-decoration: none; }
 .btn-primary { background: var(--green-fill); color: var(--text-on-accent); }
-.btn-primary:hover { background: var(--green-fill-hover); }
+@media (hover: hover) { .btn-primary:hover { background: var(--green-fill-hover); } }
 .btn-primary:active { background: var(--green-fill-pressed); }
 .btn-secondary { background: var(--fill-control); color: var(--green-text); }
-.btn-secondary:hover { background: var(--skeleton-strong); }
+@media (hover: hover) { .btn-secondary:hover { background: var(--skeleton-strong); } }
 .btn:disabled { opacity: 0.4; cursor: default; }
 .btn-sm { min-height: 32px; padding: 0 14px; font-size: 13px; }
 .btn-lg { min-height: 56px; padding: 0 30px; font-size: 19px; }
@@ -59,7 +59,7 @@ select { font: inherit; color: inherit; }
 .brand-name { font-size: 17px; font-weight: var(--weight-semibold); letter-spacing: -0.3px; }
 .gnav-links { display: flex; flex-shrink: 0; align-items: center; gap: 36px; }
 .gnav-links a { display: inline-flex; white-space: nowrap; align-items: center; min-height: var(--target-min); color: var(--text-primary); opacity: 0.8; font-size: 13px; }
-.gnav-links a:hover { opacity: 1; text-decoration: none; }
+@media (hover: hover) { .gnav-links a:hover { opacity: 1; text-decoration: none; } }
 .gnav-end { display: flex; align-items: center; justify-content: flex-end; gap: 14px; min-width: 120px; }
 .langsel { position: relative; display: inline-flex; align-items: center; gap: 5px; min-height: var(--target-min); padding-inline: 4px; font-size: 13px; }
 .langsel .i { width: 14px; height: 14px; }
@@ -91,7 +91,7 @@ select { font: inherit; color: inherit; }
 .foot .wrap { display: flex; flex-direction: column; gap: 12px; }
 .foot-text { max-width: 860px; }
 .foot a { color: var(--text-secondary); text-decoration: underline; }
-.foot a:hover { color: var(--text-primary); }
+@media (hover: hover) { .foot a:hover { color: var(--text-primary); } }
 .foot hr { width: 100%; height: 1px; margin: 0; border: 0; background: var(--separator); }
 .foot-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 24px; }
 .foot-release { display: flex; align-items: center; min-height: var(--target-min); }
@@ -99,7 +99,7 @@ select { font: inherit; color: inherit; }
 .foot-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 0 20px; }
 .foot-langs { display: flex; flex-wrap: wrap; }
 .foot-langs button, .foot-langs a { display: inline-flex; align-items: center; min-height: var(--target-min); padding: 0 8px; border: 0; background: none; color: var(--text-secondary); font-size: 12px; text-decoration: none; }
-.foot-langs button:hover, .foot-langs a:hover { color: var(--text-primary); }
+@media (hover: hover) { .foot-langs button:hover, .foot-langs a:hover { color: var(--text-primary); } }
 .foot-langs button[aria-pressed="true"], .foot-langs a[aria-current] { color: var(--text-primary); font-weight: var(--weight-semibold); }
 .foot-theme { display: inline-flex; align-items: center; gap: 6px; min-height: var(--target-min); }
 .foot-theme select { min-height: 32px; padding: 0 6px; border: 1px solid var(--separator); border-radius: 8px; background: var(--surface-alt); font-size: 12px; color: var(--text-primary); }
@@ -109,6 +109,31 @@ select { font: inherit; color: inherit; }
   .foot { padding: 20px 0 28px; line-height: 17px; }
   .foot-row { flex-direction: column; align-items: flex-start; }
 }
+
+/* ---------- Touch ---------- */
+/* The site answers a finger the way the app does: a press shows at once, nothing
+   flashes grey, nothing selects or drags by accident. */
+
+* { -webkit-tap-highlight-color: transparent; }
+a, button, summary, label, input, select, textarea, [role="button"] { touch-action: manipulation; }
+.gnav, .foot-langs, button, .btn, .menu-btn, .row, .linkrow, .back, .chip { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+img, svg { -webkit-user-drag: none; }
+
+:where(a[href], button, summary, [role="button"]):active { opacity: 0.55; }
+.btn { transition: transform 200ms ease-out, background-color 200ms ease-out, opacity 200ms ease-out; }
+.btn:active { opacity: 1; transform: scale(0.97); transition-duration: 100ms; }
+.btn-secondary:active { background: color-mix(in srgb, var(--fill-control), var(--text-secondary) 16%); }
+.gnav-links a:active { opacity: 0.55; }
+.gnav-links.open a:active { opacity: 1; background: var(--fill-control); transition-duration: 0s; }
+
+/* Going from page to page fades; the top bar stays where it is. */
+@view-transition { navigation: auto; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 150ms; }
+.gnav { view-transition-name: gnav; }
+::view-transition-group(gnav) { animation-duration: 0s; }
+::view-transition-old(gnav) { display: none; }
+::view-transition-new(gnav) { animation: none; }
+@media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }

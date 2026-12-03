@@ -59,7 +59,8 @@ main { min-height: max(900px, 85dvh); }
 .row.lead { padding-left: 14px; }
 .row:hover { text-decoration: none; }
 button.row, a.row, label.row { cursor: pointer; }
-button.row:active, a.row:active, label.row:active { background: var(--fill-control); }
+button.row:active, a.row:active, label.row:active { opacity: 1; background: var(--fill-control); transition-duration: 0s; }
+.row { transition: background-color 200ms ease-out; }
 .row:has(:focus-visible), button.row:focus-visible, a.row:focus-visible { outline: var(--focus-width) solid var(--focus-color); outline-offset: -2px; border-radius: var(--radius-list); }
 .row :focus-visible { outline: none; }
 .slot { display: grid; place-items: center; flex: none; width: 30px; align-self: center; margin-right: 12px; }

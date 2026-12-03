@@ -40,10 +40,15 @@ function pickRow(title, action, props = {}) {
 
 // ---------- Language ----------
 
+// A language in its own name, capitalised as a menu shows it: "eesti" -> "Eesti".
+const ownName = (code) => {
+  const name = new Intl.DisplayNames([code], { type: "language" }).of(code);
+  return name.charAt(0).toLocaleUpperCase(code) + name.slice(1);
+};
 const offered = availableLanguages(manifest);
 $("set-language").hidden = offered.length < 2;
 $("language-list").replaceChildren(...offered.map((code) => {
-  const item = pickRow(new Intl.DisplayNames([code], { type: "language" }).of(code), () => {
+  const item = pickRow(ownName(code), () => {
     if (code === lang) return;
     setLanguage(code);
     location.reload();

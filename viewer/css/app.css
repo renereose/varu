@@ -413,7 +413,8 @@ body:not(.has-local-bar) .gnav { border-bottom: 1px solid var(--separator); }
   white-space: nowrap;
   transition: opacity var(--duration-fast) var(--ease);
 }
-.gnav-links a:hover, .gnav-links a[aria-current="page"] { opacity: 1; }
+.gnav-links a[aria-current="page"] { opacity: 1; }
+@media (hover: hover) { .gnav-links a:hover { opacity: 1; } }
 .gnav-links a[aria-current="page"] { font-weight: var(--weight-semibold); }
 .gnav-links a[hidden] { display: none; }
 @media (min-width: 1024px) { .gnav-links { gap: var(--space-8); } }
@@ -498,7 +499,7 @@ body:not(.has-local-bar) .foot-badge { display: inline-flex; }
 /* Varu online: the country beside "Varu" is a switch to the others (shell.js). */
 .brand-group { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .live-country { position: relative; display: flex; align-items: center; padding-left: 10px; border-left: 1px solid var(--separator); color: var(--text-secondary); }
-.live-country:hover { color: var(--text-primary); }
+@media (hover: hover) { .live-country:hover { color: var(--text-primary); } }
 .live-country select {
   appearance: none; -webkit-appearance: none; min-height: var(--target-min); border: 0; border-radius: 6px; background: none; color: inherit;
   font: inherit; font-size: var(--size-small); line-height: 18px; padding: 2px 20px 2px 0; cursor: pointer;
@@ -615,3 +616,68 @@ body:not(.has-local-bar) .foot-badge { display: inline-flex; }
   .foot-bottom { flex-direction: column; align-items: flex-start; gap: 10px; }
   .foot-controls { order: -1; }
 }
+
+/* ---------- Touch ---------- */
+/* On a phone the pages should answer a finger the way an app does: a press
+   shows at once, nothing flashes grey, nothing selects or drags by accident. */
+
+* { -webkit-tap-highlight-color: transparent; }
+html { overscroll-behavior-y: none; }
+a, button, summary, label, input, select, textarea, [role="button"] { touch-action: manipulation; }
+/* Chrome and controls are not text to select; the words of a page still are. */
+.gnav, .tabbar, button, .btn, .map-chip, .seg, .icon-btn, a.tile, .il-row, .call112, .keep-tile, .print-card, .sheet-grabber, summary {
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+}
+img, svg { -webkit-user-drag: none; }
+.gnav img, .tabbar img, a.tile img, .logo, .gnav svg, .tabbar svg, button svg { -webkit-touch-callout: none; }
+.map-body, .search-results, .layer-chips, .hits, .topic-list { -webkit-overflow-scrolling: touch; }
+
+/* Anything tappable dims while the finger is on it. */
+:where(a[href], button, summary, [role="button"]):active { opacity: 0.55; }
+.foot-langs button:active { opacity: 0.55; }
+
+/* Rows and list items fill, as an inset list does on iOS: at once, and fading out on release. */
+.il-row, .also-row, .search-results button, .situation-list a, .r-row, .keep-tile, .print-card, .sit-link, .share-link, .choice, .layer-row { transition: background-color 200ms ease-out; }
+.il-row:active, .also-row:active, .search-results button:active, .situation-list a:not([aria-current]):active, .r-row:not([aria-pressed="true"]):active,
+.keep-tile:active, .print-card:active, .sit-link:active, .share-link:active, .choice:active {
+  opacity: 1;
+  background: var(--fill-control);
+  transition-duration: 0s;
+}
+
+/* Buttons, pills, chips and tiles go a little darker and a little smaller, quickly in and slowly out. */
+.btn, .call112, .call-tile, .map-chip, .seg button, a.tile, .scope-btn, .add-contact, .dot-btn { transition: transform 200ms ease-out, background-color 200ms ease-out, opacity 200ms ease-out; }
+.btn:active, .call112:active, .call-tile:active, .map-chip:active, .seg button:active, a.tile:active, .scope-btn:active, .add-contact:active, .dot-btn:active {
+  opacity: 1;
+  transform: scale(0.97);
+  transition-duration: 100ms;
+}
+.btn:not(.btn-primary):active, .map-chip:active, .seg button:not([aria-pressed="true"]):active, .scope-btn:not([aria-pressed="true"]):active {
+  background: color-mix(in srgb, var(--fill-control), var(--text-secondary) 16%);
+}
+a.tile:active { background: color-mix(in srgb, var(--fill-tile), var(--text-secondary) 10%); }
+
+/* The tab bar: the icon shrinks a touch and the label dims. */
+.tabbar a .i { transition: transform 200ms ease-out; }
+.tabbar a:active { opacity: 0.6; transition-duration: 100ms; }
+.tabbar a:active .i { transform: scale(0.88); transition-duration: 100ms; }
+.sheet-grabber:active { opacity: 1; background: var(--text-secondary); }
+/* A switch's thumb stretches under the finger. */
+.sw:active { opacity: 1; }
+.sw:active::after { width: calc(var(--switch-thumb-size) + 5px); }
+.sw[aria-checked="true"]:active::after { translate: calc(var(--switch-width) - var(--switch-thumb-size) - 2 * var(--switch-inset) - 5px) 0; }
+
+/* A press that scales is left out for those who ask for less motion. */
+@media (prefers-reduced-motion: reduce) {
+  .btn:active, .call112:active, .call-tile:active, .map-chip:active, .seg button:active, a.tile:active, .tabbar a:active .i, .scope-btn:active, .add-contact:active, .dot-btn:active { transform: none; }
+}
+
+/* Going from page to page fades instead of flashing white; the bars stay where they are. */
+@view-transition { navigation: auto; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 150ms; }
+.gnav { view-transition-name: gnav; }
+.tabbar { view-transition-name: tabbar; }
+::view-transition-group(gnav), ::view-transition-group(tabbar) { animation-duration: 0s; }
+::view-transition-old(gnav), ::view-transition-old(tabbar) { display: none; }
+::view-transition-new(gnav), ::view-transition-new(tabbar) { animation: none; }
+@media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }

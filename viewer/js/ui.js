@@ -3,6 +3,12 @@
 
 import { icon } from "./icons.js";
 
+// A short tick under the finger on Android, for the moments that matter: a
+// sheet settling, a switch, starting navigation. Nothing for reduced motion.
+export function tick() {
+  if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) navigator.vibrate?.(10);
+}
+
 function el(tag, props = {}, ...children) {
   const node = Object.assign(document.createElement(tag), props);
   node.append(...children);
@@ -33,6 +39,7 @@ export function createSwitch({ label, checked = false, onChange = () => {} }) {
   sw.addEventListener("click", async () => {
     if (sw.getAttribute("aria-disabled") === "true" || sw.hasAttribute("aria-busy")) return;
     const next = sw.getAttribute("aria-checked") !== "true";
+    tick();
     set(next);
     setBusy(sw, true);
     try {
