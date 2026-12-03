@@ -588,6 +588,23 @@
   background-color: var(--green-text);
 }
 .maplibregl-ctrl-geolocate-active { background: var(--green-tint) !important; }
+/* Finding you: a ring pings out from the button instead of the arrow spinning. */
+/* MapLibre's own stylesheet loads after this one, so its spin needs overruling. */
+.maplibregl-ctrl-group .maplibregl-ctrl-geolocate-waiting .maplibregl-ctrl-icon { animation: none !important; }
+.maplibregl-ctrl-group:has(.maplibregl-ctrl-geolocate) { position: relative; overflow: visible; }
+.maplibregl-ctrl-group:has(.maplibregl-ctrl-geolocate-waiting)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 2px solid var(--green-text);
+  border-radius: 50%;
+  pointer-events: none;
+  animation: locate-ping 1.4s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+@keyframes locate-ping { from { transform: scale(1); opacity: 0.8; } to { transform: scale(1.8); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .maplibregl-ctrl-group:has(.maplibregl-ctrl-geolocate-waiting)::after { animation: none; transform: scale(1.25); opacity: 0.5; }
+}
 .maplibregl-ctrl-group button:disabled .maplibregl-ctrl-icon { opacity: 0.35; }
 .maplibregl-ctrl-group:has(.maplibregl-ctrl-geolocate), .maplibregl-ctrl-group.search-ctrl { border-radius: 50%; }
 .search-ctrl[hidden] { display: none; }
