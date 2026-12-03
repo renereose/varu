@@ -217,7 +217,7 @@ var unaccent = func() map[rune]rune {
 // lies, and at least one must be in the name. Areas come first, then
 // streets, then addresses; within each, the most words found in the name,
 // the fewest typed only in part, names that start with the first word,
-// and then distance to near divided by size.
+// and then distance to near, for areas divided by size.
 //
 // A scan of every entry, 20-60 ms for Estonia's 776,000 on a laptop.
 // A sorted word index if a bigger region makes it slow.
@@ -289,13 +289,17 @@ func (ix *placeIndex) search(q string, near *[2]float64) []placeResult {
 		if strings.HasPrefix(name, words[0]) {
 			score[3] = 0
 		}
-		// Bigger and nearer first: Tartu linn before Tartu vald, and of two
-		// villages of one name, the nearer.
+		// Areas, bigger and nearer first: Tartu linn before Tartu vald, and of
+		// two villages of one name, the nearer. Streets and addresses by
+		// distance alone: a long street far away is not nearer than a short one here.
 		score[4] = -float64(e.addresses)
 		if near != nil {
 			dx := (float64(e.lon) - near[0]) * math.Cos(near[1]*math.Pi/180)
 			dy := float64(e.lat) - near[1]
-			score[4] = (dx*dx + dy*dy) / float64(e.addresses)
+			score[4] = dx*dx + dy*dy
+			if e.kind == 'p' {
+				score[4] /= float64(e.addresses)
+			}
 		}
 		if len(best) == placeLimit && !less(score, best[placeLimit-1].score) {
 			continue
