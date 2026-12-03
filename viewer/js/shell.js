@@ -67,10 +67,13 @@ function initLocalBar(manifest, lang, status) {
   for (const el of document.querySelectorAll(".local-status")) el.textContent = text;
 }
 
+// The photos ship with the app, so their credit does too.
+const PHOTO_CREDIT = "Photos: Masood Aslami, Linus Belanger and SanDisk on Unsplash.";
+
 function initFooter(manifest, lang, status) {
   const list = document.getElementById("attribution");
   if (list) {
-    list.replaceChildren(...(manifest.attribution ?? []).map((line) =>
+    list.replaceChildren(...[...(manifest.attribution ?? []), PHOTO_CREDIT].map((line) =>
       Object.assign(document.createElement("li"), { textContent: line })));
   }
   const version = document.getElementById("version");
