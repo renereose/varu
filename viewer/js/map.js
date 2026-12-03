@@ -4,15 +4,13 @@ import {
 } from "./common.js";
 import { initShell } from "./shell.js";
 import { icon } from "./icons.js";
-import { layersFor } from "./mapstyle.js";
+import { SOURCE, setUpBasemap } from "./basemap.js";
 import { pinElement, setUpRouting } from "./route.js";
 import { setUpSearch } from "./search.js";
 import { createSwitch, inlineError } from "./ui.js";
 
-const SOURCE = "basemap";
 const POI_STATE_KEY = "varu.pois";
 const LABEL_FONT = ["Noto Sans Medium"];
-const OVERVIEW_ZOOM = 12; // matches overviewZoom in installer/pmtiles.go
 // Each layer's icon, by its id in the region file.
 const POI_ICONS = {
   shelter: "shield", "shelter-osm": "shield", "shelter-helsinki": "shield", hospital: "hospital", pharmacy: "pill", water: "droplet", spring: "droplets",
@@ -94,9 +92,7 @@ if (!manifest.map?.file) {
 }
 
 function startMap(mapInfo) {
-  // `pmtiles` is a global from vendor/pmtiles.js, loaded by map.html.
-  const protocol = new globalThis.pmtiles.Protocol();
-  maplibregl.addProtocol("pmtiles", protocol.tile);
+  const buildStyle = setUpBasemap(maplibregl, { manifest, mapInfo, lang, base });
   // MapLibre loads GeoJSON in its own worker, whose requests WebKit sends
   // past the web app's service worker. "page://" has the page fetch it.
   maplibregl.addProtocol("page", async ({ url }, abort) => {
@@ -104,57 +100,6 @@ function startMap(mapInfo) {
     if (!res.ok) throw new Error(`${res.status} for ${url}`);
     return { data: await res.json() };
   });
-
-  const sources = {
-    [SOURCE]: {
-      type: "vector",
-      url: `pmtiles://${base}${mapInfo.file}`,
-      attribution: "© OpenStreetMap contributors · Protomaps",
-    },
-  };
-
-  // The basemap in light or dark: its colours are the design's, not an invert.
-  function buildStyle(dark) {
-    let layers = layersFor(SOURCE, dark, { lang });
-
-    // Several countries' maps, a file each (the web app keeps them so): a
-    // source each, the others drawn first and the home country's (file) over
-    // them, so its tiles win where the countries' areas overlap. All the
-    // labels come above all the maps, the home country's placed first.
-    const others = (mapInfo.files ?? []).filter((file) => file !== mapInfo.file);
-    if (others.length) {
-      const stacks = [...others.map((file, i) => {
-        const source = `${SOURCE}-${i + 1}`;
-        sources[source] = { type: "vector", url: `pmtiles://${base}${file}` };
-        return source;
-      }), SOURCE];
-      const named = (source, list) => (source === SOURCE ? list : list.map((layer) => ({ ...layer, id: `${source}-${layer.id}` })));
-      const ground = stacks.flatMap((source) => named(source, layersFor(source, dark)))
-        .filter((layer) => layer.type !== "background");
-      const labels = stacks.flatMap((source) => named(source, layersFor(source, dark, { lang, labelsOnly: true })));
-      layers = [...layers.filter((layer) => layer.type === "background"), ...ground, ...labels];
-    }
-
-    // A map cut around home has street detail only near home; elsewhere it
-    // stops at OVERVIEW_ZOOM. Draw that overview, stretched, underneath, so
-    // zooming in outside the radius shows roads instead of a blank map.
-    if (Number.isFinite(manifest.home?.radius_km)) {
-      sources.overview = { type: "vector", tiles: [`pmtiles://${base}${mapInfo.file}/{z}/{x}/{y}`], maxzoom: OVERVIEW_ZOOM };
-      const overview = layersFor("overview", dark, { lang })
-        .filter((layer) => layer.type !== "symbol" && layer.type !== "background")
-        .map((layer) => ({ ...layer, id: `overview-${layer.id}`, minzoom: OVERVIEW_ZOOM + 1 }));
-      const background = layers.filter((layer) => layer.type === "background");
-      layers = [...background, ...overview, ...layers.filter((layer) => layer.type !== "background")];
-    }
-
-    return {
-      version: 8,
-      glyphs: `${base}assets/fonts/{fontstack}/{range}.pbf`,
-      sprite: `${base}assets/sprites/v4/${dark ? "dark" : "light"}`,
-      sources,
-      layers,
-    };
-  }
 
   const map = new maplibregl.Map({
     container: "map",

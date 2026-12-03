@@ -17,9 +17,8 @@ export async function initShell(manifest, lang, status) {
   for (const el of document.querySelectorAll(".region, .local-title, #foot-region")) el.textContent = regionName;
 
   const offered = availableLanguages(manifest);
-  // The nav shows codes (EN), the footer the names (English).
-  const languages = (group, globe, label) => group?.replaceChildren(...(offered.length < 2 ? [] : [
-    ...(globe ? [icon("globe")] : []),
+  // The footer shows the language names; Settings lists them too.
+  const languages = (group, label) => group?.replaceChildren(...(offered.length < 2 ? [] : [
     ...offered.map((code) => {
       const button = Object.assign(document.createElement("button"), { type: "button", textContent: label(code) });
       button.lang = code;
@@ -30,9 +29,8 @@ export async function initShell(manifest, lang, status) {
       });
       return button;
     })]));
-  languages(document.getElementById("langs"), true, (code) => code);
   const footLangs = document.getElementById("foot-langs");
-  languages(footLangs, false, (code) => new Intl.DisplayNames([code], { type: "language" }).of(code));
+  languages(footLangs, (code) => new Intl.DisplayNames([code], { type: "language" }).of(code));
   if (footLangs) footLangs.hidden = offered.length < 2;
 
   // Browser (the web app, Varu online) and Android: sharing is the desktop app's and a drive's.
@@ -51,7 +49,7 @@ export async function initShell(manifest, lang, status) {
   return status;
 }
 
-function formatDate(lang, value, month) {
+export function formatDate(lang, value, month) {
   const d = new Date(value);
   // Day before month in English too, as in Estonia.
   return Number.isNaN(d.getTime()) ? "" : d.toLocaleDateString(lang === "en" ? "en-GB" : lang, { day: "numeric", month, year: "numeric" });
@@ -126,11 +124,13 @@ async function liveCountries(lang, web) {
   group.append(brand, wrap);
 }
 
-// Appearance: System, Light or Dark, one button that goes round, in the nav
-// and the footer. A "varu-theme" event tells the page when it changed.
+// Appearance: System, Light or Dark. The footer has one button that goes
+// round; Settings has a button for each. A "varu-theme" event tells the page
+// when it changed.
 function initTheme(lang) {
   const root = document.documentElement;
   const buttons = document.querySelectorAll("[data-theme-cycle]");
+  const choices = document.querySelectorAll("[data-theme-set]");
   const show = () => {
     const chosen = root.dataset.theme ?? "system";
     const label = `${t(lang, "appearance")}: ${t(lang, `appearance_${chosen}`)}`;
@@ -139,6 +139,7 @@ function initTheme(lang) {
       const name = button.querySelector("[data-theme-name]");
       if (name) name.textContent = t(lang, `appearance_${chosen}`);
     }
+    for (const button of choices) button.setAttribute("aria-pressed", String(button.dataset.themeSet === chosen));
     window.VaruAndroid?.bars?.(isDark()); // the phone's own bars match
   };
   const choose = (theme) => {
@@ -151,6 +152,7 @@ function initTheme(lang) {
   for (const button of buttons) {
     button.addEventListener("click", () => choose(THEMES[(THEMES.indexOf(root.dataset.theme ?? "system") + 1) % THEMES.length]));
   }
+  for (const button of choices) button.addEventListener("click", () => choose(button.dataset.themeSet));
   window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
     if (pref("theme") !== "light" && pref("theme") !== "dark") document.dispatchEvent(new Event("varu-theme"));
     show();

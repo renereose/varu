@@ -1,0 +1,62 @@
+/* Settings (settings.html): one column of inset lists. Values come from
+   tokens.css. */
+
+.settings-page { --title-size: 56px; }
+:where(.settings-page main) { padding-block: 56px var(--gap-section); }
+.set-body { max-width: 680px; display: flex; flex-direction: column; gap: 40px; }
+.set-title { font-size: var(--title-size); line-height: 1.05; letter-spacing: -1.6px; }
+.set-group { display: flex; flex-direction: column; gap: var(--space-2); }
+.set-group[hidden] { display: none; }
+.set-group .label { padding-left: var(--space-4); }
+.set-note { margin: var(--space-3) var(--space-4) 0; font-size: var(--size-caption); line-height: var(--line-caption); color: var(--text-secondary); }
+
+/* The rows sit in list items here, so the separator is drawn on the item. */
+.set-body .inset-list li + li .il-body { border-top: 1px solid var(--separator-list); }
+
+/* Rows that are buttons look like the link rows. The ring is drawn inside,
+   since the list clips what is outside it. */
+button.il-row { width: 100%; border: 0; background: none; font: inherit; text-align: left; cursor: pointer; }
+button.il-row:active { background: var(--fill-control); }
+.set-body .il-row { transition: background-color var(--duration-fast) var(--ease); }
+.set-body .il-row:focus-visible { outline-offset: -2px; }
+
+/* Languages show their own names; the chosen one has a check. */
+.set-lang .il-body { padding-left: 0; }
+.set-lang strong { text-transform: capitalize; }
+.set-check { width: 18px; height: 18px; flex: none; color: var(--green-text); visibility: hidden; }
+.set-lang[aria-pressed="true"] .set-check { visibility: visible; }
+.set-lang[aria-pressed="true"] strong { font-weight: var(--weight-semibold); }
+
+/* Appearance: a segmented control, as the country switch in the guide. */
+.set-segment { display: flex; padding: 2px; border-radius: 9px; background: var(--fill-control); }
+.set-segment button {
+  flex: 1;
+  min-height: var(--target-min);
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: 7px;
+  background: none;
+  color: var(--text-primary);
+  font: inherit;
+  font-size: var(--size-caption);
+  font-weight: var(--weight-medium);
+  cursor: pointer;
+}
+.set-segment button[aria-pressed="true"] { background: var(--control-selected); box-shadow: var(--shadow-segment); font-weight: var(--weight-semibold); }
+.set-segment button:first-child { flex: 1.5; }
+.set-segment button:focus-visible { outline-offset: -2px; }
+
+/* The storage row: the warning, then the button under it. */
+.set-keep { flex-wrap: wrap; }
+.set-keep .il-text { flex: 1 1 100%; }
+.set-keep .btn { flex: none; }
+.set-keep .btn[hidden] { display: none; }
+
+@media (max-width: 1023px) { :where(.settings-page main) { padding-block: 40px var(--gap-section); } }
+@media (max-width: 599px) {
+  .settings-page { --title-size: 34px; }
+  :where(.settings-page main) { padding-block: 8px 32px; }
+  .set-body { gap: 32px; }
+  .set-title { letter-spacing: -0.8px; margin-bottom: var(--space-1); }
+}
+@media (prefers-reduced-motion: reduce) { .set-body .il-row { transition: none; } }

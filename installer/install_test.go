@@ -419,6 +419,30 @@ func TestAPIGuards(t *testing.T) {
 	}
 }
 
+// The page's stylesheet fetches its fonts without a token, from this
+// machine only.
+func TestFontsServed(t *testing.T) {
+	app := &App{Token: "secret", index: &Index{Schema: 1}}
+	h := app.Handler("127.0.0.1:8470")
+	for _, c := range []struct {
+		host, path string
+		want       int
+	}{
+		{"127.0.0.1:8470", "/fonts/Inter.woff2", 200},
+		{"127.0.0.1:8470", "/fonts/InterTight-SemiBold.woff2", 200},
+		{"127.0.0.1:8470", "/fonts/missing.woff2", 404},
+		{"evil.example:8470", "/fonts/Inter.woff2", 403},
+	} {
+		req := httptest.NewRequest("GET", c.path, nil)
+		req.Host = c.host
+		rec := httptest.NewRecorder()
+		h.ServeHTTP(rec, req)
+		if rec.Code != c.want {
+			t.Errorf("%s %s: %d, want %d", c.host, c.path, rec.Code, c.want)
+		}
+	}
+}
+
 // A failed road data download must not leave the viewer offering
 // directions, nor a failed address download a search box.
 func TestManifestDropsMissingRouting(t *testing.T) {
