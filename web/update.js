@@ -99,6 +99,8 @@
         + "color:var(--text-primary,#1d1d1f);border-radius:var(--radius-card,20px);box-shadow:var(--shadow-floating,0 10px 30px #00000024);"
         + "font:600 15px/1.3 var(--font-body,system-ui,-apple-system,sans-serif);pointer-events:none;transition:opacity .3s,translate .3s;translate:-50% 0}"
         + "#varu-engine.gone{opacity:0;translate:-50% -8px}"
+        // A search on the page shows the same progress in its own row: one loader at a time.
+        + "body:has(.search-wait) #varu-engine{opacity:0;visibility:hidden}"
         + "#varu-engine p{display:flex;align-items:center;gap:10px;margin:0 0 10px}"
         + "#varu-engine p span{margin-left:auto;font-variant-numeric:tabular-nums;color:var(--text-secondary,#6e6e73)}"
         + "#varu-engine b{flex:none;width:16px;height:16px;border-radius:50%;border:2px solid var(--fill-control,#e8e8ed);border-top-color:var(--green-fill,#0a6b50);animation:varu-spin .8s linear infinite}"
