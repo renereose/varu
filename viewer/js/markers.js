@@ -15,6 +15,9 @@ const RING = 2;
 const ROOM = 8; // around the ring, for the shadow
 const SCALE = 2; // the image is drawn at twice the size, for sharp screens
 
+// Labels within this many degrees (about 2 m) of the picked place are its own.
+const SAME_SPOT = 2e-5;
+
 const cssValue = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 const names = (poi) => ({
   source: `poi-${poi.id}`, circle: `poi-${poi.id}-circle`, disc: `poi-${poi.id}-disc`, label: `poi-${poi.id}-label`, image: `poi-${poi.id}`,
@@ -63,6 +66,15 @@ export function setUpMarkers(map, { lang, onPick }) {
   const adding = new Set();
   let ready = false; // the basemap's style is loaded, so layers can be added
   let generation = 0; // a new style drops everything; a slow draw for the old one gives up
+  let picked = null; // { name, lngLat }: the place a pin stands on, which names itself
+
+  // Every label but the picked place's own.
+  function labelFilter() {
+    if (!picked) return null;
+    const [x, y] = picked.lngLat;
+    const spot = { type: "Polygon", coordinates: [[[x - SAME_SPOT, y - SAME_SPOT], [x + SAME_SPOT, y - SAME_SPOT], [x + SAME_SPOT, y + SAME_SPOT], [x - SAME_SPOT, y + SAME_SPOT], [x - SAME_SPOT, y - SAME_SPOT]]] };
+    return ["any", ["!=", ["get", "name"], picked.name], ["!", ["within", spot]]];
+  }
 
   async function add(poi) {
     const own = names(poi);
@@ -120,6 +132,7 @@ export function setUpMarkers(map, { lang, onPick }) {
         "text-halo-color": dark ? "#000000b3" : "#ffffffe6",
         "text-halo-width": 1.5,
       },
+      ...(picked && { filter: labelFilter() }),
     });
   }
 
@@ -151,6 +164,15 @@ export function setUpMarkers(map, { lang, onPick }) {
   map.on("mousemove", (event) => { map.getCanvas().style.cursor = hit(event.point) ? "pointer" : ""; });
 
   return {
+    // A pin with the place's name stands on `lngLat`: its layer does not name it again. No name gives the label back.
+    namedByPin(name, lngLat) {
+      picked = name && lngLat ? { name, lngLat } : null;
+      for (const { poi } of want.values()) {
+        const id = names(poi).label;
+        if (map.getLayer(id)) map.setFilter(id, labelFilter());
+      }
+    },
+
     setVisible(poi, on) {
       want.set(poi.id, { poi, on });
       if (!ready) return; // styleLoaded() draws the ones that are on

@@ -59,7 +59,7 @@ function pickedPin(kind, name) {
 /** Returns { buttons(lngLat, done, name), select(place, about), nearest(places, about) }, or null without road data.
  *  `about` is { id, label, type, color, icon, count, all() }: the layer the place comes from.
  */
-export function setUpRouting(map, { manifest, lang, geolocate }) {
+export function setUpRouting(map, { manifest, lang, geolocate, markers }) {
   if (!manifest.routing?.file) return null;
 
   const panel = $("route-panel");
@@ -96,11 +96,15 @@ export function setUpRouting(map, { manifest, lang, geolocate }) {
   const unmarkDest = () => {
     pinMarker?.remove();
     pinMarker = null;
+    markers.namedByPin(null);
     haloMarker.remove();
   };
   const markDest = () => {
     unmarkDest();
-    if (about?.icon) pinMarker = new maplibregl.Marker({ element: pickedPin(about, destName), anchor: "bottom" }).setLngLat(dest).addTo(map);
+    if (about?.icon) {
+      pinMarker = new maplibregl.Marker({ element: pickedPin(about, destName), anchor: "bottom" }).setLngLat(dest).addTo(map);
+      markers.namedByPin(destName, dest);
+    }
     else haloMarker.setLngLat(dest).addTo(map);
   };
   let opener = null; // what had the focus before the card, to give it back
