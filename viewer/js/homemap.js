@@ -4,8 +4,9 @@
 
 import { isDark } from "./common.js";
 
-const CITY_ZOOM = 14;
-const CLUSTER_M = 1500; // the picture opens where the most shelters are within this of each other
+const CITY_ZOOM = 12;
+// The picture opens on the country's capital, a place everyone knows.
+const CAPITALS = { ee: [24.7536, 59.437], lv: [24.1052, 56.9496], lt: [25.2797, 54.6872], fi: [24.9384, 60.1699] };
 const FIT_TOP = 48; // clear space above the points
 const FIT_SIDE = 32;
 const FIT_GAP = 24; // clear space between the points and the card
@@ -28,30 +29,17 @@ function loadStyle(href) {
   });
 }
 
-// The shelter with the most other shelters near it, so the picture opens on several of them.
-function busiest(features) {
-  const points = features.filter((f) => f.geometry?.type === "Point").map((f) => f.geometry.coordinates);
-  let best = null;
-  let most = -1;
-  for (const [x, y] of points) {
-    const k = Math.cos((y * Math.PI) / 180);
-    // Flat-earth distance, fine within a city.
-    const near = points.filter(([lon, lat]) => Math.hypot((lon - x) * k, lat - y) * 111320 <= CLUSTER_M).length;
-    if (near > most) { most = near; best = [x, y]; }
-  }
-  return best;
-}
-
 /** Starts the map in `canvas` once the browser is idle, inside `frame` (the picture's box) and
  *  clear of `card`. Returns { shelters(features), trip({ from, to, line }) }, which can be called
  *  at any time: the map draws what it has been given when it is ready. */
 export function startHomeMap({ frame, canvas, card, manifest, lang }) {
   const mapInfo = manifest.map;
   const bounds = mapInfo?.bounds;
-  const center = mapInfo?.center ?? (bounds && [(bounds[0] + bounds[2]) / 2, (bounds[1] + bounds[3]) / 2]);
+  const center = CAPITALS[manifest.region] ?? mapInfo?.center ?? (bounds && [(bounds[0] + bounds[2]) / 2, (bounds[1] + bounds[3]) / 2]);
+  // Someone outside the country's map (Varu online opened from abroad) sees its capital, not a trip across blank tiles.
+  const inside = ([lon, lat]) => !bounds || (lon >= bounds[0] && lon <= bounds[2] && lat >= bounds[1] && lat <= bounds[3]);
   let places = empty;
   let route = null; // { from, to, line }
-  let at = center; // where the picture opens: the country's centre, then the busiest spot for shelters
   let draw = () => {};
   let place = () => {};
   if (!mapInfo?.file || !center) return { shelters() {}, trip() {} };
@@ -71,7 +59,7 @@ export function startHomeMap({ frame, canvas, card, manifest, lang }) {
     const map = new maplibregl.Map({
       container: canvas,
       style: buildStyle(isDark()),
-      center: at,
+      center,
       zoom: CITY_ZOOM,
       padding: clearOfCard(0, 0, 0),
       maxZoom: 19,
@@ -93,6 +81,8 @@ export function startHomeMap({ frame, canvas, card, manifest, lang }) {
       map.addSource("trip", { type: "geojson", data: route?.line ? { type: "Feature", geometry: route.line } : empty });
       // Under the basemap's labels, so street names stay readable.
       const beforeId = map.getStyle().layers.find((layer) => layer.type === "symbol")?.id;
+      // The shelters over the streets' names but under the towns' and districts', so the capital stays named.
+      const placeNames = map.getStyle().layers.find((layer) => layer.type === "symbol" && /(^|-)places_/.test(layer.id))?.id;
       map.addLayer({
         id: "trip-line", type: "line", source: "trip",
         layout: { "line-join": "round", "line-cap": "round" },
@@ -110,7 +100,7 @@ export function startHomeMap({ frame, canvas, card, manifest, lang }) {
           "circle-stroke-color": dark ? "#f5f5f7" : "#ffffff",
           "circle-stroke-width": ["interpolate", ["linear"], ["zoom"], 5, 0.5, 12, 1.5],
         },
-      });
+      }, placeNames);
       if (!route) return;
       const here = Object.assign(document.createElement("div"), { className: "hero-here" });
       const pin = Object.assign(document.createElement("div"), { className: "hero-pin", innerHTML: PIN });
@@ -132,7 +122,7 @@ export function startHomeMap({ frame, canvas, card, manifest, lang }) {
     }
     // Both ends of the trip in view, or the opening spot in the middle of what the card leaves.
     place = (animate) => {
-      if (!route) return map.jumpTo({ center: at, zoom: CITY_ZOOM, padding: clearOfCard(0, 0, 0) });
+      if (!route) return map.jumpTo({ center, zoom: CITY_ZOOM, padding: clearOfCard(0, 0, 0) });
       const padding = clearOfCard(FIT_TOP, FIT_SIDE, FIT_GAP);
       // A padding left on the map from the opening view would be counted twice by the fit.
       map.setPadding({ top: 0, right: 0, bottom: 0, left: 0 });
@@ -184,12 +174,10 @@ export function startHomeMap({ frame, canvas, card, manifest, lang }) {
   return {
     shelters(features) {
       places = { type: "FeatureCollection", features };
-      at = busiest(features) ?? center;
-      if (!route) place(false);
       draw(false);
     },
     trip(next) {
-      route = next;
+      route = inside(next.from) ? next : null;
       draw(true);
     },
   };
