@@ -132,7 +132,7 @@ function startMap(mapInfo) {
   const places = setUpPois(map, geolocate, markers, layersButton, (fn) => { picked = fn; });
   setUpSearch(map, { manifest, lang, base, routing: () => routing, geolocate });
   map.on("load", () => {
-    routing = setUpRouting(map, { manifest, lang, geolocate });
+    routing = setUpRouting(map, { manifest, lang, geolocate, markers });
     places.ready();
     status.tilesDone();
   });

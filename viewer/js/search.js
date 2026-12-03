@@ -141,9 +141,14 @@ export function setUpSearch(map, { manifest, lang, base, routing, geolocate }) {
       const res = await fetch(`api/places?q=${encodeURIComponent(q)}&near=${c.lat.toFixed(5)},${c.lng.toFixed(5)}`,
         { signal: request.signal }).finally(stopEngine);
       const found = (res.ok ? await res.json() : []).map((r) => ({ ...r, lngLat: [r.lon, r.lat] }));
-      // Towns first, then the drive's own places, then streets and addresses.
+      // Towns first, then the drive's own places among the streets and addresses by distance.
       const areas = found.filter((r) => r.kind === "area");
-      show([...areas, ...local, ...found.filter((r) => r.kind !== "area")].slice(0, LIMIT));
+      const rest = found.filter((r) => r.kind !== "area");
+      for (const p of [...local].sort((a, b) => away(a) - away(b))) {
+        const at = rest.findIndex((r) => away(r) > away(p));
+        rest.splice(at < 0 ? rest.length : at, 0, p);
+      }
+      show([...areas, ...rest].slice(0, LIMIT));
     } catch (err) {
       if (err.name !== "AbortError") show(local);
     }

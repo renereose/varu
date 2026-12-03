@@ -66,8 +66,9 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 [hidden] { display: none !important; }
+html { min-height: 100%; background: var(--surface-base); }
 body {
-  margin: 0; min-height: 100dvh; display: flex; flex-direction: column;
+  margin: 0; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column;
   background: var(--surface-base); color: var(--text-primary);
   font: 400 17px/25px var(--font-body); -webkit-font-smoothing: antialiased;
 }
@@ -302,6 +303,7 @@ button:disabled { cursor: default; }
 .done-icon .i { width: 30px; height: 30px; stroke-width: 2.6; }
 #errors li { display: flex; gap: 8px; align-items: flex-start; }
 #errors .i { margin-top: 4px; }
+#errors .detail { display: block; color: var(--text-secondary); font: 12px/16px var(--font-mono); overflow-wrap: anywhere; user-select: text; }
 #done-text, #done-usb p { color: var(--text-secondary); font-size: 21px; line-height: 30px; }
 #done-usb { display: flex; flex-direction: column; gap: 20px; }
 #done-usb p.box { color: var(--text-primary); font-size: 17px; line-height: 25px; }
@@ -560,6 +562,8 @@ const STRINGS = {
     back: "Back",
     whereHint: "Plug in a USB stick and it appears here. A stick formatted as exFAT works on every computer.",
     computer: "This computer",
+    thisPhone: "This phone",
+    memoryCard: "Memory card",
     usbStick: "USB stick",
     noStick: "Plug one in and it appears here.",
     folder: "Folder",
@@ -686,6 +690,8 @@ const STRINGS = {
     back: "Tagasi",
     whereHint: "Ühenda USB-mälupulk ja see ilmub siia. exFAT-vormingus pulk töötab igas arvutis.",
     computer: "See arvuti",
+    thisPhone: "See telefon",
+    memoryCard: "Mälukaart",
     usbStick: "USB-mälupulk",
     noStick: "Ühenda pulk arvutiga ja see ilmub siia.",
     folder: "Kaust",
@@ -812,6 +818,8 @@ const STRINGS = {
     back: "Atpakaļ",
     whereHint: "Pievienojiet USB atmiņu, un tā parādīsies šeit. Ar exFAT formatēta atmiņa darbojas visos datoros.",
     computer: "Šis dators",
+    thisPhone: "Šis tālrunis",
+    memoryCard: "Atmiņas karte",
     usbStick: "USB atmiņa",
     noStick: "Pievienojiet vienu, un tā parādīsies šeit.",
     folder: "Mape",
@@ -953,6 +961,8 @@ const STRINGS = {
     back: "Atgal",
     whereHint: "Prijunkite USB atmintinę ir ji pasirodys čia. Su exFAT suformatuota atmintinė veikia visuose kompiuteriuose.",
     computer: "Šis kompiuteris",
+    thisPhone: "Šis telefonas",
+    memoryCard: "Atminties kortelė",
     usbStick: "USB atmintinė",
     noStick: "Prijunkite, ir ji pasirodys čia.",
     folder: "Aplankas",
@@ -1094,6 +1104,8 @@ const STRINGS = {
     back: "Takaisin",
     whereHint: "Kytke USB-tikku, niin se näkyy tässä. exFAT-muotoiltu tikku toimii kaikilla tietokoneilla.",
     computer: "Tämä tietokone",
+    thisPhone: "Tämä puhelin",
+    memoryCard: "Muistikortti",
     usbStick: "USB-tikku",
     noStick: "Kytke sellainen, niin se näkyy tässä.",
     folder: "Kansio",
@@ -1235,6 +1247,7 @@ function pref(name) {
 function setPref(name, value) {
   document.cookie = `varu_${name}=${encodeURIComponent(value)}; max-age=${10 * 365 * 24 * 60 * 60}; path=/; SameSite=Lax`;
   try { localStorage.setItem(`varu.${name}`, value); } catch { /* private mode */ }
+  window.VaruAndroid?.remember?.(name, value); // the app's map is on another address
 }
 
 // The language chosen on this device (shared with the app), else the first of
@@ -1405,6 +1418,8 @@ function renderLibrary() {
 }
 
 // On a phone the first place is the phone itself, the next a memory card.
+// On a phone the places are named here, in the page's language, not by the app.
+const volumeName = (v, i) => (s.state.phone ? t(i === 0 ? "thisPhone" : "memoryCard") : v.label);
 const volumeIcon = (i) => (!s.state.phone ? "usb" : i === 0 ? "smartphone" : "card-sim");
 const targetIcon = () => (s.target === "computer" ? "laptop" : volumeIcon(s.state.volumes.findIndex((v) => v.path === s.target)));
 
@@ -1425,7 +1440,7 @@ function renderTargets(force) {
   const items = volumes.map((v, i) => {
     const free = partOfStick(v) ? t("freeOfStick", { free: size(v.free), disk: size(v.disk) }) : t("free", { free: size(v.free) });
     return el("li", { className: "card" }, el("label", { className: "choice" }, radio(v.path), icon(volumeIcon(i)),
-      el("span", { className: "grow" }, el("strong", { textContent: v.label }),
+      el("span", { className: "grow" }, el("strong", { textContent: volumeName(v, i) }),
         s.state.phone ? el("small", { textContent: free }) : el("span", { className: "tag", textContent: fsName(v.fs) })),
       !s.state.phone && el("span", { className: "size", textContent: free })), formatBox(v));
   });
@@ -1511,8 +1526,9 @@ function targetPath() { return s.target === "computer" ? s.computerPath.trim() :
 // ---------- "Your Varu", the review and the size ----------
 
 function choices() {
-  const volume = s.state.volumes.find((v) => v.path === s.target);
-  const where = !targetPath() ? null : s.target === "computer" ? t("computer") : volume?.label ?? "";
+  const at = s.state.volumes.findIndex((v) => v.path === s.target);
+  const volume = s.state.volumes[at];
+  const where = !targetPath() ? null : s.target === "computer" ? t("computer") : volume ? volumeName(volume, at) : "";
   const kind = volume && !s.state.phone ? t("usbStick") : null;
   const name = s.home?.name.split(",")[0];
   const pois = poiList();
@@ -1579,7 +1595,7 @@ function renderSummary() {
 
   // Step 4
   $("recap").textContent = c.where ? t("installTo", { where: c.where }) : "";
-  $("recap-path").textContent = c.where ? `(${targetPath()})` : "";
+  $("recap-path").textContent = c.where && !s.state.phone ? `(${targetPath()})` : ""; // a phone's folder means nothing to its owner
   $("problems").replaceChildren(...[...new Set(problems)].map((text) => el("li", { textContent: text })));
   $("problems-box").hidden = problems.length === 0 || s.planning;
   $("warnings").replaceChildren(...warnings.map((text) => el("li", { textContent: text })));
@@ -1620,13 +1636,21 @@ function renderStep() {
   // A place to put it first; a home whenever the map is cut around one.
   $("next").disabled = s.step === 1 ? !targetPath() || notPortable(s.target) || !!s.formatting : s.step === 2 && s.radius > 0 && !s.home;
 }
-function goStep(n) {
+// Each step is a history entry, so the phone's Back button goes to the step
+// before and only leaves the wizard from the first.
+history.replaceState({ step: 1 }, "");
+function goStep(n, fromHistory) {
+  const before = s.step;
   s.step = Math.min(Math.max(n, 1), STEPS.length);
+  if (!fromHistory && s.step !== before) history.pushState({ step: s.step }, "");
   if (s.step > 2 && !s.home) s.wholeChosen = true;
   renderSummary();
   scrollTo(0, 0);
 }
-$("back").addEventListener("click", () => goStep(s.step - 1));
+window.addEventListener("popstate", (e) => {
+  if (!$("setup").hidden) goStep(e.state?.step ?? 1, true);
+});
+$("back").addEventListener("click", () => (history.state?.step === s.step && s.step > 1 ? history.back() : goStep(s.step - 1)));
 $("next").addEventListener("click", () => goStep(s.step + 1));
 
 // ---------- planning and installing ----------
@@ -1676,11 +1700,13 @@ $("locate").addEventListener("click", () => {
   const say = (key) => $("results").replaceChildren(el("li", { className: "hint", textContent: t(key) }));
   if (!navigator.geolocation) { say("locateFailed"); return; }
   say("locating");
-  navigator.geolocation.getCurrentPosition(
-    (pos) => setHome({ lat: pos.coords.latitude, lon: pos.coords.longitude, name: t("myLocation") }),
-    () => say("locateFailed"),
-    { timeout: 10000, maximumAge: 600000 },
-  );
+  const found = (pos) => setHome({ lat: pos.coords.latitude, lon: pos.coords.longitude, name: t("myLocation") });
+  // The GPS first, as the map does: a phone without a network fix (offline, no
+  // mobile data) has nothing else. Then whatever coarse fix there is.
+  navigator.geolocation.getCurrentPosition(found, (err) => {
+    if (err.code === 1) { say("locateFailed"); return; }
+    navigator.geolocation.getCurrentPosition(found, () => say("locateFailed"), { timeout: 10000, maximumAge: 600000 });
+  }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 600000 });
 });
 
 // Updating a drive (the app found its data older than itself): its earlier
@@ -1728,7 +1754,10 @@ function showProgress() {
 }
 
 const what = (it, fallback = "") => !it ? fallback : it.kind === "book" ? t("step_book", { title: it.title }) : t(it.cut ? "step_cut" : `step_${it.kind}`);
-const targetName = (path) => s.state?.volumes.find((v) => v.path === path)?.label ?? t("computer");
+const targetName = (path) => {
+  const at = s.state?.volumes.findIndex((v) => v.path === path) ?? -1;
+  return at < 0 ? t("computer") : volumeName(s.state.volumes[at], at);
+};
 
 function renderJob(job) {
   if (!job) return;
@@ -1737,7 +1766,7 @@ function renderJob(job) {
     if ($("progress").hidden) showProgress();
     s.installing = true;
     window.VaruAndroid?.downloading?.(); // keeps going with the screen off
-    $("progress-to").textContent = t("installingTo", { where: `${targetName(job.target)} (${job.target})` });
+    $("progress-to").textContent = t("installingTo", { where: s.state.phone ? targetName(job.target) : `${targetName(job.target)} (${job.target})` });
     $("bar").setAttribute("aria-valuemax", job.total || 1);
     $("bar").setAttribute("aria-valuenow", job.done);
     $("bar").firstElementChild.style.width = `${(100 * job.done) / (job.total || 1)}%`;
@@ -1769,7 +1798,8 @@ function renderJob(job) {
   $("done-title").textContent = t(problems ? "doneProblems" : "doneTitle");
   $("errors-box").hidden = !problems;
   $("errors").replaceChildren(...job.errors.map((text) => el("li", {}, icon("x"), text)),
-    ...(problems ? [el("li", {}, icon("refresh-cw"), t("retryLater"))] : []));
+    ...(problems ? [el("li", {}, icon("refresh-cw"), t("retryLater"))] : []),
+    ...(job.details || []).map((text) => el("li", { className: "detail", textContent: text })));
   const phone = !!s.state?.phone;
   $("done").classList.toggle("done-phone", phone);
   $("done-usb").hidden = phone || !job.usb;

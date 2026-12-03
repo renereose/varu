@@ -167,3 +167,38 @@ func TestRealPlaces(t *testing.T) {
 		t.Logf("%-18q %6v %d: %s", q, took.Round(time.Millisecond), len(found), strings.Join(top, "; "))
 	}
 }
+
+// Nearest first, whatever the size of a far street; a big town far away
+// still comes among the first.
+func TestPlaceSearchNearest(t *testing.T) {
+	const file = "varu-places\t1\n" +
+		"c\t\n" +
+		"p\t0\t26.72000\t58.38000\t5000\tTartu linn\n" +
+		"p\t0\t26.90000\t58.40000\t50\tTartu vald\n" +
+		"a\t0\t26.30000\t59.35000\t1\tCircle K Jõhvi Tartu mnt\n" +
+		"s\t0\t24.80000\t59.45500\t10\tTartu mnt\n" + // 2.2 km
+		"s\t0\t24.85000\t59.45000\t10\tTartu mnt\n" +
+		"s\t0\t24.90000\t59.46000\t10\tTartu mnt\n" +
+		"s\t0\t25.30000\t59.16000\t900\tTartu mnt\n" + // far, and long
+		"s\t0\t27.30000\t59.10000\t900\tTartu mnt\n"
+	ix, err := readPlaces(bytes.NewReader(gzipped(t, file)))
+	if err != nil {
+		t.Fatal(err)
+	}
+	tallinn := &[2]float64{24.7447, 59.4337}
+	found := ix.search("Tartu mnt", tallinn)
+	if len(found) != 6 || found[5].Name != "Circle K Jõhvi Tartu mnt" {
+		t.Fatalf("Tartu mnt: %v", found)
+	}
+	for i, lon := range []float64{24.8, 24.85, 24.9, 25.3, 27.3} {
+		if found[i].Lon != lon {
+			t.Errorf("not nearest first at %d: %v", i, found)
+		}
+	}
+	for i, r := range ix.search("Tartu", tallinn) {
+		if r.Name == "Tartu linn" && i < 3 {
+			return
+		}
+	}
+	t.Error("Tartu linn is not among the first three for Tartu")
+}
