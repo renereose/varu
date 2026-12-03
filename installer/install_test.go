@@ -557,6 +557,25 @@ func TestDiskTroubleWording(t *testing.T) {
 	}
 }
 
+// Storage that lacks an operation, or refuses access, is not a drive that
+// stopped responding, and waiting for it to come back is pointless.
+func TestUnsupportedIsNotDriveTrouble(t *testing.T) {
+	for _, e := range []error{syscall.ENOSYS, syscall.EINVAL, syscall.ENOTSUP, syscall.EOPNOTSUPP, syscall.EACCES, syscall.EPERM, syscall.EROFS} {
+		err := &os.PathError{Op: "truncate", Path: "/storage/emulated/0/x.part", Err: e}
+		if settled(err) != unsupported(err) {
+			t.Errorf("%v: retried or not wrongly", e)
+		}
+		for _, phone := range []bool{true, false} {
+			if msg := diskTrouble(err, phone).Error(); strings.Contains(msg, "stopped responding") {
+				t.Errorf("%v (phone %v): %q", e, phone, msg)
+			}
+		}
+	}
+	if settled(&os.PathError{Op: "write", Path: "x", Err: syscall.EIO}) {
+		t.Error("EIO is not retried")
+	}
+}
+
 // A job that gives up on a drive reports the system's words next to the message.
 func TestFailKeepsDetails(t *testing.T) {
 	j := &Job{}

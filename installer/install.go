@@ -596,7 +596,7 @@ func (j *Job) fetch(it *Item) error {
 		if !errors.As(err, &disk) {
 			return err
 		}
-		if tries == 4 {
+		if tries == 4 || settled(disk.err) {
 			log.Printf("install: %s: %s", it.Title, describeDisk(disk.err))
 			return diskTrouble(disk.err, j.Phone)
 		}
@@ -626,6 +626,17 @@ func describeDisk(err error) string {
 	return text
 }
 
+// unsupported says the storage lacks an operation, which waiting does not cure.
+func unsupported(err error) bool {
+	return errors.Is(err, syscall.ENOSYS) || errors.Is(err, syscall.EINVAL) ||
+		errors.Is(err, syscall.ENOTSUP) || errors.Is(err, syscall.EOPNOTSUPP)
+}
+
+// settled says a failed write will fail again: retrying would only wait.
+func settled(err error) bool {
+	return unsupported(err) || errors.Is(err, syscall.ENOSPC) || errors.Is(err, syscall.EFBIG)
+}
+
 // diskTrouble is what a drive that keeps failing writes looks like to people:
 // the cause when it is known, told for a phone or for a stick.
 func diskTrouble(err error, phone bool) error {
@@ -639,6 +650,10 @@ func diskTrouble(err error, phone bool) error {
 		msg = "the file is too big for the format of this storage (FAT32 cannot hold 4 GiB). Choose the phone's own storage, or format the memory card as exFAT"
 	case errors.Is(err, syscall.EFBIG):
 		msg = "the file is too big for the format of this drive (FAT32 cannot hold 4 GiB). Format the stick as exFAT"
+	case errors.Is(err, syscall.EACCES) || errors.Is(err, syscall.EPERM) || errors.Is(err, syscall.EROFS):
+		msg = "Varu is not allowed to write to this place, or it is read-only. Choose another place for Varu, then open the installer again"
+	case unsupported(err):
+		msg = "this storage does not support a step Varu needs. Choose another place for Varu (on a phone, the phone's own storage or the memory card), then open the installer again"
 	case phone:
 		msg = "the storage stopped responding while Varu was writing to it. If you chose the memory card, check that it is in place, or try the phone's own storage. Then open the installer again: it continues where it stopped"
 	default:
@@ -685,9 +700,15 @@ func (j *Job) download(it *Item) error {
 
 	// Re-hash what an earlier run left, so the checksum covers the whole file.
 	sum := sha256.New()
-	have, err := io.Copy(io.MultiWriter(sum, counter{&j.done}), f)
-	if err != nil {
+	var have int64
+	// A new file has nothing to read back; some phone storage layers fail
+	// reads on a file that was just created.
+	if st, err := f.Stat(); err != nil {
 		return onDisk(err)
+	} else if st.Size() > 0 {
+		if have, err = io.Copy(io.MultiWriter(sum, counter{&j.done}), f); err != nil {
+			return onDisk(err)
+		}
 	}
 	for attempt := 1; it.Size == 0 || have < it.Size; attempt++ {
 		err = j.get(j.resolve(it.url), f, sum, &have)
