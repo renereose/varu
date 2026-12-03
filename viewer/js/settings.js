@@ -81,9 +81,8 @@ list.replaceChildren(...rows);
 if (manage && navigator.storage?.persisted) {
   const button = el("button", { type: "button", className: "btn", textContent: t(lang, "settingsKeep") });
   const sub = el("span");
-  const item = row({ glyph: "shield", title: t(lang, "settingsStorage"), extra: button });
-  item.querySelector(".il-text").append(sub);
-  item.querySelector(".il-body").classList.add("set-keep");
+  const item = row({ glyph: "shield", title: t(lang, "settingsStorage") });
+  item.querySelector(".il-text").append(sub, button);
   const show = (kept) => {
     sub.textContent = t(lang, kept ? "settingsKept" : "settingsNotKept");
     button.hidden = kept;

@@ -3,6 +3,7 @@
    plan.html is paper and keeps its own light values in both appearances. */
 
 .guide-page { --title-size: 64px; --title-track: -1.8px; }
+@media (min-width: 600px) and (max-width: 1023px) { .guide-page { --title-size: 48px; --title-track: -1.3px; } }
 @media (max-width: 599px) { .guide-page { --title-size: 40px; --title-track: -1px; } }
 
 .guide-page fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
@@ -25,13 +26,18 @@
 .local-sections a:hover { color: var(--text-primary); }
 .local-sections a[aria-current="page"] { color: var(--text-primary); font-weight: var(--weight-semibold); }
 .local-sections a[hidden] { display: none; }
-@media (max-width: 1023px) { .local-sections { gap: var(--space-4); } }
+@media (max-width: 1023px) {
+  .local-sections { gap: var(--space-4); }
+  /* The title gives way to the section links: both do not fit a tablet's width in every language. */
+  .local-row:has(.local-sections) .local-title { display: none; }
+}
 
 /* Page titles: Inter Tight, a full stop after them on a wide screen. */
 .sit-title, .radio-head h1, .plan-head h1 {
   font-size: var(--title-size);
   line-height: 1.05;
   letter-spacing: var(--title-track);
+  overflow-wrap: break-word; /* a long word in a narrow column wraps rather than widening the page */
 }
 @media (min-width: 600px) { .sit-title::after, .radio-head h1::after { content: "."; } }
 .sit-head { display: flex; flex-direction: column; gap: var(--space-3); margin-bottom: var(--space-8); }

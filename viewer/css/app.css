@@ -432,10 +432,7 @@ body:not(.has-local-bar) .gnav { border-bottom: 1px solid var(--separator); }
 }
 .icon-btn .i { width: 15px; height: 15px; }
 .icon-btn[hidden] { display: none; }
-.langs { display: flex; align-items: center; color: var(--text-primary); }
-.langs:empty { display: none; }
-.langs > .i { width: 14px; height: 14px; margin-right: 2px; }
-.langs button, .foot-langs button {
+.foot-langs button {
   min-width: 32px;
   height: var(--target-min);
   padding: 0 6px;
@@ -449,7 +446,6 @@ body:not(.has-local-bar) .gnav { border-bottom: 1px solid var(--separator); }
   cursor: pointer;
   opacity: 0.8;
 }
-.langs button[aria-pressed="true"] { font-weight: var(--weight-semibold); opacity: 1; }
 .gnav .call112 { margin-left: var(--space-2); padding: 5px 12px; }
 .has-local-bar .gnav .call112 { display: none; }
 
@@ -538,10 +534,9 @@ body:not(.has-local-bar) .foot-badge { display: inline-flex; }
   .gnav-tabs a[hidden] { display: none; }
   .gnav-tools { gap: 0; }
 }
-/* The narrow end of a tablet: the appearance button is in the footer, the tabs are tighter. */
+/* The narrow end of a tablet: the tabs are tighter. */
 @media (min-width: 600px) and (max-width: 767px) {
   .gnav-tabs a { padding: 0 12px; }
-  .gnav-tools .theme-btn { display: none; }
   .gnav .call112 .long { display: none; }
   .gnav .call112 .short { display: inline; }
 }
@@ -552,7 +547,7 @@ body:not(.has-local-bar) .foot-badge { display: inline-flex; }
   :root { --tabbar: calc(var(--tabbar-height) + 1px + env(safe-area-inset-bottom, 0px)); }
   .gnav { border-bottom: 1px solid var(--separator); }
   .gnav-row { height: 48px; display: flex; justify-content: space-between; width: min(100% - 2 * var(--page-margin), var(--content-max)); }
-  .gnav-links, .gnav-tools .theme-btn, .local-bar { display: none; }
+  .gnav-links, .local-bar { display: none; }
   .logo { width: 24px; height: 24px; border-radius: 7px; }
   .logo .i { width: 14px; height: 14px; }
   .brand { gap: var(--space-2); }
