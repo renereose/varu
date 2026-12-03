@@ -37,6 +37,8 @@ body {
   flex-direction: column;
   background: var(--surface-base);
   color: var(--text-primary);
+  /* On an iPhone the page runs edge to edge: keep clear of the notch when it's on its side. */
+  padding-inline: env(safe-area-inset-left, 0px) env(safe-area-inset-right, 0px);
   font: var(--weight-regular) var(--size-body)/var(--line-body) var(--font-body);
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
@@ -364,7 +366,7 @@ a.il-row:active { background: var(--fill-control); }
 /* ---------- Site header: global nav, local bar, mobile bar ---------- */
 
 .site-header { flex: none; }
-.gnav { background: var(--bar-nav); }
+.gnav { background: var(--bar-nav); padding-top: env(safe-area-inset-top, 0px); }
 .gnav-row {
   width: var(--wrap);
   height: var(--nav-global-height);
