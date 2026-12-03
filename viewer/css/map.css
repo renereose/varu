@@ -123,6 +123,16 @@
 .search-results .name { display: block; font-size: var(--size-small); line-height: var(--line-small); color: var(--text-primary); }
 .search-results .context { display: block; font-size: var(--size-caption); line-height: var(--line-caption); color: var(--text-secondary); }
 .search-results .empty { padding: 9px var(--space-3); font-size: var(--size-small); color: var(--text-secondary); }
+/* A search under way: a spinner and the words, with a bar that runs while the answer is not there yet. */
+.search-results .search-wait { padding: 9px var(--space-3) 10px; font-size: var(--size-small); line-height: var(--line-small); color: var(--text-secondary); }
+.sw-line { display: flex; align-items: center; gap: 10px; }
+.sw-bar { height: 3px; margin-top: 8px; border-radius: 2px; background: var(--skeleton-strong); overflow: hidden; }
+.sw-bar::before { content: ""; display: block; height: 100%; width: 40%; border-radius: 2px; background: var(--green-text); animation: sw-run 1.2s ease-in-out infinite; }
+/* The engine's download is a known share: the bar fills to it instead. */
+.sw-bar[style]::before { width: var(--pct); animation: none; }
+@keyframes sw-run { from { translate: -100%; } to { translate: 250%; } }
+/* Without motion the bar is a still, faint line, not a share that looks done. */
+@media (prefers-reduced-motion: reduce) { .sw-bar:not([style])::before { width: 100%; opacity: 0.35; } }
 
 /* Nothing found: it takes the place of the place card; the layers stay. */
 .search-none { padding: 10px 4px 8px; }
@@ -578,7 +588,10 @@
 }
 .maplibregl-ctrl-geolocate-active { background: var(--green-tint) !important; }
 .maplibregl-ctrl-group button:disabled .maplibregl-ctrl-icon { opacity: 0.35; }
-.maplibregl-ctrl-group:has(.maplibregl-ctrl-geolocate) { border-radius: 50%; }
+.maplibregl-ctrl-group:has(.maplibregl-ctrl-geolocate), .maplibregl-ctrl-group.search-ctrl { border-radius: 50%; }
+.search-ctrl[hidden] { display: none; }
+.search-ctrl .i { width: 16px; height: 16px; color: var(--green-text); }
+.search-ctrl button { display: flex; align-items: center; justify-content: center; padding: 0; border: 0; cursor: pointer; }
 
 .maplibregl-ctrl-bottom-left { left: 368px; }
 .maplibregl-ctrl.maplibregl-ctrl-attrib {
