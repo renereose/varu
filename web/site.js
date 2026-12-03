@@ -128,16 +128,17 @@ const VaruSite = (() => {
     showTheme();
   });
   const menu = $("menu-btn");
-  menu.addEventListener("click", () => {
-    const open = menu.getAttribute("aria-expanded") !== "true";
+  function showMenu(open) {
     menu.setAttribute("aria-expanded", String(open));
     $("gnav-links").classList.toggle("open", open);
     menu.firstElementChild.firstElementChild.setAttribute("href", open ? "#i-x" : "#i-menu");
-  });
-  $("gnav-links").addEventListener("click", () => {
-    menu.setAttribute("aria-expanded", "false");
-    $("gnav-links").classList.remove("open");
-    menu.firstElementChild.firstElementChild.setAttribute("href", "#i-menu");
+  }
+  menu.addEventListener("click", () => showMenu(menu.getAttribute("aria-expanded") !== "true"));
+  $("gnav-links").addEventListener("click", () => showMenu(false));
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape" || menu.getAttribute("aria-expanded") !== "true") return;
+    showMenu(false);
+    menu.focus();
   });
   draw();
 

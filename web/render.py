@@ -85,7 +85,7 @@ def deb_row(arch, title):
     return (f'            <li class="file"><div><p class="fname">{title}</p><p class="fmeta num"><span>{name}</span> · '
             f'<span data-bytes="@BYTES_{name}@">@SIZE_{name}@</span></p></div>\n'
             f'              <a class="btn btn-secondary btn-sm get" data-file="{name}" data-bytes="@BYTES_{name}@" '
-            f'href="@REPO@/releases/latest/download/{name}"><svg class="i" aria-hidden="true"><use href="#i-download"/></svg>'
+            f'href="@REPO@/releases/{"download/" + release if release else "latest/download"}/{name}"><svg class="i" aria-hidden="true"><use href="#i-download"/></svg>'
             f'<span data-t="get">Download</span><span class="sr"> {name}</span></a></li>')
 
 
@@ -178,8 +178,11 @@ def page(template, root, code=None):
         text = re.sub(r'(<div class="foot-langs"[^>]*>)</div>', lambda m: f"{m.group(1)}{links}</div>", text, count=1)
         for key, value in (("LANG", code), ("LOCALE", LOCALES[code]),
                            ("TITLE", strings["metaTitle"]), ("DESC", strings["metaDesc"]), ("OGDESC", strings["ogDesc"]),
-                           ("OGALT", strings["ogAlt"]), ("PAGE", lang_url(code))):
+                           ("OGALT", f'{strings["title"]} {strings["mapAlt"]}'), ("PAGE", lang_url(code))):
             text = text.replace(f"@{key}@", html.escape(value))
+        # Directions and All shelters open that country's live map (Finland's shelter layer has its own id).
+        region = {"en": "ee", "et": "ee"}.get(code, code)
+        text = text.replace("@LIVEMAP@", f"{root}live/{region}/map.html").replace("@SHELTER@", "shelter-helsinki" if code == "fi" else "shelter")
         text = text.replace("@LANGPAGE@", "" if code == "en" else f' data-lang-page="{code}"')
         text = text.replace("@HREFLANGS@", hreflangs).replace("@JSONLD@", jsonld)
         # The country's own capital on its page (the English and Estonian ones show Tallinn).

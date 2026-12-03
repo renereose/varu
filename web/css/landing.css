@@ -14,6 +14,7 @@
 
 .map-pic { display: block; width: 100%; height: 100%; }
 .map-img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.map-view { position: absolute; inset: 0; }
 .hero-map { position: relative; width: 100%; max-width: var(--content-max); height: 560px; overflow: hidden; border-radius: 32px; background: var(--map-land); }
 
 .chip, .place-card {
@@ -30,8 +31,13 @@
 .place-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .pb { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 11px 6px; border-radius: var(--radius-button); font-size: 15px; font-weight: var(--weight-semibold); line-height: 20px; text-align: center; }
 .pb .i { width: 15px; height: 15px; }
+.pb:hover { text-decoration: none; }
 .pb-primary { background: var(--green-fill); color: var(--text-on-accent); }
+@media (hover: hover) { .pb-primary:hover { background: var(--green-fill-hover); } }
+.pb-primary:active { background: var(--green-fill-pressed); }
 .pb-secondary { background: var(--fill-control); color: var(--green-text); }
+@media (hover: hover) { .pb-secondary:hover { background: var(--skeleton-strong); } }
+.pb-secondary:active { background: color-mix(in srgb, var(--fill-control), var(--text-secondary) 16%); }
 
 /* What's inside */
 .inside { display: flex; flex-direction: column; gap: 48px; padding-top: var(--gap-section); padding-bottom: 96px; }
