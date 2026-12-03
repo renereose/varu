@@ -100,7 +100,13 @@ const VaruSite = (() => {
     }));
     const release = root.dataset.release;
     $("foot-release").textContent = release ? s("latest", { v: release }) : "";
-    $("theme-select").value = root.dataset.theme ?? "system";
+    showTheme();
+  }
+  // The header's menu and the footer's say the same; the header's icon shows it.
+  function showTheme() {
+    const theme = root.dataset.theme ?? "system";
+    for (const id of ["theme-select", "theme-head"]) if ($(id)) $(id).value = theme;
+    $("theme-head")?.previousElementSibling.firstElementChild.setAttribute("href", `#i-${{ light: "sun", dark: "moon" }[theme] ?? "contrast"}`);
   }
   function choose(code) {
     setPref("lang", code);
@@ -115,10 +121,11 @@ const VaruSite = (() => {
     for (const fn of listeners) fn();
   }
   $("lang-select").addEventListener("change", (e) => choose(e.target.value));
-  $("theme-select").addEventListener("change", (e) => {
+  for (const id of ["theme-select", "theme-head"]) $(id)?.addEventListener("change", (e) => {
     const theme = e.target.value;
     setPref("theme", theme);
     if (theme === "light" || theme === "dark") root.dataset.theme = theme; else delete root.dataset.theme;
+    showTheme();
   });
   const menu = $("menu-btn");
   menu.addEventListener("click", () => {

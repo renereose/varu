@@ -67,6 +67,12 @@ select { font: inherit; color: inherit; }
 .langsel:has(select:focus-visible) { outline: var(--focus-width) solid var(--focus-color); outline-offset: var(--focus-offset); border-radius: 8px; }
 .langsel select:focus-visible { outline: none; }
 .langsel select option { color: initial; }
+/* Appearance: the icon shows the choice; the native menu over it picks one. */
+.themesel { position: relative; display: inline-grid; place-items: center; width: var(--target-min); height: var(--target-min); border-radius: 50%; }
+.themesel .i { width: 18px; height: 18px; }
+.themesel select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 16px; }
+.themesel:has(select:focus-visible) { outline: var(--focus-width) solid var(--focus-color); outline-offset: calc(var(--focus-offset) * -1); }
+.themesel:active { background: var(--fill-control); }
 .menu-btn { display: none; place-items: center; width: var(--target-min); height: var(--target-min); padding: 0; border: 0; background: none; }
 .menu-btn .i { width: 20px; height: 20px; }
 

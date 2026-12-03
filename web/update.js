@@ -85,51 +85,71 @@
   const stored = (key) => { try { return localStorage.getItem(key); } catch { return null; } };
   const store = (key, value) => { try { localStorage.setItem(key, value); } catch { /* private mode */ } };
 
-  // The thin bar at the top while the online Varu's launcher is loading
-  // (sw.js tells how far it is). Pages are shown before it is ready, and
-  // search and directions wait for it: window.varuEngine and the
-  // "varu-engine" event give them the same state.
-  const engine = { bar: null, fill: null };
+  // While the online Varu's launcher loads (sw.js tells how far it is): a
+  // pill under the top bar with the share done. Pages are shown before it
+  // is ready, and search and directions wait for it: window.varuEngine and
+  // the "varu-engine" event give them the same state.
+  const engine = { pill: null };
   function engineBar(state) {
-    if (!engine.bar) {
+    if (!engine.pill) {
       if (state.done || state.failed) return;
       const style = document.createElement("style");
-      style.textContent = "#varu-engine{position:fixed;top:env(safe-area-inset-top,0px);left:0;right:0;height:3px;z-index:1001;pointer-events:none;overflow:hidden;transition:opacity .3s}"
-        + "#varu-engine i{display:block;height:100%;background:var(--green-fill,#0a6b50);transform-origin:left;transform:scaleX(0);transition:transform .2s}"
-        + "#varu-engine.unknown i{width:40%;transform:none;transition:none;animation:varu-engine 1.4s ease-in-out infinite}"
-        + "@keyframes varu-engine{from{transform:translateX(-100%)}to{transform:translateX(250%)}}"
-        + "@media (prefers-reduced-motion:reduce){#varu-engine.unknown i{width:100%;opacity:.5;animation:none}}";
-      engine.bar = document.createElement("div");
-      engine.bar.id = "varu-engine";
-      engine.bar.setAttribute("role", "progressbar");
-      engine.bar.setAttribute("aria-valuemin", "0");
-      engine.bar.setAttribute("aria-valuemax", "100");
-      engine.bar.setAttribute("aria-label", t("engine"));
-      engine.fill = document.createElement("i");
-      engine.bar.append(style, engine.fill);
-      document.body.append(engine.bar);
+      style.textContent = "#varu-engine{position:fixed;left:50%;z-index:1001;width:min(100% - 32px,300px);box-sizing:border-box;padding:12px 16px 14px;"
+        + "background:var(--fill-floating,#ffffffe8);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);"
+        + "color:var(--text-primary,#1d1d1f);border-radius:var(--radius-card,20px);box-shadow:var(--shadow-floating,0 10px 30px #00000024);"
+        + "font:600 15px/1.3 var(--font-body,system-ui,-apple-system,sans-serif);pointer-events:none;transition:opacity .3s,translate .3s;translate:-50% 0}"
+        + "#varu-engine.gone{opacity:0;translate:-50% -8px}"
+        + "#varu-engine p{display:flex;align-items:center;gap:10px;margin:0 0 10px}"
+        + "#varu-engine p span{margin-left:auto;font-variant-numeric:tabular-nums;color:var(--text-secondary,#6e6e73)}"
+        + "#varu-engine b{flex:none;width:16px;height:16px;border-radius:50%;border:2px solid var(--fill-control,#e8e8ed);border-top-color:var(--green-fill,#0a6b50);animation:varu-spin .8s linear infinite}"
+        + "#varu-engine div{height:4px;border-radius:2px;background:var(--fill-control,#e8e8ed);overflow:hidden}"
+        + "#varu-engine i{display:block;height:100%;border-radius:2px;background:var(--green-fill,#0a6b50);transform-origin:left;transform:scaleX(0);transition:transform .2s}"
+        + "#varu-engine.unknown i{width:40%;transform:none;transition:none;animation:varu-slide 1.4s ease-in-out infinite}"
+        + "@keyframes varu-spin{to{rotate:360deg}}@keyframes varu-slide{from{transform:translateX(-100%)}to{transform:translateX(250%)}}"
+        + "@media (prefers-reduced-motion:reduce){#varu-engine b{animation:none}#varu-engine.unknown i{width:100%;opacity:.5;animation:none}}";
+      const pill = document.createElement("div");
+      pill.id = "varu-engine";
+      pill.setAttribute("role", "progressbar");
+      pill.setAttribute("aria-valuemin", "0");
+      pill.setAttribute("aria-valuemax", "100");
+      pill.setAttribute("aria-label", t("engine"));
+      pill.innerHTML = "<p><b></b><strong></strong><span></span></p><div><i></i></div>";
+      pill.querySelector("strong").textContent = t("engine");
+      // Under the top bar; on a phone's map, which has none, under the 112 and map buttons.
+      const bar = [...document.querySelectorAll(".gnav")].find((n) => n.getBoundingClientRect().height);
+      pill.style.top = bar ? `${bar.getBoundingClientRect().bottom + 12}px` : "calc(env(safe-area-inset-top, 0px) + 112px)";
+      pill.prepend(style);
+      document.body.append(pill);
+      engine.pill = pill;
     }
-    const { bar, fill } = engine;
+    const { pill } = engine;
+    const fill = pill.querySelector("i");
+    const share = pill.querySelector("p span");
     if (state.failed) {
-      bar.remove();
-      engine.bar = null;
+      pill.remove();
+      engine.pill = null;
     } else if (state.done) {
-      bar.classList.remove("unknown");
-      bar.setAttribute("aria-valuenow", "100");
+      pill.classList.remove("unknown");
+      pill.setAttribute("aria-valuenow", "100");
       fill.style.transform = "scaleX(1)";
-      bar.style.opacity = "0";
-      setTimeout(() => { bar.remove(); if (engine.bar === bar) engine.bar = null; }, 300);
+      share.textContent = "100%";
+      setTimeout(() => pill.classList.add("gone"), 250);
+      setTimeout(() => { pill.remove(); if (engine.pill === pill) engine.pill = null; }, 600);
     } else if (state.total > 0) {
       const part = Math.min(1, state.loaded / state.total);
-      bar.classList.remove("unknown");
-      bar.setAttribute("aria-valuenow", String(Math.round(part * 100)));
+      pill.classList.remove("unknown");
+      pill.setAttribute("aria-valuenow", String(Math.round(part * 100)));
       fill.style.transform = `scaleX(${part})`;
+      share.textContent = `${Math.round(part * 100)}%`;
     } else {
-      bar.classList.add("unknown");
-      bar.removeAttribute("aria-valuenow");
+      pill.classList.add("unknown");
+      pill.removeAttribute("aria-valuenow");
+      share.textContent = "";
     }
   }
   let latest = null;
+  let liveWaiting = false; // the install banner, held back until Varu is ready
+  let engineGiveUp = false; // no word from sw.js (an older one): show it anyway
   let late = false; // not for the first moments: a warm start never shows it
   navigator.serviceWorker?.addEventListener("message", ({ data }) => {
     if (data?.type !== "varu-engine") return;
@@ -137,6 +157,7 @@
     latest = window.varuEngine = state;
     window.dispatchEvent(new CustomEvent("varu-engine", { detail: state }));
     if (late || state.done) engineBar(state);
+    if ((state.done || state.failed) && liveWaiting) { liveWaiting = false; live(); }
   });
   navigator.serviceWorker?.controller?.postMessage("varu-engine?");
   setTimeout(() => {
@@ -244,6 +265,9 @@
   // install it, that country chosen.
   function live() {
     try { if (sessionStorage.getItem("varu.liveClosed")) return; } catch { /* private mode */ }
+    // Not while Varu is still getting ready: one thing at a time.
+    if (!latest?.done && !latest?.failed && !engineGiveUp) return;
+    liveWaiting = false;
     // On a phone's map the sheet holds the bottom of the screen; Home says it instead.
     if (/map\.html$/.test(location.pathname) && matchMedia("(max-width: 599px)").matches) return;
     show(t("live"), [
@@ -279,7 +303,8 @@
 
   // After the page has drawn, so the check never slows it down.
   if ("live" in document.currentScript.dataset) {
-    addEventListener("load", live);
+    addEventListener("load", () => { liveWaiting = true; live(); });
+    setTimeout(() => { engineGiveUp = true; if (liveWaiting && !latest) live(); }, 3000);
     // The page picks its language after loading: say it again in that one.
     new MutationObserver(() => banner && live()).observe(document.documentElement, { attributeFilter: ["lang"] });
   }
