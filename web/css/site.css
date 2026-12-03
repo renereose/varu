@@ -100,7 +100,7 @@ select { font: inherit; color: inherit; }
 @media (hover: hover) { .foot a:hover { color: var(--text-primary); } }
 .foot hr { width: 100%; height: 1px; margin: 0; border: 0; background: var(--separator); }
 .foot-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 24px; }
-.foot-release { display: flex; align-items: center; min-height: var(--target-min); }
+.foot-release { display: flex; align-items: center; gap: 0.35em; min-height: var(--target-min); }
 .foot-release a { display: inline-flex; align-items: center; min-height: var(--target-min); }
 .foot-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 0 20px; }
 .foot-langs { display: flex; flex-wrap: wrap; }

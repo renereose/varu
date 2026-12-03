@@ -39,7 +39,6 @@ const STRINGS = {
     metaTitle: "Varu: maps, shelters and a library that work without the internet",
     metaDesc: "Maps, shelters, directions and emergency guidance, saved on your computer or phone. Free and open source. The internet is needed only once, to download.",
     ogDesc: "Maps, shelters and a library that keep working when the internet doesn’t.",
-    ogAlt: "Varu: maps, shelters and a library that keep working when the internet doesn’t. Estonia, Latvia, Lithuania, Finland.",
     faqTitle: "Questions and answers",
     faq1q: "What is Varu?",
     faq1a: "Varu is a free, open source map and emergency guide that works without the internet. It keeps maps, shelters, directions, a library and emergency guidance on your computer or phone.",
@@ -89,7 +88,6 @@ const STRINGS = {
     metaTitle: "Varu: kaardid, varjumiskohad ja raamatukogu, mis töötavad ilma internetita",
     metaDesc: "Kaardid, varjumiskohad, teejuhised ja hädaolukorra juhend, salvestatud sinu arvutisse või telefoni. Tasuta ja avatud lähtekoodiga. Internetti on vaja ainult üks kord, allalaadimiseks.",
     ogDesc: "Kaardid, varjumiskohad ja raamatukogu, mis töötavad edasi ka siis, kui internet kaob.",
-    ogAlt: "Varu: kaardid, varjumiskohad ja raamatukogu, mis töötavad edasi ka siis, kui internet kaob. Eesti, Läti, Leedu, Soome.",
     faqTitle: "Küsimused ja vastused",
     faq1q: "Mis on Varu?",
     faq1a: "Varu on tasuta ja avatud lähtekoodiga kaart ja hädaolukorra juhend, mis töötab ilma internetita. See hoiab kaarte, varjumiskohti, teejuhiseid, raamatukogu ja hädaolukorra juhiseid sinu arvutis või telefonis.",
@@ -139,7 +137,6 @@ const STRINGS = {
     metaTitle: "Varu: kartes, patvertnes un bibliotēka, kas darbojas bez interneta",
     metaDesc: "Kartes, patvertnes, norādes un rīcība ārkārtas situācijā, saglabāti jūsu datorā vai tālrunī. Bezmaksas, ar atvērtu pirmkodu. Internets vajadzīgs tikai vienreiz, lai lejupielādētu.",
     ogDesc: "Kartes, patvertnes un bibliotēka, kas darbojas arī tad, kad interneta nav.",
-    ogAlt: "Varu: kartes, patvertnes un bibliotēka, kas darbojas arī tad, kad interneta nav. Igaunija, Latvija, Lietuva, Somija.",
     faqTitle: "Jautājumi un atbildes",
     faq1q: "Kas ir Varu?",
     faq1a: "Varu ir bezmaksas karte un rokasgrāmata ārkārtas situācijām ar atvērtu pirmkodu, kas darbojas bez interneta. Tas glabā kartes, patvertnes, norādes, bibliotēku un norādījumus ārkārtas situācijām jūsu datorā vai tālrunī.",
@@ -189,7 +186,6 @@ const STRINGS = {
     metaTitle: "Varu: žemėlapiai, priedangos ir biblioteka, veikiantys be interneto",
     metaDesc: "Žemėlapiai, priedangos, nuorodos ir veiksmai ekstremaliosios situacijos metu, išsaugoti jūsų kompiuteryje ar telefone. Nemokama, atviro kodo. Internetas reikalingas tik vieną kartą, atsisiuntimui.",
     ogDesc: "Žemėlapiai, priedangos ir biblioteka, kurie veikia ir tada, kai interneto nėra.",
-    ogAlt: "Varu: žemėlapiai, priedangos ir biblioteka, kurie veikia ir tada, kai interneto nėra. Estija, Latvija, Lietuva, Suomija.",
     faqTitle: "Klausimai ir atsakymai",
     faq1q: "Kas yra Varu?",
     faq1a: "Varu yra nemokamas atviro kodo žemėlapis ir veiksmų ekstremaliosios situacijos metu vadovas, veikiantis be interneto. Žemėlapiai, priedangos, nuorodos, biblioteka ir ekstremaliųjų situacijų patarimai saugomi jūsų kompiuteryje ar telefone.",
@@ -214,7 +210,7 @@ const STRINGS = {
     iosLine: "iPhonelle ja iPadille: ei ladattavaa",
     other: "Muut alustat", browser: "Käytä selaimessa", online: "Avaa Varu verkossa",
     chip: "Ei internetiä. Toimii silti.", nearest: "Lähin suoja", publicShelter: "Yleinen suoja",
-    meta: "376 m · 5 min kävellen", chipMeta: "376 m · 5 min kävellen", directions: "Reittiohje", allShelters: "Kaikki 57 suojaa",
+    meta: "376 m · 5 min kävellen", chipMeta: "376 m · 5 min kävellen", directions: "Reittiohje", allShelters: "Näytä kaikki suojat",
     mapAlt: "Esimerkki Varun kartasta: lähin yleinen suoja, 376 m päässä, 5 minuuttia kävellen.",
     insideTitle: "Kaikki valmiina ennen kuin sitä tarvitaan.",
     tMapTitle: "Katukartta ja reittiohjeet", tMapBody: "Koko maa katutasolle asti, suojineen, sairaaloineen, apteekkeineen, vesipisteineen ja polttoaineineen. Kävellen tai autolla.",
@@ -239,7 +235,6 @@ const STRINGS = {
     metaTitle: "Varu: kartat, suojat ja kirjasto, jotka toimivat ilman internetiä",
     metaDesc: "Kartat, suojat, reittiohjeet ja hätätilanteiden ohjeet tallennettuna tietokoneellesi tai puhelimeesi. Ilmainen ja avoimen lähdekoodin. Internetiä tarvitaan vain kerran, lataamiseen.",
     ogDesc: "Kartat, suojat ja kirjasto, jotka toimivat myös silloin, kun internet ei toimi.",
-    ogAlt: "Varu: kartat, suojat ja kirjasto, jotka toimivat myös silloin, kun internet ei toimi. Viro, Latvia, Liettua, Suomi.",
     faqTitle: "Kysymyksiä ja vastauksia",
     faq1q: "Mikä Varu on?",
     faq1a: "Varu on ilmainen ja avoimen lähdekoodin kartta ja hätätilanteiden ohje, joka toimii ilman internetiä. Se pitää kartat, suojat, reittiohjeet, kirjaston ja hätäohjeet tietokoneellasi tai puhelimessasi.",
@@ -283,7 +278,6 @@ const PRIMARY = { mac: "Varu-macOS.dmg", windows: "Varu-Setup-Windows.exe", linu
     for (const node of document.querySelectorAll("[data-ta]")) node.alt = t(node.dataset.ta);
     document.title = t("metaTitle");
     const release = root.dataset.release;
-    $("eyebrow").textContent = release ? `${t("eyebrow")} · ${release}` : t("eyebrow");
     if (release && root.dataset.built) {
       $("dl-version").textContent = `${release} · ${new Date(root.dataset.built).toLocaleDateString(lang() === "en" ? "en-GB" : lang(), { dateStyle: "long", timeZone: "UTC" })}`;
     }
@@ -302,6 +296,8 @@ const PRIMARY = { mac: "Varu-macOS.dmg", windows: "Varu-Setup-Windows.exe", linu
     const button = $("primary");
     const label = $("primary-label");
     const note = $("primary-note");
+    // On iPhone and iPad the big button already goes to the install page.
+    $("browser-link").hidden = os === "ios" && !(PRIMARY[os] && document.querySelector(`a[data-file="${PRIMARY[os]}"]`));
     const link = PRIMARY[os] && document.querySelector(`a[data-file="${PRIMARY[os]}"]`);
     if (link) {
       button.href = link.href;

@@ -13,7 +13,7 @@
 <meta property="og:locale" content="@LOCALE@">
 <meta property="og:type" content="website">
 <meta property="og:url" content="@PAGE@">
-<meta property="og:image" content="@SITE@og.jpg">
+<meta property="og:image" content="@SITE@og-@LANG@.jpg">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -66,12 +66,13 @@
         <p class="primary-note num" id="primary-note">&nbsp;</p>
         <div class="secondary">
           <a class="link" href="#download"><span data-t="other">Other platforms</span><svg class="i" aria-hidden="true"><use href="#i-chevron-right"/></svg></a>
-          <a class="link" href="@ROOT@install/"><span data-t="browser">Use it in the browser</span><svg class="i" aria-hidden="true"><use href="#i-chevron-right"/></svg></a>
+          <a class="link" id="browser-link" href="@ROOT@install/"><span data-t="browser">Use it in the browser</span><svg class="i" aria-hidden="true"><use href="#i-chevron-right"/></svg></a>
           <a class="link" href="@ROOT@live/"><span data-t="online">Open Varu online</span><svg class="i" aria-hidden="true"><use href="#i-chevron-right"/></svg></a>
         </div>
       </div>
     </div>
-    <figure class="hero-map" role="img" data-tl="mapAlt" aria-label="An example from Varu’s map: the nearest public shelter, 404 m away, 5 minutes on foot.">
+    <figure class="hero-map">
+      <div class="map-view" role="img" data-tl="mapAlt" aria-label="An example from Varu’s map: the nearest public shelter, 404 m away, 5 minutes on foot.">
       <picture class="map-pic">
         <source media="(max-width: 699px) and (prefers-color-scheme: dark)" data-media="(max-width: 699px)" data-scheme="dark" type="image/webp" srcset="@ROOT@img/map-hero-m-dark-560.webp 560w, @ROOT@img/map-hero-m-dark-840.webp 840w" sizes="100vw">
         <source media="(max-width: 699px) and (prefers-color-scheme: dark)" data-media="(max-width: 699px)" data-scheme="dark" type="image/jpeg" srcset="@ROOT@img/map-hero-m-dark-560.jpg 560w, @ROOT@img/map-hero-m-dark-840.jpg 840w" sizes="100vw">
@@ -84,13 +85,14 @@
         <img class="map-img" src="@ROOT@img/map-hero-light-1120.jpg" srcset="@ROOT@img/map-hero-light-1120.jpg 1120w, @ROOT@img/map-hero-light-2240.jpg 2240w" sizes="(min-width: 1120px) 1120px, 100vw" width="1120" height="560" alt="" fetchpriority="high" decoding="async">
       </picture>
       <div class="chip offline"><svg class="i" aria-hidden="true"><use href="#i-wifi-off"/></svg><span data-t="chip">No internet. Still works.</span></div>
-      <div class="place-card" aria-hidden="true">
+      </div>
+      <div class="place-card">
         <div class="place-text">
           <p class="place-eyebrow" data-t="nearest">Nearest shelter</p>
           <p class="place-title">Kunstigalerii kelder</p>
           <p class="place-meta num"><span data-t="publicShelter">Public shelter</span> · <span data-t="meta">404&nbsp;m · 5 min on foot</span></p>
         </div>
-        <div class="place-buttons"><span class="pb pb-primary"><svg class="i" aria-hidden="true"><use href="#i-navigation"/></svg><span data-t="directions">Directions</span></span><span class="pb pb-secondary" data-t="allShelters">All 303 shelters</span></div>
+        <div class="place-buttons"><a class="pb pb-primary" href="@LIVEMAP@?nearest=@SHELTER@"><svg class="i" aria-hidden="true"><use href="#i-navigation"/></svg><span data-t="directions">Directions</span></a><a class="pb pb-secondary" href="@LIVEMAP@" data-t="allShelters">All 303 shelters</a></div>
       </div>
     </figure>
   </section>
