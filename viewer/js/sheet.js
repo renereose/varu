@@ -30,7 +30,9 @@ export function setUpSheet({ map, area, panel, lang }) {
   let beforeCard = null; // the height to go back to when the card closes, if it opened the sheet
 
   // How much of the sheet shows at each height, from the screen's bottom edge up.
-  const full = () => area.clientHeight - GAP;
+  // An iPhone's status bar sits over the top of the map: the full sheet stops below it too.
+  const safeTop = () => parseFloat(getComputedStyle(area).getPropertyValue("--safe-top")) || 0;
+  const full = () => area.clientHeight - GAP - safeTop();
   const shown = (i) => [area.clientHeight * 0.25, area.clientHeight * 0.5, full(), 0][i];
   const offset = (i) => full() - shown(i);
 
