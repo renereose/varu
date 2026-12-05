@@ -409,7 +409,7 @@
 .plan-form { min-width: 0; }
 .plan-field, .plan-group { display: block; margin-top: var(--space-6); }
 .plan-field > .label, .plan-group > .label { display: block; margin-bottom: var(--space-2); }
-.plan-form input, .plan-form textarea {
+.plan-form input, .plan-form textarea, .plan-form select {
   width: 100%;
   min-width: 0;
   padding: 14px var(--space-4);
@@ -422,7 +422,7 @@
   resize: vertical;
 }
 .plan-form input::placeholder, .plan-form textarea::placeholder { color: var(--text-secondary); }
-.plan-form input:focus-visible, .plan-form textarea:focus-visible { outline: 0; border-color: var(--green-text); box-shadow: var(--focus-halo); }
+.plan-form input:focus-visible, .plan-form textarea:focus-visible, .plan-form select:focus-visible { outline: 0; border-color: var(--green-text); box-shadow: var(--focus-halo); }
 
 .plan-contacts li { position: relative; }
 .plan-contacts li + li::before { content: ""; position: absolute; top: 0; left: 48px; right: 0; height: 1px; background: var(--separator-list); }
@@ -450,6 +450,31 @@
   cursor: pointer;
 }
 .add-contact:focus-visible { outline-offset: -2px; }
+
+/* Saved places in the plan: the meeting places link to them, and they are listed. */
+.meet-select, .meet-linked + .meet-select { margin-top: var(--space-2); }
+.meet-select + .meet-pick, input + .meet-pick { margin-top: var(--space-2); }
+.plan-disc { display: grid; place-items: center; width: 30px; height: 30px; flex: none; border-radius: 50%; background: var(--text-primary); color: var(--surface-base); }
+.plan-disc .i { width: 15px; height: 15px; }
+.meet-linked { display: flex; align-items: center; gap: var(--space-3); padding: 12px var(--space-4); border-radius: var(--radius-list); background: var(--fill-tile); }
+.meet-text { flex: 1; min-width: 0; display: flex; flex-direction: column; overflow-wrap: anywhere; }
+.meet-text strong { font-weight: var(--weight-regular); font-size: var(--size-body); line-height: var(--line-body); }
+.meet-text span { font-size: var(--size-caption); line-height: var(--line-caption); color: var(--text-secondary); }
+.meet-change { flex: none; position: relative; padding: 8px 0; border: 0; background: none; color: var(--green-text); font: inherit; font-weight: var(--weight-semibold); cursor: pointer; }
+.meet-change::after { content: ""; position: absolute; inset: -4px -8px; }
+.plan-link { color: var(--green-text); font-size: var(--size-caption); line-height: var(--line-caption); font-weight: var(--weight-semibold); text-decoration: none; }
+@media (hover: hover) { .plan-link:hover { text-decoration: underline; } }
+.meet-pick { display: inline-block; }
+.places-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); margin-bottom: var(--space-2); }
+.places-head .label { display: block; }
+.places-head a[hidden] { display: none; }
+.plan-places-list li + li .il-body, .plan-places-list li + li .add-place { border-top: 1px solid var(--separator-list); }
+.place-row .plan-disc { margin-left: 0; }
+.add-place { display: flex; align-items: center; gap: var(--space-3); min-height: 52px; padding: 0 var(--space-4) 0 15px; color: var(--green-text); text-decoration: none; }
+.places-empty { padding: var(--space-4); }
+.places-empty strong { font-weight: var(--weight-regular); font-size: var(--size-body); line-height: var(--line-body); }
+.places-empty p { margin: 4px 0 0; font-size: var(--size-small); line-height: var(--line-small); color: var(--text-secondary); }
+.plan-note { margin: var(--space-2) 0 0; font-size: var(--size-caption); line-height: var(--line-caption); color: var(--text-secondary); }
 
 /* The sheet, as it prints. It is paper: light in both appearances. */
 .plan-preview { min-width: 0; padding: var(--space-8); border-radius: var(--radius-tile); background: var(--fill-tile); }
@@ -481,6 +506,14 @@
 .sh-contacts { list-style: none; margin: 0; padding: 0; }
 .sh-contacts li { display: flex; justify-content: space-between; gap: var(--space-4); }
 .sh-contacts .num { color: var(--ink); text-align: right; white-space: nowrap; }
+.sh-place { padding: 2px 0; border-bottom: 1px solid var(--rule); }
+.sh-place p { margin: 0; color: var(--ink-2); font-size: 12px; }
+.sh-places { list-style: none; margin: 0; padding: 0; }
+.sh-places li { padding: 2px 0; border-bottom: 1px solid var(--rule); }
+.sh-places li.blank { min-height: 1.9em; }
+.sh-line { display: flex; justify-content: space-between; gap: var(--space-4); }
+.sh-line .num { color: var(--ink); white-space: nowrap; font-size: 12px; }
+.sh-sub { margin: 0; color: var(--ink-2); font-size: 11px; line-height: 1.3; }
 .sh-radio { display: flex; align-items: center; gap: var(--space-2); margin: auto 0 0; padding: 10px 12px; border-radius: 10px; background: var(--paper-fill); color: var(--ink-2); font-size: 12px; }
 .sh-radio .i { width: 15px; height: 15px; }
 .plan-saved { margin: 0; color: var(--text-secondary); font-size: var(--size-micro); line-height: var(--line-micro); }
@@ -536,6 +569,8 @@
   .sh-head h2 { font-size: 22pt; }
   .sh-head p, .sh-radio { font-size: 10pt; }
   .sh-block h3 { font-size: 8.5pt; }
+  .sh-place p, .sh-line .num { font-size: 9.5pt; }
+  .sh-sub { font-size: 9pt; }
   .sh-radio { margin-top: 24pt; }
   .sh-block { break-inside: avoid; }
 }

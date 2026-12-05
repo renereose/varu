@@ -67,10 +67,15 @@
         <legend class="label" data-i18n="planContacts">Family and close contacts</legend>
         <ul id="contacts" class="inset-list plan-contacts"></ul>
       </fieldset>
-      <label class="plan-field"><span class="label" data-i18n="planMeetNear">Meeting place near home</span>
-        <input id="plan-near" data-key="near" autocomplete="off"></label>
-      <label class="plan-field"><span class="label" data-i18n="planMeetFar">Meeting place further away</span>
-        <input id="plan-far" data-key="far" autocomplete="off"></label>
+      <div class="plan-field" id="meet-near"></div>
+      <div class="plan-field" id="meet-far"></div>
+      <section class="plan-field plan-places" aria-labelledby="places-label">
+        <div class="places-head">
+          <h2 class="label" id="places-label" data-i18n="spPlaces">Places</h2>
+          <a class="plan-link" id="places-open" href="map.html" data-i18n="spOpenMap">Open the map</a>
+        </div>
+        <div id="plan-places"></div>
+      </section>
       <label class="plan-field"><span class="label" data-i18n="planDocs">Where documents and medicines are kept</span>
         <textarea id="plan-docs" data-key="docs" rows="3"></textarea></label>
       <label class="plan-field"><span class="label" data-i18n="planNotes">Notes</span>

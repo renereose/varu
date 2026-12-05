@@ -9,6 +9,7 @@ import { setUpMarkers } from "./markers.js";
 import { setUpNearby } from "./nearby.js";
 import { POI_ICONS, placeOf, poiCss, typeLabel } from "./poi-meta.js";
 import { pinElement, setUpRouting } from "./route.js";
+import { setUpSaved } from "./saved.js";
 import { setUpSearch } from "./search.js";
 import { phoneTop, setUpSheet, sheetCover } from "./sheet.js";
 import { inlineError } from "./ui.js";
@@ -125,6 +126,7 @@ function startMap(mapInfo) {
   if (Number.isFinite(manifest.home?.lon) && Number.isFinite(manifest.home?.lat)) {
     new maplibregl.Marker({ element: pinElement(), anchor: "bottom" }).setLngLat([manifest.home.lon, manifest.home.lat]).addTo(map);
   }
+  const saved = setUpSaved(map, { lang, geolocate, routing: () => routing });
   const status = setUpStatus(map);
   // The search box and the layers list are there at once (they come from the
   // manifest); routing waits for the style.
@@ -132,8 +134,9 @@ function startMap(mapInfo) {
   const places = setUpPois(map, geolocate, markers, layersButton, (fn) => { picked = fn; });
   setUpSearch(map, { manifest, lang, base, routing: () => routing, geolocate });
   map.on("load", () => {
-    routing = setUpRouting(map, { manifest, lang, geolocate, markers });
+    routing = setUpRouting(map, { manifest, lang, geolocate, markers, saved });
     places.ready();
+    saved.ready();
     status.tilesDone();
   });
   setUpSheet({ map, area: $("map-area"), panel: $("panel"), lang });
