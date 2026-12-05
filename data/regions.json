@@ -1,0 +1,109 @@
+{
+ "engine": {
+  "file": "varu.wasm.gz",
+  "hash": "edd29e96991c1a22",
+  "size": 3107978
+ },
+ "regions": [
+  {
+   "id": "ee",
+   "name": {
+    "en": "Estonia",
+    "et": "Eesti",
+    "lv": "Igaunija",
+    "lt": "Estija",
+    "fi": "Viro"
+   },
+   "languages": [
+    "et",
+    "en"
+   ],
+   "size": 384088050,
+   "center": [
+    25.0,
+    58.65
+   ],
+   "bounds": [
+    21.3,
+    57.45,
+    28.3,
+    59.9
+   ]
+  },
+  {
+   "id": "lv",
+   "name": {
+    "en": "Latvia",
+    "et": "Läti",
+    "lv": "Latvija",
+    "lt": "Latvija",
+    "fi": "Latvia"
+   },
+   "languages": [
+    "lv",
+    "en"
+   ],
+   "size": 589254807,
+   "center": [
+    24.6,
+    56.9
+   ],
+   "bounds": [
+    20.9,
+    55.6,
+    28.3,
+    58.1
+   ]
+  },
+  {
+   "id": "lt",
+   "name": {
+    "en": "Lithuania",
+    "et": "Leedu",
+    "lv": "Lietuva",
+    "lt": "Lietuva",
+    "fi": "Liettua"
+   },
+   "languages": [
+    "lt",
+    "en"
+   ],
+   "size": 741205625,
+   "center": [
+    23.9,
+    55.2
+   ],
+   "bounds": [
+    20.9,
+    53.85,
+    26.9,
+    56.5
+   ]
+  },
+  {
+   "id": "fi",
+   "name": {
+    "en": "Finland",
+    "et": "Soome",
+    "lv": "Somija",
+    "lt": "Suomija",
+    "fi": "Suomi"
+   },
+   "languages": [
+    "fi",
+    "en"
+   ],
+   "size": 2035277214,
+   "center": [
+    25.5,
+    64.5
+   ],
+   "bounds": [
+    19.0,
+    59.7,
+    31.6,
+    70.1
+   ]
+  }
+ ]
+}

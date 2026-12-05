@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <base href="/">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Library</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 160'%3E%3Crect width='160' height='160' rx='36' fill='%230A6B50'/%3E%3Cpath d='M95.36 43.14H118.91L91.26 116.86H68.74Z' fill='%23fff' opacity='.5'/%3E%3Cpath d='M41.09 43.14H64.64L91.26 116.86H68.74Z' fill='%23fff'/%3E%3C/svg%3E">
+  <!-- Served at /library/, so every address here is absolute. -->
+  <meta name="theme-color" content="#FBFBFD" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#161617" media="(prefers-color-scheme: dark)">
+  <script src="/js/theme.js"></script>
+  <link rel="preload" href="/fonts/Inter.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/InterTight-SemiBold.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/app.css">
+  <link rel="stylesheet" href="/css/library.css">
+</head>
+<body class="library-page">
+  <header class="site-header">
+    <div class="gnav">
+      <div class="gnav-row">
+        <a class="brand" href="/"><span class="logo"><svg data-icon="varu"></svg></span><strong>Varu</strong><span class="region"></span></a>
+        <nav class="gnav-tabs" aria-label="Varu">
+          <a href="/" data-i18n="navHome">Home</a>
+          <a href="/map.html" data-needs="map" data-i18n="navMap">Map</a>
+          <a href="/library/" aria-current="page" data-needs="library" data-i18n="library">Library</a>
+          <a href="/ready.html" data-i18n="guideShort">Guide</a>
+          <a href="/settings.html" data-i18n="navSettings">Settings</a>
+        </nav>
+        <nav class="gnav-links" aria-label="Varu">
+          <a href="/map.html" data-needs="map" data-i18n="navMap">Map</a>
+          <a href="/library/" aria-current="page" data-needs="library" data-i18n="library">Library</a>
+          <a href="/ready.html" data-i18n="guideTitle">Emergency guide</a>
+          <a href="/plan.html" data-i18n="navMyPlan">My plan</a>
+          <a href="/share.html" data-share data-i18n="navShare">Share</a>
+          <a href="/settings.html" data-i18n="navSettings">Settings</a>
+        </nav>
+        <div class="gnav-tools">
+          <a class="icon-btn search-link" href="/library/" data-needs="library" data-i18n-label="searchLibrary"><svg data-icon="search"></svg></a>
+          <a class="call112" href="tel:112" data-i18n-label="call112"><svg data-icon="phone"></svg><span class="long" data-i18n="call112">Call 112</span><span class="short">112</span></a>
+        </div>
+      </div>
+    </div>
+    <div class="local-bar">
+      <div class="local-row">
+        <p class="local-title"></p>
+        <div class="local-actions">
+          <p class="local-status"></p>
+          <span class="offline-badge" hidden></span>
+          <a class="call112" href="tel:112" data-i18n-label="call112"><svg data-icon="phone"></svg><span class="long" data-i18n="call112">Call 112</span><span class="short">112</span></a>
+        </div>
+      </div>
+    </div>
+  </header>
+  <section class="lib-head band-alt" aria-labelledby="lib-title">
+    <div class="lib-head-inner">
+      <h1 class="large-title lib-title" id="lib-title"><span data-i18n="library">Library</span><span class="lib-dot" aria-hidden="true">.</span></h1>
+      <p class="lib-lead" data-i18n="libLead">Wikipedia and reference works, searchable without the internet.</p>
+      <form class="lib-search-row" role="search" id="search">
+        <div class="lib-search">
+          <svg data-icon="search"></svg>
+          <input id="q" type="search" autocomplete="off" spellcheck="false" enterkeyhint="search">
+          <button type="button" id="q-clear" class="q-clear" data-i18n-label="clear" hidden><svg data-icon="x"></svg></button>
+        </div>
+        <button type="button" id="q-cancel" class="q-cancel" data-i18n="cancel">Cancel</button>
+      </form>
+      <div id="book-chips" class="scope" role="group" data-i18n-label="bookFilter" hidden></div>
+      <p class="lib-medical" data-i18n="libraryMedicalNote">The medical encyclopedia is not a substitute for a doctor. In an emergency, call 112.</p>
+    </div>
+  </section>
+
+  <main class="wrap lib-body">
+    <div class="lib-main">
+      <p id="preparing" class="lib-note" hidden></p>
+      <p id="hit-count" class="lib-count" role="status" hidden></p>
+      <ul id="hits" class="hits" hidden></ul>
+      <div class="more-row"><button type="button" id="more" class="btn btn-pill more-btn" data-i18n="showMore" hidden>Show more results</button></div>
+      <div id="no-hits" class="no-hits" hidden>
+        <svg class="nr-icon" data-icon="search"></svg>
+        <h2 class="nr-title" data-i18n="noResultsTitle">Nothing in the library matches that.</h2>
+        <p class="nr-body nr-wide" id="nr-body"></p>
+        <p class="nr-body nr-narrow" id="nr-body-short"></p>
+        <a class="nr-link" href="/ready.html"><span data-i18n="noResultsLink">Open the emergency guide</span><svg data-icon="chevron-right"></svg></a>
+      </div>
+      <section id="topics" class="topics" hidden>
+        <h2 class="side-title" data-i18n="topicsTitle">Survival and DIY</h2>
+        <div id="topic-list" class="topic-list"></div>
+      </section>
+    </div>
+    <aside class="lib-side">
+      <section id="books-box" hidden>
+        <h2 class="side-title" data-i18n="onDevice">On this device</h2>
+        <ul id="books" class="inset-list"></ul>
+        <p id="books-total" class="books-total num"></p>
+      </section>
+      <section id="topic-index-box" class="topic-index-box" hidden>
+        <h2 class="side-title" data-i18n="topicsTitle">Survival and DIY</h2>
+        <ul id="topic-index" class="inset-list topic-index"></ul>
+      </section>
+    </aside>
+
+    <section id="none" class="lib-none tile" hidden>
+      <div class="none-text">
+        <p class="eyebrow" id="none-eyebrow"></p>
+        <h2 id="none-title"></h2>
+        <p class="none-body" id="none-body"></p>
+        <ol id="none-steps" class="inset-list none-steps"></ol>
+        <div class="none-actions">
+          <a id="none-cta" class="btn btn-primary btn-pill" hidden></a>
+          <a id="none-link" class="none-link" hidden><span></span><svg data-icon="chevron-right"></svg></a>
+          <p id="none-note" class="none-note" hidden></p>
+        </div>
+      </div>
+      <picture class="none-photo">
+        <source type="image/webp" srcset="/img/books-640.webp 640w, /img/books-1264.webp 1264w" sizes="(min-width: 720px) 440px, 100vw">
+        <img src="/img/books-640.jpg" srcset="/img/books-640.jpg 640w, /img/books-1264.jpg 1264w" sizes="(min-width: 720px) 440px, 100vw" width="1264" height="842" alt="" loading="lazy">
+      </picture>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="foot-inner">
+      <ul id="attribution" class="foot-notes"></ul>
+      <p data-i18n="independent">Varu is an independent project, not made by or connected to any government or rescue service.</p>
+      <div class="foot-rule"></div>
+      <div class="foot-bottom">
+        <p class="foot-meta"><span id="version"></span><a href="/licenses/THIRD-PARTY.txt" data-i18n="licences">Licences</a><span><span data-i18n="fonts">Fonts</span>: <a href="/fonts/Inter-OFL.txt">Inter</a>, <a href="/fonts/InterTight-OFL.txt">Inter Tight</a></span><span class="offline-badge foot-badge" hidden></span></p>
+        <div class="foot-controls">
+          <span id="foot-region"></span>
+          <div class="foot-langs" id="foot-langs" role="group" data-i18n-label="language"></div>
+          <button type="button" class="text-btn" data-theme-cycle><span data-i18n="appearance">Appearance</span>: <span data-theme-name></span></button>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <nav class="tabbar" aria-label="Varu">
+    <a href="/"><svg data-icon="house"></svg><span data-i18n="navHome">Home</span></a>
+    <a href="/map.html" data-needs="map"><svg data-icon="map"></svg><span data-i18n="navMap">Map</span></a>
+    <a href="/library/" aria-current="page" data-needs="library"><svg data-icon="library-big"></svg><span data-i18n="library">Library</span></a>
+    <a href="/ready.html"><svg data-icon="briefcase-medical"></svg><span data-i18n="guideShort">Guide</span></a>
+    <a href="/settings.html"><svg data-icon="settings"></svg><span data-i18n="navSettings">Settings</span></a>
+  </nav>
+
+  <script type="module" src="/js/library.js"></script>
+</body>
+</html>

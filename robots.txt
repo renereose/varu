@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /live/
+Disallow: /app/
+Disallow: /data/
+
+Sitemap: https://varuapp.eu/sitemap.xml
