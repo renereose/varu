@@ -84,12 +84,54 @@ function olderThanApp(drive) {
   return i >= 0 && data[i] < mine[i];
 }
 async function offerUpdate(drive) {
-  const l = LABELS[app.getLocale().slice(0, 2)] ?? LABELS.en;
+  const l = labels();
   const { response } = await dialog.showMessageBox(win, {
     type: "question", buttons: [l.update, l.later], defaultId: 0, cancelId: 1,
     message: l.updateTitle, detail: l.updateText.replace("{version}", app.getVersion()),
   });
   if (response === 0) startInstaller(drive);
+}
+
+// The app does not update itself: when a newer release exists, say so once and
+// point to the website. The one request asks GitHub where "latest" points and
+// sends nothing about the user.
+const LATEST = "https://github.com/renereose/varu/releases/latest";
+const updatesFile = () => path.join(app.getPath("userData"), "updates.json");
+const newer = (a, b) => { const i = a.findIndex((n, k) => n !== b[k]); return i >= 0 && a[i] > b[i]; };
+/** The release "latest" points at, such as "v0.3.13"; null when it cannot be read. */
+async function latestTag() {
+  try {
+    const res = await fetch(LATEST, { redirect: "manual", signal: AbortSignal.timeout(10000) });
+    return /\/tag\/(v\d+\.\d+\.\d+)$/.exec(res.headers.get("location") ?? "")?.[1] ?? null;
+  } catch {
+    return null;
+  }
+}
+async function offerNewVersion() {
+  const mine = parseVersion(app.getVersion());
+  if (!app.isPackaged || !mine) return; // a development build
+  let seen = {};
+  try { seen = JSON.parse(fs.readFileSync(updatesFile(), "utf8")); } catch { /* first run */ }
+  const now = Date.now();
+  const last = Number(seen.checked) || 0;
+  if (now - last < 24 * 60 * 60 * 1000 && last <= now) return;
+  const tag = await latestTag();
+  if (!tag) return; // offline or unreachable: say nothing, try next launch
+  seen.checked = now;
+  const latest = parseVersion(tag);
+  const shown = parseVersion(seen.shown);
+  const offer = newer(latest, mine) && !(shown && !newer(latest, shown)); // each version is offered once
+  if (offer && mode === "viewer" && win) seen.shown = tag.slice(1);
+  try { fs.writeFileSync(updatesFile(), JSON.stringify(seen)); } catch { /* the check just repeats */ }
+  if (!offer || mode !== "viewer" || !win) return; // the screen moved on while the check ran
+  const l = labels();
+  const code = app.getLocale().slice(0, 2);
+  const site = `https://varuapp.eu/${["et", "lv", "lt", "fi"].includes(code) ? code + "/" : ""}#download`;
+  const { response } = await dialog.showMessageBox(win, {
+    type: "info", buttons: [l.update, l.later], defaultId: 0, cancelId: 1,
+    message: l.newTitle.replace("{version}", tag.slice(1)), detail: l.newText,
+  });
+  if (response === 0) shell.openExternal(site);
 }
 
 /** Starts a Go program and shows the address it prints. */
@@ -144,19 +186,35 @@ const LABELS = {
     go: "Go", home: "Home", map: "Map", library: "Library", back: "Back", forward: "Forward", install: "Install or update…",
     update: "Update", later: "Later", updateTitle: "Update the maps and data?",
     updateText: "This is Varu {version}, but the maps, library and other data here come from an earlier version, so some new features are missing. Updating needs the internet.",
+    newTitle: "Varu {version} is available", newText: "A new version of Varu is available. Updating needs the internet.",
   },
   et: {
     go: "Mine", home: "Avaleht", map: "Kaart", library: "Raamatukogu", back: "Tagasi", forward: "Edasi", install: "Paigalda või uuenda…",
     update: "Uuenda", later: "Hiljem", updateTitle: "Uuenda kaarte ja andmeid?",
     updateText: "See on Varu {version}, kuid siinsed kaardid, raamatukogu ja muud andmed on varasemast versioonist, nii et osa uusi võimalusi puudub. Uuendamiseks on vaja internetti.",
+    newTitle: "Varu {version} on saadaval", newText: "Varu uus versioon on saadaval. Uuendamiseks on vaja internetti.",
+  },
+  // Only the update notices are translated; the menus stay English.
+  lv: {
+    update: "Atjaunināt", later: "Vēlāk", newTitle: "Ir pieejama Varu {version}",
+    newText: "Ir pieejama jauna Varu versija. Atjaunināšanai nepieciešams internets.",
+  },
+  lt: {
+    update: "Atnaujinti", later: "Vėliau", newTitle: "Pasiekiama Varu {version}",
+    newText: "Yra nauja Varu versija. Atnaujinti reikia interneto.",
+  },
+  fi: {
+    update: "Päivitä", later: "Myöhemmin", newTitle: "Varu {version} on saatavilla",
+    newText: "Varusta on saatavilla uusi versio. Päivittäminen vaatii internetyhteyden.",
   },
 };
+const labels = () => ({ ...LABELS.en, ...LABELS[app.getLocale().slice(0, 2)] });
 
 const focused = () => (BrowserWindow.getFocusedWindow() ?? win).webContents;
 
 function menu() {
   const mac = process.platform === "darwin";
-  const l = LABELS[app.getLocale().slice(0, 2)] ?? LABELS.en;
+  const l = labels();
   const nav = (label, accelerator, where) => ({ label, accelerator, click: () => go(where) });
   Menu.setApplicationMenu(Menu.buildFromTemplate([
     ...(mac ? [{ role: "appMenu" }] : []),
@@ -215,6 +273,7 @@ app.whenReady().then(() => {
   if (drive) {
     startViewer(drive);
     if (olderThanApp(drive)) offerUpdate(drive);
+    else offerNewVersion();
   } else {
     startInstaller();
   }
