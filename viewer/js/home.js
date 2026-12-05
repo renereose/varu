@@ -292,7 +292,7 @@ if (supplyIds.length) {
 const plan = readJson(PLAN_KEY, {});
 const filled = (value) => typeof value === "string" && value.trim() !== "";
 const planReady = (Array.isArray(plan.contacts) && plan.contacts.some((c) => c && (filled(c.name) || filled(c.phone))))
-  || filled(plan.near) || filled(plan.far);
+  || filled(plan.near) || filled(plan.far) || filled(plan.nearPlace) || filled(plan.farPlace);
 $("plan-state").classList.toggle("is-ready", planReady);
 $("plan-state").replaceChildren(...(planReady ? [icon("circle-check"), t(lang, "homePlanReady")] : [t(lang, "homePlanMake")]));
 $("plan-hint").textContent = planReady ? "" : t(lang, "homePlanHint");

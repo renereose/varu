@@ -82,6 +82,19 @@
 
       <div class="map-body" id="map-body">
         <section id="place" class="place" aria-live="polite">
+          <div id="saved-box" class="place-idle saved-idle" aria-live="off" hidden>
+            <div class="saved-head">
+              <h2 class="place-label" data-i18n="spTitle">Saved places</h2>
+              <button type="button" id="saved-all" class="link" aria-expanded="false" hidden></button>
+            </div>
+            <ul id="saved-list" class="nearest-list"></ul>
+            <div id="saved-empty" class="saved-empty" hidden>
+              <h3 class="se-title" data-i18n="spEmptyTitle">Save the places that matter</h3>
+              <p class="se-body"><span class="wide" data-i18n="spEmptyWide"></span><span class="narrow" data-i18n="spEmptyNarrow"></span></p>
+              <button type="button" id="saved-here" class="se-here" hidden><svg data-icon="locate-fixed"></svg><span data-i18n="spHere">Save where I am</span></button>
+            </div>
+          </div>
+
           <div id="nearest-box" class="place-idle" aria-live="off" hidden>
             <h2 class="place-label" data-i18n="nearestToYou">Nearest to you</h2>
             <ul id="nearest-list" class="nearest-list"></ul>
@@ -108,8 +121,11 @@
               <button type="button" id="route-start" class="btn btn-primary route-start" hidden><svg id="route-start-icon" data-icon="navigation"></svg><span data-i18n="directions">Start navigation</span></button>
               <button type="button" id="route-retry" class="btn btn-primary route-retry" hidden data-i18n="shareRetry">Try again</button>
               <button type="button" id="route-all" class="btn route-all" hidden></button>
+              <button type="button" id="route-save" class="btn route-save" aria-pressed="false" hidden><svg data-icon="bookmark"></svg><span></span></button>
+              <button type="button" id="route-edit" class="btn route-edit" hidden><svg data-icon="pencil"></svg><span data-i18n="spEdit">Edit</span></button>
               <button type="button" id="route-end" class="btn btn-primary route-end" data-i18n="navEnd">End</button>
             </div>
+            <div id="saved-detail" class="saved-detail" hidden></div>
             <div id="route-notes" class="route-notes"></div>
             <p class="route-safety" data-i18n="routeSafety">Estimate from OpenStreetMap. Follow road signs.</p>
           </div>
@@ -134,6 +150,57 @@
       </div>
       <div class="ls-body" id="ls-body"></div>
     </section>
+
+    <dialog id="place-dialog" class="place-dialog" aria-labelledby="pd-title">
+      <form id="pd-form" class="pd-form">
+        <header class="pd-head">
+          <h2 id="pd-title" class="pd-title"></h2>
+          <button type="button" id="pd-close" class="pd-close" data-i18n-label="close"><svg data-icon="x"></svg></button>
+        </header>
+        <div class="pd-body">
+          <div class="pd-loc">
+            <p id="pd-address" class="pd-address"></p>
+            <p id="pd-coords" class="pd-coords num"></p>
+          </div>
+          <label class="pd-field"><span class="label" data-i18n="spName">Name</span>
+            <input id="pd-name" class="pd-input" required maxlength="120" autocomplete="off"></label>
+          <fieldset class="pd-field"><legend class="label" data-i18n="spKind">Kind</legend>
+            <div id="pd-kinds" class="pd-chips"></div></fieldset>
+          <label class="pd-field"><span class="label" data-i18n="planNotes">Notes</span>
+            <textarea id="pd-notes" class="pd-input" rows="3"></textarea></label>
+          <fieldset class="pd-field"><legend class="label" data-i18n="spInPlan">In my plan</legend>
+            <ul class="inset-list pd-plan">
+              <li><label class="pd-check"><input id="pd-near" type="checkbox" class="chip-input"><span data-i18n="planMeetNear">Meeting place near home</span><span id="pd-near-other" class="pd-other"></span><svg data-icon="check"></svg></label></li>
+              <li><label class="pd-check"><input id="pd-far" type="checkbox" class="chip-input"><span data-i18n="planMeetFar">Meeting place further away</span><span id="pd-far-other" class="pd-other"></span><svg data-icon="check"></svg></label></li>
+            </ul>
+            <p class="pd-hint" data-i18n="spPrints">Prints on your plan with the address and coordinates.</p></fieldset>
+          <details id="pd-more" class="pd-more">
+            <summary><span class="pd-more-text"><strong data-i18n="spMore">More details</strong><small data-i18n="spMoreSub">Contact, what’s there</small></span><svg data-icon="chevron-down"></svg></summary>
+            <div class="pd-more-body">
+              <fieldset class="pd-field"><legend class="label" data-i18n="spContact">Contact</legend>
+                <div class="pd-pair">
+                  <input id="pd-contact-name" class="pd-input" autocomplete="off" data-i18n-label="planName">
+                  <input id="pd-contact-phone" class="pd-input" type="tel" autocomplete="off" data-i18n-label="planPhone">
+                </div></fieldset>
+              <fieldset class="pd-field"><legend class="label" data-i18n="spHas">What’s there</legend>
+                <div id="pd-has" class="pd-chips"></div></fieldset>
+            </div>
+          </details>
+        </div>
+        <footer id="pd-foot" class="pd-foot">
+          <button type="button" id="pd-delete" class="pd-delete" hidden><svg data-icon="trash-2"></svg><span data-i18n="spDelete">Delete place</span></button>
+          <p id="pd-error" class="pd-error" role="alert" hidden></p>
+          <span class="pd-spacer"></span>
+          <button type="button" id="pd-cancel" class="btn" data-i18n="cancel">Cancel</button>
+          <button type="submit" id="pd-save" class="btn btn-primary" data-i18n="spSave">Save</button>
+        </footer>
+        <footer id="pd-confirm" class="pd-foot pd-confirm" hidden>
+          <div class="pd-confirm-text"><p id="pd-confirm-text"></p><p id="pd-confirm-plan" class="pd-hint" data-i18n="spAlsoPlan" hidden></p></div>
+          <button type="button" id="pd-confirm-no" class="btn" data-i18n="cancel">Cancel</button>
+          <button type="button" id="pd-confirm-yes" class="btn pd-danger" data-i18n="spDelete">Delete</button>
+        </footer>
+      </form>
+    </dialog>
 
     <div id="layers-notice" class="layers-notice-wrap" role="status"></div>
 

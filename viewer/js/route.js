@@ -9,6 +9,7 @@ import * as maplibregl from "../vendor/maplibre-gl.mjs";
 import { engineWaiting, onEngine, preparingText, store, stored, t } from "./common.js";
 import { icon } from "./icons.js";
 import { setUpNavigation } from "./nav.js";
+import { guessKind } from "./places.js";
 import { phoneTop, sheetCover } from "./sheet.js";
 import { clearToast, setBusy, setDisabled, showToast, tick } from "./ui.js";
 
@@ -41,6 +42,7 @@ function pickedDisc(kind) {
   const disc = Object.assign(document.createElement("span"), { className: "disc" });
   disc.style.setProperty("--size", "30px");
   disc.style.background = kind.color;
+  if (kind.glyph) disc.style.color = kind.glyph;
   disc.append(icon(kind.icon));
   return disc;
 }
@@ -50,16 +52,19 @@ function pickedPin(kind, name) {
   const pin = Object.assign(document.createElement("div"), { className: "sel-pin" });
   const disc = Object.assign(document.createElement("span"), { className: "sel-disc" });
   disc.style.background = kind.color;
+  if (kind.glyph) disc.style.color = kind.glyph;
   disc.append(icon(kind.icon));
   pin.append(disc);
   if (name) pin.append(Object.assign(document.createElement("span"), { className: "sel-name", textContent: name }));
   return pin;
 }
 
-/** Returns { buttons(lngLat, done, name), select(place, about), nearest(places, about) }, or null without road data.
- *  `about` is { id, label, type, color, icon, count, all() }: the layer the place comes from.
+/** Returns { buttons(lngLat, done, name), select(place, about), nearest(places, about), dest(), close() }, or null without road data.
+ *  `about` is { id, label, type, color, icon, count, all() }: the layer the place comes from. A saved place's
+ *  adds { glyph, detail, edit(button) }: the node shown under the buttons and what Edit does.
+ *  `saved` is { save(spec, opener), edit(place, opener), at(lngLat) } from saved.js.
  */
-export function setUpRouting(map, { manifest, lang, geolocate, markers }) {
+export function setUpRouting(map, { manifest, lang, geolocate, markers, saved }) {
   if (!manifest.routing?.file) return null;
 
   const panel = $("route-panel");
@@ -71,6 +76,9 @@ export function setUpRouting(map, { manifest, lang, geolocate, markers }) {
   const allButton = $("route-all");
   const alsoBox = $("also");
   const alsoList = $("also-list");
+  const saveButton = $("route-save");
+  const editButton = $("route-edit");
+  const detailBox = $("saved-detail");
   const area = $("map-area");
   const home = Number.isFinite(manifest.home?.lat) ? [manifest.home.lon, manifest.home.lat] : null;
 
@@ -101,7 +109,8 @@ export function setUpRouting(map, { manifest, lang, geolocate, markers }) {
   };
   const markDest = () => {
     unmarkDest();
-    if (about?.icon) {
+    // A saved place already has its own labelled pin: the halo marks it instead of a second name.
+    if (about?.icon && !about.detail) {
       pinMarker = new maplibregl.Marker({ element: pickedPin(about, destName), anchor: "bottom" }).setLngLat(dest).addTo(map);
       markers.namedByPin(destName, dest);
     }
@@ -217,7 +226,21 @@ export function setUpRouting(map, { manifest, lang, geolocate, markers }) {
     }));
     alsoBox.hidden = !alsoList.children.length || Boolean(s.loading || s.retry || s.finding);
     showModes();
+    detailBox.replaceChildren(...(about?.detail ? [about.detail] : []));
+    detailBox.hidden = !about?.detail;
+    syncSave();
   }
+
+  // Save on any place that is not a saved place's own card; Saved (and Edit) once it is saved.
+  function syncSave() {
+    const known = dest ? saved.at(dest) : null;
+    saveButton.hidden = !dest || Boolean(about?.edit);
+    saveButton.classList.toggle("is-saved", Boolean(known));
+    saveButton.querySelector("span").textContent = t(lang, known ? "spSaved" : "spSave");
+    saveButton.setAttribute("aria-pressed", String(Boolean(known)));
+    editButton.hidden = !about?.edit;
+  }
+  window.addEventListener("varu-places", () => { if (!panel.hidden) syncSave(); });
 
   // Both modes show their time once known, as in the design.
   function showModes() {
@@ -401,6 +424,8 @@ export function setUpRouting(map, { manifest, lang, geolocate, markers }) {
     panel.hidden = true;
     $("place").removeAttribute("aria-busy");
     $("also").hidden = true;
+    detailBox.replaceChildren();
+    detailBox.hidden = true;
     if (opener?.isConnected) opener.focus({ preventScroll: true });
     opener = null;
   }
@@ -418,6 +443,13 @@ export function setUpRouting(map, { manifest, lang, geolocate, markers }) {
     again();
   });
   allButton.addEventListener("click", () => about?.all?.());
+  editButton.addEventListener("click", () => about?.edit?.(editButton));
+  saveButton.addEventListener("click", () => {
+    if (!dest) return;
+    const known = saved.at(dest);
+    if (known) saved.edit(known, saveButton);
+    else saved.save({ lngLat: dest, name: destName ?? "", address: destAddress ?? "", kind: guessKind(about?.id) }, saveButton);
+  });
 
   const nav = setUpNavigation(map, {
     lang,
@@ -445,7 +477,11 @@ export function setUpRouting(map, { manifest, lang, geolocate, markers }) {
   function buttons(lngLat, done, name = null) {
     const p = maplibregl.LngLat.convert(lngLat).toArray();
     const box = Object.assign(document.createElement("div"), { className: "route-buttons" });
-    for (const [key, act, className] of [["routeHere", () => routeTo(p, name), "btn btn-primary"], ["startHere", () => startFrom(p), "btn"]]) {
+    for (const [key, act, className] of [
+      ["routeHere", () => routeTo(p, name), "btn btn-primary"],
+      ["startHere", () => startFrom(p), "btn"],
+      ["spSavePlace", () => saved.save({ lngLat: p, name: name ?? "", address: "", kind: "other" }, null), "btn"],
+    ]) {
       const button = Object.assign(document.createElement("button"), { type: "button", className, textContent: t(lang, key) });
       button.addEventListener("click", () => { done?.(); act(); });
       box.append(button);
@@ -534,7 +570,7 @@ export function setUpRouting(map, { manifest, lang, geolocate, markers }) {
   // A place picked on the map or in the nearest list: its card, with the way there.
   const select = (place, kind) => routeTo(place.lngLat, place.name, kind, place.address);
 
-  return { buttons, select, nearest };
+  return { buttons, select, nearest, dest: () => dest, close: clear };
 }
 
 export function formatDistance(metres, lang) {
