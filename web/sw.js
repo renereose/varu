@@ -218,6 +218,8 @@ async function app(request, url, region) {
       : `<base href="${APP}"><link rel="manifest" href="${scope}manifest.webmanifest">` +
         `<link rel="apple-touch-icon" href="${scope}apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes">` +
         `<script src="${scope}update.js" data-scope="${scope}" defer></script>`);
+    // The launcher's bar on a book's pages names the drive's root; here that is APP.
+    body = body.replace('<script type="module" src="/js/library-bar.js">', `<script type="module" src="${APP}js/library-bar.js">`);
     headers.delete("Content-Length"); // the page is longer now
   }
   const to = headers.get("Location");

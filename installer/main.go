@@ -31,6 +31,10 @@ import (
 // also picks which release the content comes from.
 var version = "dev"
 
+// testSource, set with -ldflags "-X main.testSource=…", is the -source default:
+// it lets a test build of the Android app install from a local release.
+var testSource = ""
+
 const repo = "https://github.com/renereose/varu"
 
 // An idle wizard exits after this long without the page asking
@@ -48,7 +52,7 @@ var wizard []byte
 var fonts embed.FS
 
 func main() {
-	source := flag.String("source", "", "where releases files come from: a URL or a local folder (default: this version's GitHub release)")
+	source := flag.String("source", testSource, "where releases files come from: a URL or a local folder (default: this version's GitHub release)")
 	port := flag.Int("port", 8470, "preferred port")
 	noBrowser := flag.Bool("no-browser", false, "do not open the browser")
 	// For the Android app, which knows its storage places and the DNS servers.

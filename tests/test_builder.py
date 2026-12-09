@@ -27,7 +27,7 @@ from builder.config import ConfigError, ZimSpec, load_region, load_sources, pars
 from builder.context import Context, StepError  # noqa: E402
 from builder.data import (  # noqa: E402
     choose_zim, fetch_pois, official_to_geojson, older_editions, overpass_query, overpass_to_geojson, parse_catalog,
-    remove_older_editions,
+    remove_older_editions, step_library,
 )
 from builder.fetch import FetchError, download, sri_matches  # noqa: E402
 from builder.manifest import build_manifest  # noqa: E402
@@ -133,6 +133,40 @@ class ConfigTests(unittest.TestCase):
                                "routing": {"osm_extract": "https://example.org/xx.osm.pbf"}, "places": {"osm": True}})
         self.assertTrue(region.places_osm)
         self.assertEqual(region.guides, "ee")
+
+
+class LibrarySourceTests(unittest.TestCase):
+    BASE = {"id": "xx", "country_code": "XX"}
+
+    def test_source_defaults_to_kiwix(self):
+        region = parse_region({**self.BASE, "library": [
+            {"name": "wikipedia_xx_all"}, {"name": "varu-books", "source": "varu"}, {"name": "b", "source": "kiwix"}]})
+        self.assertEqual([z.source for z in region.library], ["kiwix", "varu", "kiwix"])
+
+    def test_shipped_regions_list_the_shelf_first(self):
+        for region_id in ("ee", "lv", "lt", "fi"):
+            first = load_region(region_id, REPO).library[0]
+            self.assertEqual((first.name, first.source), ("varu-books", "varu"), region_id)
+        self.assertEqual([z.source for z in load_region("ee-sample", REPO).library], [])
+
+    def test_unknown_source_names_the_region_file(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp, "xx.toml")
+            path.write_text('id = "xx"\ncountry_code = "XX"\n[[library]]\nname = "a"\nsource = "mirror"\n')
+            with self.assertRaises(ConfigError) as caught:
+                load_region(str(path), REPO)
+            self.assertIn(str(path), str(caught.exception))
+            self.assertIn("source must be", str(caught.exception))
+        with self.assertRaises(ConfigError):
+            parse_region({**self.BASE, "library": [{"name": "a", "source": "varu", "url": "https://x/a.zim"}]})
+
+    def test_library_step_leaves_varu_books_alone(self):
+        region = parse_region({**self.BASE, "library": [{"name": "varu-books", "source": "varu"}]})
+        with tempfile.TemporaryDirectory() as tmp:
+            ctx = Context(repo=REPO, out=Path(tmp), cache=Path(tmp), region=region, sources=load_sources(REPO))
+            with mock.patch("builder.data.fetch_bytes", side_effect=AssertionError("no catalogue request")):
+                step_library(ctx)
+            self.assertFalse(Path(tmp, "library").exists())
 
 
 class OverpassTests(unittest.TestCase):
@@ -600,6 +634,57 @@ class ReleaseTests(unittest.TestCase):
             self.assertEqual(entry["places"]["path"], "maps/ee-sample.places")
             self.assertEqual(entry["library"], [])
             self.assertEqual([(d["asset"], d["path"]) for d in index["desktop"]], [("Varu-macOS.dmg", "Varu-macOS.dmg")])
+
+    def varu_drive(self, tmp: Path, edition: str = "2026-12") -> tuple[Path, Path]:
+        drive, out = tmp / "drive", tmp / "dist"
+        (drive / "library").mkdir(parents=True)
+        (drive / "library" / f"varu-books_{edition}.zim").write_bytes(b"shelf " + edition.encode())
+        (drive / "library" / f"varu-books_{edition}.search").write_bytes(b"index " + edition.encode())
+        (drive / "manifest.json").write_text(json.dumps({"library": [{
+            "file": f"library/varu-books_{edition}.zim", "name": "varu-books", "title": "Varu handbooks", "language": "eng"}]}))
+        return drive, out
+
+    def test_package_hosts_the_varu_books(self):
+        region = parse_region({"id": "xx", "country_code": "XX", "library": [{"name": "varu-books", "source": "varu"}]})
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            drive, out = self.varu_drive(tmp)
+            cache = tmp / "cache"
+            (cache / "zim").mkdir(parents=True)
+            (cache / "zim" / "varu-books_2026-11.zim").write_bytes(b"old")
+            (cache / "zim" / "varu-books_2026-11.search").write_bytes(b"old")
+            (cache / "zim" / "other_2026-11.zim").write_bytes(b"kept")
+
+            with mock.patch("builder.release.fetch_bytes", side_effect=AssertionError("no catalogue request")), \
+                    mock.patch("builder.release.urllib.request.urlopen", side_effect=AssertionError("no network")):
+                package(region, drive, out, catalog="unused", log=lambda _: None, cache=cache)  # no repo: no indexing of Kiwix books
+
+            zim, search = b"shelf 2026-12", b"index 2026-12"
+            self.assertEqual(json.loads((out / "regions.json").read_text())["regions"][0]["library"], [{
+                "name": "varu-books", "title": "Varu handbooks", "language": "eng",
+                "file": "varu-books_2026-12.zim", "url": "release:varu-books_2026-12.zim",
+                "size": len(zim), "sha256": hashlib.sha256(zim).hexdigest(), "default": True,
+                "search": {"asset": "varu-books_2026-12.search", "size": len(search),
+                           "sha256": hashlib.sha256(search).hexdigest(), "path": "library/varu-books_2026-12.search"},
+            }])
+            self.assertEqual((out / "varu-books_2026-12.zim").read_bytes(), zim)
+            self.assertEqual((out / "varu-books_2026-12.search").read_bytes(), search)
+            self.assertEqual(sorted(p.name for p in (cache / "zim").iterdir()),
+                             ["other_2026-11.zim", "varu-books_2026-12.search", "varu-books_2026-12.zim"])
+            with zipfile.ZipFile(out / "varu-xx.zip") as bundle:
+                self.assertEqual(bundle.namelist(), ["manifest.json"])  # the shelf is a release asset, not in the bundle
+
+    def test_package_without_the_shelf_says_so(self):
+        region = parse_region({"id": "xx", "country_code": "XX", "library": [{"name": "varu-books", "source": "varu"}]})
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            drive, out = self.varu_drive(tmp)
+            (drive / "library" / "varu-books_2026-12.search").unlink()
+            with self.assertRaisesRegex(FetchError, r"varu-books_2026-12\.search is missing"):
+                package(region, drive, out, catalog="unused", log=lambda _: None)
+            (drive / "library" / "varu-books_2026-12.zim").unlink()
+            with self.assertRaisesRegex(FetchError, "no library/varu-books_"):
+                package(region, drive, out, catalog="unused", log=lambda _: None)
 
 
 if __name__ == "__main__":

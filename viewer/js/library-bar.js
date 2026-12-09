@@ -2,9 +2,12 @@
 // search in this book, and to the library. In a shadow root, so the book's
 // own styles cannot touch it.
 
-import { currentLanguage, t } from "/js/common.js";
+import { currentLanguage, t } from "./common.js";
 
-const manifest = await fetch("/manifest.json").then((res) => (res.ok ? res.json() : {})).catch(() => ({}));
+// The drive's root as an address: "/" on a drive, but under app/ (or live/<region>/) in the web app.
+const ROOT = new URL("../", import.meta.url).pathname;
+
+const manifest = await fetch(`${ROOT}manifest.json`).then((res) => (res.ok ? res.json() : {})).catch(() => ({}));
 const lang = currentLanguage(manifest);
 
 const host = document.createElement("varu-bar");
@@ -18,20 +21,21 @@ root.innerHTML = `<style>
   a.find { display: flex; align-items: center; gap: 6px; }
   @media print { nav { display: none; } }
 </style>
-<nav><button type="button"></button><a class="find"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><span></span></a><a href="/library/"></a></nav>`;
+<nav><button type="button"></button><a class="find"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><span></span></a><a></a></nav>`;
 
 const back = root.querySelector("nav > button");
-const library = root.querySelector('a[href="/library/"]');
+const library = root.querySelector("nav > a:last-child");
+library.href = `${ROOT}library/`;
 back.textContent = `← ${t(lang, "back")}`;
 library.textContent = t(lang, "library");
 
 // Search opens this book's own search page (/library/<book>/).
 const find = root.querySelector("a.find");
-find.href = `/library/${location.pathname.split("/")[2]}/`;
+find.href = `${ROOT}library/${location.pathname.slice(ROOT.length).split("/")[1]}/`;
 find.querySelector("span").textContent = t(lang, "search");
 
 // A page opened in its own window has nowhere to go back to.
-back.addEventListener("click", () => (history.length > 1 ? history.back() : location.assign("/library/")));
+back.addEventListener("click", () => (history.length > 1 ? history.back() : location.assign(`${ROOT}library/`)));
 document.body.append(host);
 
 // Keep it in the corner of what is on screen. On a phone, a page wider than

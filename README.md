@@ -40,7 +40,7 @@ own devices, so they work with no internet at all:
 - 🔎 **Search**: towns, villages, streets and house addresses across every country you chose.
 - 🧭 **Directions**: walking or driving, across borders too, and "take me to the nearest shelter, by road".
 - 📍 **Live directions** on a phone: the next turn, the street name, how far is left.
-- 📚 **A library**: your country's Wikipedia (each chosen country's), a medical encyclopedia and a post-disaster handbook collection, searchable.
+- 📚 **A library**: your country's Wikipedia (each chosen country's), a medical encyclopedia, a post-disaster handbook collection and Varu's own handbooks (first aid, survival, winter survival, household preparedness and safe water, in English, Estonian, Latvian, Lithuanian and Finnish), searchable.
 
 Varu is free and open source. It doesn't track you, has no ads or accounts,
 and needs the internet only once, to download everything.
@@ -94,6 +94,7 @@ Analytics, without cookies or personal data.
 | Your country's Wikipedia | Estonian (Vikipeedia) 3.1 GB, Latvian 1.9 GB, Lithuanian 2.6 GB, Finnish (without pictures) 2.8 GB |
 | WikiMed medical encyclopedia (English) | 2.0 GB |
 | Post Disaster Resource Library (English) | 0.6 GB |
+| Varu handbooks (English, Estonian, Latvian, Lithuanian, Finnish): First Aid, Survival, Winter Survival, Are You Ready?, Safe Water. Picked by default | 5.2 MB |
 
 With several countries, the drive has one map of them all: street level
 around your home, the rest of each country down to town level. With a home
@@ -669,6 +670,10 @@ Varu can't send help. **In an emergency, call 112.**
 | Addresses, streets, towns (Latvia, Lithuania, Finland) | © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors | ODbL |
 | Wikipedia in each country's language, WikiMed | Wikipedia, packaged by [Kiwix](https://kiwix.org) | CC BY-SA |
 | Post Disaster Resource Library | [Kiwix](https://library.kiwix.org) | each document's own |
+| Varu handbooks: First Aid (TC 4-02.1), Survival (ATP 3-50.21) | US Army, Headquarters, Department of the Army, reset for reading on a phone and translated | US federal government work, public domain |
+| Varu handbooks: Winter Survival | US Marine Corps Mountain Warfare Training Center, reset and translated | US federal government work, public domain |
+| Varu handbooks: Are You Ready? | FEMA, reset and translated | US federal government work, public domain |
+| Varu handbooks: Safe Water (Safe Water School Training Manual) | SODIS (Eawag) and Antenna Technologies Foundation, reset and translated | may be copied, translated and adapted with the source named |
 | Varu itself | this repository | [MIT](LICENSE) |
 
 Varu converts these lists to its own format and keeps only the fields it

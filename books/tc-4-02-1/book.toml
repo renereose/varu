@@ -1,0 +1,10 @@
+title = "First Aid"
+subtitle = "TC 4-02.1 · US Army · 2016, with changes to 2018"
+publisher = "Headquarters, Department of the Army"
+year = 2018
+order = 1
+licence = "US federal government work, public domain. Approved for public release; distribution is unlimited."
+
+[source]
+url = "https://ciehub.info/ref/TC/4-02x1_2018.pdf"
+sha256 = "03a9505bd7fa1f5a13b2ea89b18d9ac1d0d2f9bdd50b0806eb1c692b19004791"

@@ -224,9 +224,13 @@ func (l *library) serve(w http.ResponseWriter, r *http.Request) {
 	l.content(w, r, b, e)
 }
 
-// barScript is added to every page of a book: a way back, to the library
-// and to search, wherever the page came from.
-var barScript = []byte(`<script type="module" src="/js/library-bar.js"></script>`)
+// barScript is added to every page of a book: the theme chosen in Varu
+// (applied before the page draws, as js/theme.js does for Varu's own pages),
+// and a way back, to the library and to search, wherever the page came from.
+var barScript = []byte(`<script>(function(){var m=document.cookie.match(/(?:^|; )varu_theme=([^;]*)/),v=m&&m[1];` +
+	`if(!v)try{v=localStorage.getItem("varu.theme")}catch(e){}` +
+	`if(v==="light"||v==="dark")document.documentElement.dataset.theme=v})()</script>` +
+	`<script type="module" src="/js/library-bar.js"></script>`)
 
 func (l *library) content(w http.ResponseWriter, r *http.Request, b *book, e zim.Entry) {
 	data, err := b.a.Content(e)

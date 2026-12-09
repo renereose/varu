@@ -1,0 +1,153 @@
+/* Varu books: one stylesheet for every page of the handbooks.
+   Colours and fonts are copied from viewer/css/tokens.css; dark follows the device. */
+
+@font-face {
+  font-family: "Inter";
+  src: url("/fonts/Inter.woff2") format("woff2");
+  font-weight: 400 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light dark;
+  --surface-base: #ffffff;
+  --fill-tile: #f5f5f7;
+  --text-primary: #1d1d1f;
+  --text-secondary: #6e6e73;
+  --green-text: #0a6b50;
+  --green-tint: #0a6b5014;
+  --red-text: #c8261c;
+  --red-tint: #c8261c14;
+  --amber-text: #8a5300;
+  --amber-tint: #e8960c1f;
+  --separator: #d2d2d7;
+  --font-body: -apple-system, BlinkMacSystemFont, Inter, "Segoe UI", system-ui, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+/* Dark: the device's setting, unless the theme chosen in Varu says otherwise
+   (data-theme on <html>, set by the launcher on every book page). */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --surface-base: #000000;
+    --fill-tile: #1c1c1e;
+    --text-primary: #f5f5f7;
+    --text-secondary: #a1a1a6;
+    --green-text: #3dbe8b;
+    --green-tint: #3dbe8b26;
+    --red-text: #ff6b5e;
+    --red-tint: #ff6b5e1f;
+    --amber-text: #f0b44c;
+    --amber-tint: #f0b44c1f;
+    --separator: #38383a;
+  }
+}
+:root[data-theme="dark"] {
+  --surface-base: #000000;
+  --fill-tile: #1c1c1e;
+  --text-primary: #f5f5f7;
+  --text-secondary: #a1a1a6;
+  --green-text: #3dbe8b;
+  --green-tint: #3dbe8b26;
+  --red-text: #ff6b5e;
+  --red-tint: #ff6b5e1f;
+  --amber-text: #f0b44c;
+  --amber-tint: #f0b44c1f;
+  --separator: #38383a;
+  color-scheme: dark;
+}
+:root[data-theme="light"] { color-scheme: light; }
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  /* Room under the text for the library bar the launcher floats in the corner. */
+  padding: 0 1rem 5.5rem;
+  background: var(--surface-base);
+  color: var(--text-primary);
+  font: 17px/1.55 var(--font-body);
+}
+main { max-width: 40em; margin: 0 auto; padding: 1rem 0; overflow-wrap: break-word; }
+
+h1, h2, h3 { line-height: 1.2; font-weight: 600; margin: 1.6em 0 0.5em; }
+h1 { font-size: 1.8rem; margin-top: 0.8em; letter-spacing: -0.02em; }
+h2 { font-size: 1.35rem; }
+h3 { font-size: 1.1rem; }
+p, ul, ol { margin: 0 0 1em; }
+ul, ol { padding-left: 1.5em; }
+li > ul, li > ol { margin: 0.25em 0 0; }
+a { color: var(--green-text); }
+a:focus-visible { outline: 2px solid var(--green-text); outline-offset: 2px; }
+.subtitle, .back, header.top { color: var(--text-secondary); }
+.back, header.top { font-size: 0.9rem; margin: 0 0 0.5em; }
+.back a, header.top a { text-decoration: none; }
+
+.machine {
+  margin: 0 -1rem;
+  padding: 0.5rem 1rem;
+  background: var(--fill-tile);
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+}
+
+figure { margin: 1.5em 0; }
+img { max-width: 100%; height: auto; display: block; margin: 0 auto; background: #fff; }
+figcaption { margin-top: 0.5em; color: var(--text-secondary); font-size: 0.9rem; }
+
+blockquote {
+  margin: 0 0 1em;
+  padding: 0.1em 1em;
+  border-left: 3px solid var(--separator);
+  color: var(--text-secondary);
+}
+aside { margin: 0 0 1em; padding: 0.75em 1em; border-radius: 12px; border-left: 4px solid var(--separator); background: var(--fill-tile); }
+aside > :last-child { margin-bottom: 0; }
+aside.warning { border-color: var(--red-text); background: var(--red-tint); }
+aside.caution { border-color: var(--amber-text); background: var(--amber-tint); }
+aside.warning strong:first-child { color: var(--red-text); }
+aside.caution strong:first-child { color: var(--amber-text); }
+
+.table { overflow-x: auto; margin: 0 0 1em; }
+table { border-collapse: collapse; font-size: 0.95rem; }
+th, td { padding: 0.4em 0.7em; border: 1px solid var(--separator); text-align: left; vertical-align: top; }
+th { background: var(--fill-tile); }
+
+/* Chapter titles carry their own numbers ("6. Bleeding"), so the list adds none. */
+nav.contents ol { list-style: none; padding: 0; }
+nav.contents li { border-top: 1px solid var(--separator); }
+nav.contents a { display: block; padding: 0.6em 0; text-decoration: none; }
+.source { margin-top: 2em; padding: 0.5em 1em; border-radius: 12px; background: var(--fill-tile); font-size: 0.95rem; }
+.source dt { color: var(--text-secondary); font-size: 0.85rem; margin-top: 0.6em; }
+.source dd { margin: 0; }
+
+ul.shelf { list-style: none; padding: 0; }
+ul.shelf li { margin: 0 0 0.6em; }
+ul.shelf a {
+  display: block;
+  padding: 0.75em 1em;
+  border-radius: 14px;
+  background: var(--fill-tile);
+  color: var(--text-primary);
+  text-decoration: none;
+}
+ul.shelf span { display: block; color: var(--text-secondary); font-size: 0.9rem; }
+
+.pager {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 2.5em;
+  padding-top: 1em;
+  border-top: 1px solid var(--separator);
+}
+.pager a { padding: 0.5em 0; }
+
+@media print {
+  :root { color-scheme: light; --surface-base: #fff; --text-primary: #000; }
+  body { padding: 0; font-size: 11pt; }
+  main { max-width: none; }
+  .pager, header.top, .back { display: none; }
+  figure, aside, tr { break-inside: avoid; }
+  .table { overflow: visible; }
+}

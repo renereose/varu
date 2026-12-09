@@ -11,8 +11,11 @@ Writes to dist/:
   regions.json     what the installer offers; one entry per packaged region,
                    plus the desktop apps already in dist/ for USB sticks
 
-Library files are not re-hosted: regions.json points at the Kiwix mirrors,
-pinned to the edition that was newest when the release was made.
+Kiwix library files are not re-hosted: regions.json points at the Kiwix mirrors,
+pinned to the edition that was newest when the release was made. The Varu
+handbooks (a library entry with source = "varu") are the exception: the drive's
+varu-books_<YYYY-MM>.zim and .search are copied to dist/ and listed with a
+"release:<file>" url, which the installer resolves against the release.
 """
 
 from __future__ import annotations
@@ -29,13 +32,14 @@ import urllib.request
 import zipfile
 from pathlib import Path
 
+from .books import SHELF_TITLE
 from .cli import default_cache
 from .config import ConfigError, Region, ZimSpec, load_region, load_sources
 from .data import choose_zim, parse_catalog, remove_older_editions
 from .fetch import CHUNK, USER_AGENT, FetchError, download, fetch_bytes
 
 INDEX_SCHEMA = 1
-# Not part of the bundle: shipped separately (maps) or fetched from Kiwix (library).
+# Not part of the bundle: shipped separately (maps, the Varu handbooks) or fetched from Kiwix (library).
 LEFT_OUT = {"maps", "library", "build-info.json"}
 # The Varu app a USB stick carries for each system (desktop/build.sh makes them).
 DESKTOP = ("Varu-macOS.dmg", "Varu-Windows.exe", "Varu-Linux-x86_64.AppImage")
@@ -127,6 +131,43 @@ def index_book(zim: dict, out: Path, cache: Path, repo: Path, log=print) -> None
     log(f"wrote {index.name} ({index.stat().st_size / 1e6:.0f} MB)")
 
 
+def varu_books(spec: ZimSpec, drive: Path, out: Path, cache: Path | None, log=print) -> dict:
+    """The shelf the `books` step built on the drive, hosted with the release.
+
+    Copied into out (uploaded as release assets) and, when a cache is given, into
+    <cache>/zim/ where the launcher's tests look for it."""
+    found = sorted(path for path in (drive / "library").glob(f"{spec.name}_*.zim") if not path.name.startswith("."))
+    if not found:
+        raise FetchError(f"{spec.name}: no library/{spec.name}_*.zim on {drive}; run `python3 -m builder --only books,manifest` first")
+    archive = found[-1]  # dated names sort by edition
+    index = archive.with_suffix(".search")
+    if not index.is_file():
+        raise FetchError(f"{spec.name}: {index.name} is missing beside {archive.name}; build the books again")
+    known = next((book for book in json.loads((drive / "manifest.json").read_text(encoding="utf-8")).get("library", [])
+                  if book.get("file") == f"library/{archive.name}"), {})
+    copy, search = out / archive.name, out / index.name
+    shutil.copyfile(archive, copy)
+    shutil.copyfile(index, search)
+    if cache:
+        books = cache.resolve() / "zim"
+        books.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(archive, books / archive.name)
+        shutil.copyfile(index, books / index.name)
+        remove_older_editions(books, archive.name)
+    log(f"wrote {copy.name} and {search.name}")
+    return {
+        "name": spec.name,
+        "title": SHELF_TITLE,
+        "language": known.get("language", ""),
+        "file": copy.name,
+        "url": f"release:{copy.name}",
+        "size": copy.stat().st_size,
+        "sha256": sha256(copy),
+        "default": True,
+        "search": asset(search, path=f"library/{search.name}"),
+    }
+
+
 def package(region: Region, drive: Path, out: Path, catalog: str, log=print,
             cache: Path | None = None, repo: Path | None = None) -> dict:
     """cache and repo, when given, build the books' search indexes too."""
@@ -160,6 +201,9 @@ def package(region: Region, drive: Path, out: Path, catalog: str, log=print,
 
     entry["library"] = []
     for spec in region.library:
+        if spec.source == "varu":
+            entry["library"].append(varu_books(spec, drive, out, cache, log))
+            continue
         zim = resolve_zim(spec, catalog)
         entry["library"].append(zim)
         log(f"pinned {zim['file']}")
@@ -177,7 +221,7 @@ def package(region: Region, drive: Path, out: Path, catalog: str, log=print,
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python3 -m builder.release", description=__doc__.split("\n")[0])
     parser.add_argument("--region", required=True)
-    parser.add_argument("--drive", required=True, type=Path, help="a drive built with --skip library")
+    parser.add_argument("--drive", required=True, type=Path, help="a built drive (the Kiwix books are left out; the Varu handbooks are taken from its library/)")
     parser.add_argument("--out", required=True, type=Path)
     parser.add_argument("--cache", type=Path, default=default_cache(),
                         help="where books are kept between releases (default: %(default)s)")

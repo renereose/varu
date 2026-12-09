@@ -110,6 +110,12 @@ for drive in drives:
     for key in ("map", "routing", "places"):
         if manifest.get(key, {}).get("file"):
             wanted.append(manifest[key]["file"])
+    # The drive's books that are in it (the handbooks), with their search index.
+    for book in manifest.get("library", []):
+        file = book.get("file", "")  # "library/<name>.zim"
+        for rel in (file, os.path.splitext(file)[0] + ".search"):
+            if rel.startswith("library/") and os.path.isfile(os.path.join(drive, rel)):
+                wanted.append(rel)
     files = [{"path": r.replace(os.sep, "/"), "src": sources.get(r, os.path.join(drive, r))} for r in sorted(wanted)]
     files += [{"path": "varu.wasm", "src": wasm}, {"path": "version", "src": version}]
     for f in files:

@@ -26,9 +26,11 @@ code=$(echo "$version" | awk -F'[v.]' 'NF==4 && $2$3$4 ~ /^[0-9]+$/ {print $2*10
 # 64-bit ARM only (Go needs cgo for 32-bit Android); that is nearly every phone sold since 2017.
 libs="$work/apk/lib/arm64-v8a"
 mkdir -p "$libs"
+# VARU_SOURCE (a URL) makes a test build that installs from there, such as a
+# release in dist/ served from this computer, instead of the GitHub release.
 for program in installer launcher; do
   (cd "$repo/$program" && GOOS=android GOARCH=arm64 CGO_ENABLED=0 go build -trimpath \
-    -ldflags "-s -w -X main.version=$version" -o "$libs/libvaru$program.so" .)
+    -ldflags "-s -w -X main.version=$version -X main.testSource=${VARU_SOURCE:-}" -o "$libs/libvaru$program.so" .)
 done
 
 # 2. Resources, manifest, Java, dex.

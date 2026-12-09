@@ -61,7 +61,9 @@ for region in $regions; do
   make release-content REGION="$region"
 done
 # The library's hand-picked articles (viewer/topics.json) must exist in the
-# books just indexed, which sit in the release's download cache.
+# books just indexed, which sit in the release's download cache: the Kiwix books
+# downloaded there, and the Varu handbooks (built by the builder's books step,
+# which release-content runs) copied there.
 (cd launcher && VARU_ZIM_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/varu/zim" go test -count=1 -run TestTopics .)
 ANDROID_KEYSTORE=$keystore ANDROID_KEYSTORE_PASS=$pass make android VERSION="$version"
 # The web app (for iPhones and browsers), with every country; the first is the default.

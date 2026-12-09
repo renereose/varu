@@ -39,10 +39,11 @@ const PARTS = {
   map: (path) => path.endsWith(".pmtiles") || path.startsWith("pois/"),
   places: (path) => path.endsWith(".places"),
   roads: (path) => path.endsWith(".graph"),
+  books: (path) => path.startsWith("library/"),
 };
 // The order they download in, as install.js shows them: the app, the map
-// layers, places, roads, then the map.
-const ORDER = [(path) => path.startsWith("pois/"), PARTS.places, PARTS.roads, (path) => path.endsWith(".pmtiles")];
+// layers, handbooks, places, roads, then the map.
+const ORDER = [(path) => path.startsWith("pois/"), PARTS.books, PARTS.places, PARTS.roads, (path) => path.endsWith(".pmtiles")];
 const rank = (path) => ORDER.findIndex((has) => has(path)) + 1;
 // What only the home country brings.
 const shared = (path) => path !== "app/guides.json" && (path.startsWith("app/") || path === "varu.wasm" || path === "version");

@@ -12,7 +12,7 @@ from .app import step_app
 from .binaries import step_launcher
 from .config import ConfigError, load_region, load_sources
 from .context import Context, StepError
-from .data import step_documents, step_library, step_maps, step_pois, step_routing
+from .data import step_books, step_documents, step_library, step_maps, step_pois, step_routing
 from .manifest import step_manifest
 from .places import step_places
 
@@ -25,6 +25,7 @@ STEPS = {
     "routing": "the road network for offline directions, built from an OpenStreetMap extract",
     "places": "towns, streets and addresses for the map's search, from the region's address register",
     "library": "Wikipedia and other ZIM archives from the Kiwix catalogue",
+    "books": "Varu's own handbooks, built from books/ (when the region lists a source = \"varu\" book)",
     "documents": "documents listed in the region file",
     "manifest": "manifest.json, the list of what is on the drive",
 }
@@ -91,6 +92,7 @@ def main(argv: list[str] | None = None) -> int:
         "routing": lambda c: step_routing(c, refresh=args.refresh),
         "places": lambda c: step_places(c, refresh=args.refresh),
         "library": step_library,
+        "books": step_books,
         "documents": step_documents,
         "manifest": step_manifest,
     }

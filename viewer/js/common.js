@@ -46,6 +46,8 @@ const STRINGS = {
     offline: "Works without internet",
     offlineLive: "Varu online",
     library: "Library",
+    shelfName: "Handbooks",
+    shelfHint: "Practical handbooks, set for reading on a phone",
     libraryText: "Wikipedia and reference works, fully searchable offline.",
     documents: "Documents",
     independent: "Varu is an independent project, not made by or connected to any government or rescue service.",
@@ -444,6 +446,8 @@ const STRINGS = {
     offline: "Töötab ilma internetita",
     offlineLive: "Varu veebis",
     library: "Raamatukogu",
+    shelfName: "Käsiraamatud",
+    shelfHint: "Praktilised käsiraamatud, mugavad telefonis lugeda",
     libraryText: "Vikipeedia ja teatmeteosed, otsing töötab ka ilma internetita.",
     documents: "Dokumendid",
     independent: "Varu on sõltumatu projekt: seda ei ole teinud ükski riigiasutus ega päästeteenistus ning see ei ole nendega seotud.",
@@ -846,6 +850,8 @@ const STRINGS = {
     offline: "Darbojas bez interneta",
     offlineLive: "Varu tiešsaistē",
     library: "Bibliotēka",
+    shelfName: "Rokasgrāmatas",
+    shelfHint: "Praktiskas rokasgrāmatas, ērti lasāmas telefonā",
     libraryText: "Vikipēdija un uzziņu izdevumi, meklēšana darbojas arī bez interneta.",
     documents: "Dokumenti",
     independent: "Varu ir neatkarīgs projekts, ko neveidoja un ar ko nav saistīta neviena valdība vai glābšanas dienests.",
@@ -1251,6 +1257,8 @@ const STRINGS = {
     offline: "Veikia be interneto",
     offlineLive: "Varu internete",
     library: "Biblioteka",
+    shelfName: "Vadovai",
+    shelfHint: "Praktiniai vadovai, patogūs skaityti telefone",
     libraryText: "Vikipedija ir žinynai, paieška veikia ir be interneto.",
     documents: "Dokumentai",
     independent: "Varu yra nepriklausomas projektas, kurio nekūrė ir su kuriuo nesusijusi jokia vyriausybė ar gelbėjimo tarnyba.",
@@ -1653,6 +1661,8 @@ const STRINGS = {
     offline: "Toimii ilman internetiä",
     offlineLive: "Varu verkossa",
     library: "Kirjasto",
+    shelfName: "Käsikirjat",
+    shelfHint: "Käytännön käsikirjoja, helppo lukea puhelimella",
     libraryText: "Wikipedia ja hakuteokset, haku toimii myös ilman internetiä.",
     documents: "Asiakirjat",
     independent: "Varu on riippumaton hanke. Sitä ei ole tehnyt mikään viranomainen tai pelastuslaitos, eikä se liity niihin.",
@@ -2118,6 +2128,17 @@ export function pick(lang, value) {
   if (value == null) return "";
   if (typeof value === "string") return value;
   return value[lang] ?? value.en ?? Object.values(value)[0] ?? "";
+}
+
+// The handbooks shelf is one ZIM titled in English; show it in the interface language.
+const isShelf = (book) => /^varu-books(_|$)/.test(book.id ?? book.name);
+export function bookTitle(lang, book) {
+  return isShelf(book) ? t(lang, "shelfName") : book.title;
+}
+
+/** A book's description: Varu's own shelf in the interface language. */
+export function bookDescription(lang, book) {
+  return isShelf(book) ? t(lang, "shelfHint") : book.description;
 }
 
 /** Fill every [data-i18n] element in the page. */
