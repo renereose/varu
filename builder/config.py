@@ -40,11 +40,17 @@ class PoiSpec:
     properties: dict[str, str] = field(default_factory=dict)
 
 
+ZIM_SOURCES = ("kiwix", "varu")
+
+
 @dataclass(frozen=True)
 class ZimSpec:
     name: str
     flavour: str | None = None
     url: str | None = None  # bypass the catalogue with a direct link
+    # "kiwix": downloaded from the Kiwix catalogue. "varu": built from books/ by
+    # the `books` step and hosted with the release.
+    source: str = "kiwix"
 
 
 @dataclass(frozen=True)
@@ -208,7 +214,12 @@ def parse_region(data: dict, repo: Path = Path(__file__).resolve().parent.parent
     library = []
     for i, item in enumerate(data.get("library", [])):
         name = _require(item, "name", f"[[library]] #{i + 1}")
-        library.append(ZimSpec(name=name, flavour=item.get("flavour"), url=item.get("url")))
+        source = item.get("source", "kiwix")
+        if source not in ZIM_SOURCES:
+            raise ConfigError(f"[[library]] #{i + 1} ({name}): source must be \"kiwix\" or \"varu\", not {source!r}")
+        if source == "varu" and (item.get("flavour") or item.get("url")):
+            raise ConfigError(f"[[library]] #{i + 1} ({name}): a source = \"varu\" book has no flavour or url")
+        library.append(ZimSpec(name=name, flavour=item.get("flavour"), url=item.get("url"), source=source))
 
     return Region(
         id=region_id,
@@ -240,7 +251,10 @@ def load_region(ref: str, repo: Path) -> Region:
             data = tomllib.load(handle)
         except tomllib.TOMLDecodeError as err:
             raise ConfigError(f"{path}: {err}") from err
-    return parse_region(data, repo)
+    try:
+        return parse_region(data, repo)
+    except ConfigError as err:
+        raise ConfigError(f"{path}: {err}") from err
 
 
 def load_sources(repo: Path) -> dict:

@@ -101,6 +101,26 @@ or the desktop app around it (`make desktop` first):
 VARU_SOURCE=$PWD/dist build/desktop/mac-universal/Varu.app/Contents/MacOS/Varu
 ```
 
+or on an Android phone on the same Wi-Fi, with a test build that installs
+from this computer (`ipconfig getifaddr en0` gives its address):
+
+```sh
+VARU_SOURCE=http://192.168.1.20:8000/ sh android/build.sh dev build/android-test
+(cd dist && python3 -m http.server 8000)
+adb install -r build/android-test/Varu.apk
+```
+
+Varu books (`books/`, see `docs/plans/varu-books.md`) are built into
+`library/varu-books_<YYYY-MM>.zim` and its `.search` with
+`python3 -m builder.books --out ./drive [--cache DIR] [--only ID]`. It needs Go,
+`pdftoppm` and `pdfinfo` (poppler) and `cwebp` (libwebp) on the PATH.
+
+A region file lists the shelf like any book, with `source = "varu"`. The builder's
+`books` step then builds it into the drive's `library/` and `manifest.json` lists
+it. The `library` step skips such entries, so `--skip library` still builds the
+shelf; `--skip books` leaves it out. To refresh one drive's shelf:
+`python3 -m builder --region ee --out ./drive --only books,manifest`.
+
 Useful builder options:
 
 ```sh
@@ -172,10 +192,11 @@ redirects the old address, renereose.github.io/varu/, to the new one. The data
 Worker still allows that origin, for browsers that installed Varu there.
 
 It runs the tests, builds each country's drive with a fresh map and places
-(without the library), packages it with `builder/release.py`, builds each
+(without the Kiwix books, with Varu's handbooks), packages it with
+`builder/release.py`, builds each
 library book's search index (the books are downloaded once into
 `~/.cache/varu/zim`, about 5.5 GB for Estonia, and kept for the next
-release), builds Varu
+release; the handbooks are copied there too), builds Varu
 for macOS, Windows, Linux and Android and publishes them all as one GitHub
 release. Each app downloads from the release with its own tag, so content
 and apps always match. It publishes only a clean, up-to-date `main`.
@@ -194,6 +215,9 @@ and apps always match. It publishes only a clean, up-to-date `main`.
   finds (about 10 MB), also for the whole country.
 - Library books come straight from the Kiwix mirrors, pinned to the edition
   that was newest at release time, and are checked against Kiwix's SHA-256.
+- The Varu handbooks are the exception: `varu-books_<YYYY-MM>.zim` and its
+  `.search` are release assets, listed in `regions.json` with a
+  `release:<file>` url and `"default": true`.
 
 The Android APK must be signed with the same key in every release, or
 phones refuse the update. The release key lives in
@@ -211,7 +235,7 @@ while sharing is on, it asks for the same port (Linux and some systems give
 it the next one), and only the person at the computer can switch it: the
 request must come from `127.0.0.1` and carry an `X-Varu: 1` header. Pages
 inside the library's books share the launcher's origin, so a book's own
-script could still switch it; Varu only ships books from the Kiwix catalogue.
+script could still switch it; Varu only ships books from the Kiwix catalogue and its own `books/`.
 
 `manifest.json` on the drive lists what is actually there. The viewer shows
 only what the manifest lists, so a drive without a library simply has a
@@ -226,6 +250,7 @@ greyed-out Library card.
 | Places | OpenStreetMap via the Overpass API, one query per layer, or an official list published as GeoJSON (`geojson =` in the region file) | `pois` |
 | Addresses for search | Estonia: the address register's (ADS) monthly extract of valid addresses (`[places] ads =` in the region file, about 30 MB to download). Other countries: the addresses and named places in the `[routing]` OpenStreetMap extract (`[places] osm = true`), listed by `router/cmd/varu-addresses`. Either is turned into `maps/<id>.places` by `builder/places.py`; streets, settlements and municipalities are derived from the addresses | `places` |
 | Wikipedia and reference works | ZIM archives from the [Kiwix catalogue](https://library.kiwix.org) | `library` |
+| Varu handbooks | `books/`, reset from public-domain sources and translated | `books` |
 | Documents | URLs listed in the region file | `documents` |
 | Map renderer, fonts, icons | MapLibre GL JS, PMTiles, Protomaps basemaps, pinned and checksummed in `sources.toml` | `app` |
 

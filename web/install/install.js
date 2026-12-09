@@ -38,8 +38,9 @@ const ICONS = {
 // it out in step 2 (download.js knows the same names); none for the app.
 // tile: the icon and its colour in the lists.
 const PARTS = [
-  { key: "partApp", tile: ["life-buoy", "#1f4d3f"], has: (p) => !/^pois\/|\.(pmtiles|places|graph)$/.test(p) },
+  { key: "partApp", tile: ["life-buoy", "#1f4d3f"], has: (p) => !/^pois\/|^library\/|\.(pmtiles|places|graph)$/.test(p) },
   { key: "partLayers", choice: "map", tile: ["map-pin", "#5b3a29"], has: (p) => p.startsWith("pois/") },
+  { key: "partBooks", choice: "books", tile: ["book-open", "#b8860b"], has: (p) => p.startsWith("library/") },
   { key: "partPlaces", choice: "places", tile: ["search", "#5e5ce6"], has: (p) => p.endsWith(".places") },
   { key: "partRoads", choice: "roads", tile: ["navigation", "#d9730d"], has: (p) => p.endsWith(".graph") },
   { key: "partMap", choice: "map", tile: ["map", "#1f6fd1"], has: (p) => p.endsWith(".pmtiles") },
@@ -50,7 +51,10 @@ const CHOICES = [
   { id: "map", key: "partMap", tile: ["map", "#1f6fd1"] },
   { id: "places", key: "partPlaces", tile: ["search", "#5e5ce6"], needs: "map" },
   { id: "roads", key: "partRoads", tile: ["navigation", "#d9730d"], needs: "map" },
+  { id: "books", key: "partBooks", tile: ["book-open", "#b8860b"] },
 ];
+// Only countries whose list has handbooks offer them.
+const offered = (choice) => choice.id !== "books" || Object.values(s.lists).some((list) => list.files.some((f) => f.path.startsWith("library/")));
 const STEPS = ["stepCountry", "stepInclude", "stepInstall"];
 // The browser's languages, to choose its country (one whose first language it is).
 const spoken = VaruSite.spoken;
@@ -67,7 +71,9 @@ const dockSafari = !ios && /Safari\//.test(ua) && !/Chrome|Chromium|Edg|OPR|Fire
 
 const lang = () => VaruSite.lang;
 const t = (key, vars = {}) => (STRINGS[lang()][key] ?? STRINGS.en[key]).replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? "");
-const size = (bytes) => bytes < 1e9
+const size = (bytes) => bytes < 1e6 && bytes > 0
+  ? `${new Intl.NumberFormat(lang()).format(Math.max(1, Math.round(bytes / 1e3)))} kB`
+  : bytes < 1e9
   ? `${new Intl.NumberFormat(lang()).format(Math.max(1, Math.round(bytes / 1e6)))} MB`
   : `${new Intl.NumberFormat(lang(), { maximumFractionDigits: 1 }).format(bytes / 1e9)} GB`;
 const date = (iso) => new Date(iso).toLocaleDateString(lang() === "en" ? "en-GB" : lang(), { dateStyle: "long" });
@@ -192,7 +198,7 @@ function viewCountries() {
 // Step 2: what to include.
 function viewInclude() {
   const warn = short();
-  const rows = CHOICES.map((choice) => {
+  const rows = CHOICES.filter(offered).map((choice) => {
     const blocked = choice.needs && s.without.has(choice.needs);
     const on = !s.without.has(choice.id) && !blocked;
     const sz = size(bytes(PARTS.filter((part) => part.choice === choice.id)));
@@ -347,7 +353,7 @@ function viewDone() {
   const known = inst.regions.every((id) => s.lists[id]);
   const saved = known ? savedBytes() : 0;
   const lacking = dependents(new Set(inst.without ?? []));
-  const savedRows = CHOICES.map((choice) => {
+  const savedRows = CHOICES.filter(offered).map((choice) => {
     const left = choice.id && lacking.has(choice.id);
     const sz = left ? t("notIncluded") : known ? size(bytes(PARTS.filter((part) => part.choice === choice.id), inst.regions, inst.regions[0])) : "";
     return row({ lead: tile(choice.tile), title: t(choice.key), trail: trail(el("span", { textContent: sz })) });

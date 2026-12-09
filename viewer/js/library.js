@@ -5,16 +5,22 @@
 // articles by topic (topics.json), and lists matching ones first among the
 // results. A drive without books shows how to add them instead.
 
-import { applyStrings, currentLanguage, formatBytes, loadManifest, plural, siteUrl, t } from "./common.js";
+import { applyStrings, bookDescription, bookTitle, currentLanguage, formatBytes, loadManifest, plural, siteUrl, t } from "./common.js";
 import { icon } from "./icons.js";
 import { initShell } from "./shell.js";
 
-const [manifest, books, topics] = await Promise.all([
+// The drive's root as an address: "/" on a drive, but under app/ (or live/<region>/)
+// in the web app. The launcher's addresses start at the root, so they go through at().
+const ROOT = new URL("../", import.meta.url).pathname;
+const at = (path) => ROOT + path.slice(1);
+
+const [manifest, listed, topics] = await Promise.all([
   loadManifest(),
-  fetch("/api/library").then((res) => (res.ok ? res.json() : [])).catch(() => []),
-  fetch("/topics.json").then((res) => (res.ok ? res.json() : {})).catch(() => ({})),
+  fetch(at("/api/library")).then((res) => (res.ok ? res.json() : [])).catch(() => []),
+  fetch(at("/topics.json")).then((res) => (res.ok ? res.json() : {})).catch(() => ({})),
 ]);
 const lang = currentLanguage(manifest);
+const books = listed.map((b) => ({ ...b, title: bookTitle(lang, b), description: bookDescription(lang, b) }));
 applyStrings(lang);
 await initShell(manifest, lang);
 document.title = t(lang, "library");
@@ -26,8 +32,8 @@ const el = (tag, props = {}, ...children) => {
   return node;
 };
 const titleOf = Object.fromEntries(books.map((b) => [b.id, b.title]));
-const bookPath = (id) => `/library/${id ? `${encodeURIComponent(id)}/` : ""}`;
-let filter = books.find((b) => b.id === decodeURIComponent(location.pathname.split("/")[2] ?? ""))?.id ?? "";
+const bookPath = (id) => at(`/library/${id ? `${encodeURIComponent(id)}/` : ""}`);
+let filter = books.find((b) => b.id === decodeURIComponent(location.pathname.slice(ROOT.length).split("/")[1] ?? ""))?.id ?? "";
 
 // "Vikipeedia" and the medical book have their own icons; any other book a plain one.
 const kindOf = (id) => (/mdwiki|wikimed|medicine/i.test(id) ? "wikimed" : /^wikipedia_/i.test(id) ? "vikipeedia" : "");
@@ -52,7 +58,7 @@ $("books").replaceChildren(...books.map((b) => {
   const kind = kindOf(b.id);
   const mark = el("span", { className: "il-icon" }, icon(GLYPH[kind] ?? "book-open"));
   mark.dataset.kind = kind;
-  return el("li", {}, el("a", { className: "il-row", href: b.home ?? bookPath(b.id) }, mark,
+  return el("li", {}, el("a", { className: "il-row", href: b.home ? at(b.home) : bookPath(b.id) }, mark,
     el("div", { className: "il-body" },
       el("span", { className: "il-text" }, el("strong", { textContent: b.title }),
         ...(b.description ? [el("span", { textContent: b.description })] : [])),
@@ -94,14 +100,19 @@ const topicName = (topic) => topic[lang] ?? topic.en;
 const picks = (topics.topics ?? []).flatMap((topic) => topic.articles.map((a) => ({
   ...a, topic, in: books.find((b) => edition(b.id) === a.book),
 }))).filter((a) => a.in);
-const linkTo = (a) => `/library/${encodeURIComponent(a.in.id)}/${a.path.split("/").map(encodeURIComponent).join("/")}`;
+// The handbooks shelf holds one folder per language; open the reader's when the shelf has it.
+const ISO3 = { en: "eng", et: "est", lv: "lav", lt: "lit", fi: "fin" };
+const inShelfLanguage = (a) => a.book === "varu-books" && lang !== "en" && (a.in.language ?? "").split(",").includes(ISO3[lang]);
+const pathOf = (a) => (inShelfLanguage(a) ? a.path.replace(/^en\//, `${lang}/`) : a.path);
+const titleIn = (a) => (inShelfLanguage(a) && a.titles?.[lang]) || a.title;
+const linkTo = (a) => at(`/library/${encodeURIComponent(a.in.id)}/${pathOf(a).split("/").map(encodeURIComponent).join("/")}`);
 const topicsOnDrive = (topics.topics ?? []).filter((topic) => picks.some((a) => a.topic === topic));
 $("topic-list").replaceChildren(...topicsOnDrive.map((topic) => {
   const list = picks.filter((a) => a.topic === topic);
   return el("details", { id: `topic-${topic.id}` },
     el("summary", {}, el("strong", { textContent: topicName(topic) }), el("span", { className: "il-value", textContent: `${list.length}` }),
       icon("chevron-down", "il-chevron")),
-    el("ul", {}, ...list.map((a) => el("li", {}, el("a", { href: linkTo(a), textContent: a.title }),
+    el("ul", {}, ...list.map((a) => el("li", {}, el("a", { href: linkTo(a), textContent: titleIn(a) }),
       el("span", { textContent: a.in.title })))));
 }));
 $("topic-index-box").hidden = topicsOnDrive.length === 0;
@@ -130,7 +141,7 @@ function picked(q) {
   const typed = words(q);
   const seen = new Set();
   return picks.filter((a) => {
-    const title = words(a.title);
+    const title = words(titleIn(a));
     if ((filter && a.in.id !== filter) || !typed.length || !typed.every((w) => title.some((t) => t.startsWith(w)))
       || seen.has(linkTo(a))) return false;
     seen.add(linkTo(a));
@@ -159,7 +170,7 @@ function showPreparing(list) {
 }
 async function watchPreparing() {
   if (none) return;
-  const list = (await fetch("/api/library").then((res) => res.json()).catch(() => []))
+  const list = (await fetch(at("/api/library")).then((res) => res.json()).catch(() => []))
     .filter((b) => b.search === "preparing" && (!filter || b.id === filter)).map((b) => ({ title: b.title, progress: b.progress ?? 0 }));
   showPreparing(list);
   if (list.length) setTimeout(watchPreparing, 3000);
@@ -232,13 +243,13 @@ async function search() {
   request = new AbortController();
   const only = filter ? `&book=${encodeURIComponent(filter)}` : "";
   try {
-    const found = await (await fetch(`/api/library/search?q=${encodeURIComponent(q)}${only}`, { signal: request.signal })).json();
+    const found = await (await fetch(at(`/api/library/search?q=${encodeURIComponent(q)}${only}`), { signal: request.signal })).json();
     const first = picked(q);
     const shown = new Set(first.map((a) => decodeURIComponent(linkTo(a))));
-    const rest = found.hits.filter((h) => !shown.has(decodeURIComponent(h.url)));
+    const rest = found.hits.filter((h) => !shown.has(decodeURIComponent(at(h.url))));
     const items = [
-      ...first.map((a) => hit(linkTo(a), a.title, `★ ${topicName(a.topic)}`)),
-      ...rest.map((h) => hit(h.url, h.title, titleOf[h.book] ?? h.book, h.snippet && highlight(h.snippet, q)))];
+      ...first.map((a) => hit(linkTo(a), titleIn(a), `★ ${topicName(a.topic)}`)),
+      ...rest.map((h) => hit(at(h.url), h.title, titleOf[h.book] ?? h.book, h.snippet && highlight(h.snippet, q)))];
     items.forEach((item, i) => { item.hidden = i >= FIRST; });
     hits.replaceChildren(...items);
     const n = items.length;

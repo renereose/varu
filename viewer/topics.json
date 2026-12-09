@@ -19,7 +19,8 @@
   {"book":"wikipedia_en_medicine_maxi","path":"Frostbite","title":"Frostbite"},
   {"book":"wikipedia_en_medicine_maxi","path":"Heat_stroke","title":"Heat stroke"},
   {"book":"wikipedia_en_medicine_maxi","path":"Drowning","title":"Drowning"},
-  {"book":"zimgit-post-disaster_en","path":"files/First Aid and Medicine (3).pdf","title":"First Aid – FM 4-25.11 (US Army, 2002)"},
+  {"book":"varu-books","path":"en/tc-4-02-1/index.html","title":"First Aid – TC 4-02.1 (US Army, 2018)","titles":{"et":"Esmaabi – TC 4-02.1 (USA armee, 2018)","lv":"Pirmā palīdzība – TC 4-02.1 (ASV armija, 2018)","lt":"Pirmoji pagalba – TC 4-02.1 (JAV kariuomenė, 2018)","fi":"Ensiapu – TC 4-02.1 (Yhdysvaltain maavoimat, 2018)"}},
+  {"book":"varu-books","path":"en/usmc-winter-survival/7.html","title":"Survival Medicine – Winter Survival (US Marine Corps)","titles":{"et":"Ellujäämismeditsiin – Talvine ellujäämine (USA merejalavägi)","lv":"Izdzīvošanas medicīna – Ziemas izdzīvošana (ASV jūras kājnieku korpuss)","lt":"Išlikimo medicina – Išgyvenimas žiemą (JAV jūrų pėstininkų korpusas)","fi":"Selviytymislääketiede – Talvella selviytyminen (Yhdysvaltain merijalkaväki)"}},
   {"book":"zimgit-post-disaster_en","path":"files/First Aid and Medicine (11).pdf","title":"Where There Is No Doctor (Hesperian)"}
  ]},
  {"id":"water","et":"Vesi","en":"Water","articles":[
@@ -37,9 +38,10 @@
   {"book":"wikipedia_en_medicine_maxi","path":"Waterborne_disease","title":"Waterborne disease"},
   {"book":"wikipedia_en_medicine_maxi","path":"Dehydration","title":"Dehydration"},
   {"book":"wikipedia_en_medicine_maxi","path":"Oral_rehydration_therapy","title":"Oral rehydration therapy"},
+  {"book":"varu-books","path":"en/sodis-safe-water/index.html","title":"Safe Water (SODIS)","titles":{"et":"Ohutu vesi (SODIS)","lv":"Drošs ūdens (SODIS)","lt":"Saugus vanduo (SODIS)","fi":"Turvallinen vesi (SODIS)"}},
+  {"book":"varu-books","path":"en/atp-3-50-21/1.html","title":"Water – Survival (US Army)","titles":{"et":"Vesi – Ellujäämine (USA armee)","lv":"Ūdens – Izdzīvošana (ASV armija)","lt":"Vanduo – Išgyvenimas (JAV kariuomenė)","fi":"Vesi – Eloonjääminen (Yhdysvaltain maavoimat)"}},
   {"book":"zimgit-post-disaster_en","path":"files/Water (2).pdf","title":"Purifying Water During an Emergency (Washington State Dept. of Health)"},
-  {"book":"zimgit-post-disaster_en","path":"files/Water (7).pdf","title":"Water – Nuclear War Survival Skills, ch. 8 (Kearny)"},
-  {"book":"zimgit-post-disaster_en","path":"files/Water (5).pdf","title":"Safe Water School – Training Manual (SODIS)"}
+  {"book":"zimgit-post-disaster_en","path":"files/Water (7).pdf","title":"Water – Nuclear War Survival Skills, ch. 8 (Kearny)"}
  ]},
  {"id":"food","et":"Toit","en":"Food","articles":[
   {"book":"wikipedia_et_all_maxi","path":"Toiduainete_konserveerimine","title":"Toiduainete konserveerimine"},
@@ -58,6 +60,7 @@
   {"book":"wikipedia_et_all_maxi","path":"Kõrvenõges","title":"Kõrvenõges"},
   {"book":"wikipedia_et_all_maxi","path":"Kalapüügivahendid","title":"Kalapüügivahendid"},
   {"book":"wikipedia_en_medicine_maxi","path":"Mushroom_poisoning","title":"Mushroom poisoning"},
+  {"book":"varu-books","path":"en/atp-3-50-21/2.html","title":"Food – Survival (US Army)","titles":{"et":"Toit – Ellujäämine (USA armee)","lv":"Pārtika – Izdzīvošana (ASV armija)","lt":"Maistas – Išgyvenimas (JAV kariuomenė)","fi":"Ruoka – Eloonjääminen (Yhdysvaltain maavoimat)"}},
   {"book":"zimgit-post-disaster_en","path":"files/Food Preparation (12).pdf","title":"Complete Guide to Home Canning, Guide 6: Fermented Foods and Pickled Vegetables (USDA)"},
   {"book":"zimgit-post-disaster_en","path":"files/Food Preparation (10).pdf","title":"Canning Foods: Fruits, Vegetables, Pickles, Jellies (UT Extension PB724)"},
   {"book":"zimgit-post-disaster_en","path":"files/Food Preparation (14).pdf","title":"Preservation of Fish and Meat (Agrodok 12)"},
@@ -81,8 +84,9 @@
   {"book":"wikipedia_en_medicine_maxi","path":"Carbon_monoxide_poisoning","title":"Carbon monoxide poisoning"},
   {"book":"wikipedia_en_medicine_maxi","path":"Carbon_monoxide_detector","title":"Carbon monoxide detector"},
   {"book":"wikipedia_en_medicine_maxi","path":"Space_blanket","title":"Space blanket"},
-  {"book":"zimgit-post-disaster_en","path":"files/Emergency Preparedness (15).pdf","title":"Winter Survival Course (US Marine Corps)"},
-  {"book":"zimgit-post-disaster_en","path":"files/Emergency Preparedness (16).pdf","title":"Survival – FM 21-76 (US Army)"}
+  {"book":"varu-books","path":"en/usmc-winter-survival/index.html","title":"Winter Survival (US Marine Corps)","titles":{"et":"Talvine ellujäämine (USA merejalavägi)","lv":"Ziemas izdzīvošana (ASV jūras kājnieku korpuss)","lt":"Išgyvenimas žiemą (JAV jūrų pėstininkų korpusas)","fi":"Talvella selviytyminen (Yhdysvaltain merijalkaväki)"}},
+  {"book":"varu-books","path":"en/atp-3-50-21/3.html","title":"Fire – Survival (US Army)","titles":{"et":"Tuli – Ellujäämine (USA armee)","lv":"Uguns – Izdzīvošana (ASV armija)","lt":"Ugnis – Išgyvenimas (JAV kariuomenė)","fi":"Tuli – Eloonjääminen (Yhdysvaltain maavoimat)"}},
+  {"book":"varu-books","path":"en/fema-are-you-ready/8.html","title":"Winter Storms and Extreme Cold – Are You Ready? (FEMA)","titles":{"et":"Talvetormid ja äärmine külm – Kas oled valmis? (FEMA)","lv":"Ziemas vētras un ļoti stiprs aukstums – Vai esat gatavs? (FEMA)","lt":"Žiemos audros ir didelis šaltis – Ar esate pasirengę? (FEMA)","fi":"Talvimyrskyt ja kova pakkanen – Oletko valmis? (FEMA)"}}
  ]},
  {"id":"shelter","et":"Peavari ja varjumine","en":"Shelter and evacuation","articles":[
   {"book":"wikipedia_et_all_maxi","path":"Varjumiskoht","title":"Varjumiskoht"},
@@ -91,10 +95,11 @@
   {"book":"wikipedia_et_all_maxi","path":"Telk","title":"Telk"},
   {"book":"wikipedia_et_all_maxi","path":"Present","title":"Present"},
   {"book":"wikipedia_et_all_maxi","path":"Pagulane","title":"Pagulane"},
+  {"book":"varu-books","path":"en/atp-3-50-21/4.html","title":"Shelter and Clothing – Survival (US Army)","titles":{"et":"Pelgupaik ja riietus – Ellujäämine (USA armee)","lv":"Patvērums un apģērbs – Izdzīvošana (ASV armija)","lt":"Pastogė ir apranga – Išgyvenimas (JAV kariuomenė)","fi":"Suoja ja vaatetus – Eloonjääminen (Yhdysvaltain maavoimat)"}},
+  {"book":"varu-books","path":"en/fema-are-you-ready/5.html","title":"Shelter – Are You Ready? (FEMA)","titles":{"et":"Varjumine – Kas oled valmis? (FEMA)","lv":"Patvērums – Vai esat gatavs? (FEMA)","lt":"Prieglobstis – Ar esate pasirengę? (FEMA)","fi":"Suojautuminen – Oletko valmis? (FEMA)"}},
   {"book":"zimgit-post-disaster_en","path":"files/Nuclear Threats (5).pdf","title":"Nuclear War Survival Skills (Cresson Kearny)"},
   {"book":"zimgit-post-disaster_en","path":"files/Shelters (2).pdf","title":"Taking Shelter from the Storm: Building a Safe Room (FEMA)"},
   {"book":"zimgit-post-disaster_en","path":"files/Shelters (1).pdf","title":"How to Build a Debris Hut"},
-  {"book":"zimgit-post-disaster_en","path":"files/Emergency Preparedness (12).pdf","title":"Survival – FM 3-05.70 (US Army, 2002)"},
   {"book":"zimgit-post-disaster_en","path":"files/Emergency Preparedness (10).pdf","title":"SAS Survival Handbook (2nd ed.)"}
  ]},
  {"id":"power","et":"Elekter ja valgus","en":"Power and light","articles":[
@@ -152,6 +157,8 @@
   {"book":"wikipedia_en_medicine_maxi","path":"Sanitation","title":"Sanitation"},
   {"book":"wikipedia_en_medicine_maxi","path":"Disinfectant","title":"Disinfectant"},
   {"book":"wikipedia_en_medicine_maxi","path":"Head_lice_infestation","title":"Head lice infestation"},
+  {"book":"varu-books","path":"en/sodis-safe-water/9.html","title":"Hygiene – Safe Water (SODIS)","titles":{"et":"Hügieen – Ohutu vesi (SODIS)","lv":"Higiēna – Drošs ūdens (SODIS)","lt":"Higiena – Saugus vanduo (SODIS)","fi":"Hygienia – Turvallinen vesi (SODIS)"}},
+  {"book":"varu-books","path":"en/sodis-safe-water/10.html","title":"Sanitation – Safe Water (SODIS)","titles":{"et":"Sanitaarolukord – Ohutu vesi (SODIS)","lv":"Sanitārija – Drošs ūdens (SODIS)","lt":"Sanitarija – Saugus vanduo (SODIS)","fi":"Saniteetti – Turvallinen vesi (SODIS)"}},
   {"book":"zimgit-post-disaster_en","path":"files/First Aid and Medicine (10).pdf","title":"Where There Is No Dentist (Hesperian)"}
  ]},
  {"id":"tools","et":"Tööriistad ja parandamine","en":"Tools and repair","articles":[
@@ -169,6 +176,7 @@
   {"book":"wikipedia_et_all_maxi","path":"Õmblemine","title":"Õmblemine"},
   {"book":"wikipedia_et_all_maxi","path":"Liim","title":"Liim"},
   {"book":"wikipedia_et_all_maxi","path":"Jootmine","title":"Jootmine"},
+  {"book":"varu-books","path":"en/atp-3-50-21/5.html","title":"Survival Knots and Rope – Survival (US Army)","titles":{"et":"Ellujäämissõlmed ja köied – Ellujäämine (USA armee)","lv":"A pielikums. Izdzīvošanas mezgli un virves – Izdzīvošana (ASV armija)","lt":"A priedas. Išgyvenimo mazgai ir virvė – Išgyvenimas (JAV kariuomenė)","fi":"Eloonjäämissolmut ja köysi – Eloonjääminen (Yhdysvaltain maavoimat)"}},
   {"book":"zimgit-post-disaster_en","path":"files/Knots (3).pdf","title":"Handbook of Knots & Splices"},
   {"book":"zimgit-post-disaster_en","path":"files/Knots (5).pdf","title":"Knots, Splices and Rope Work (A. Hyatt Verrill)"},
   {"book":"zimgit-post-disaster_en","path":"files/Traditional Ways (2).pdf","title":"Foxfire One (traditional skills)"},
@@ -214,6 +222,10 @@
   {"book":"wikipedia_en_medicine_maxi","path":"Potassium_iodide","title":"Potassium iodide"},
   {"book":"wikipedia_en_medicine_maxi","path":"Tick-borne_encephalitis","title":"Tick-borne encephalitis"},
   {"book":"wikipedia_en_medicine_maxi","path":"Chlorine_gas_poisoning","title":"Chlorine gas poisoning"},
+  {"book":"varu-books","path":"en/fema-are-you-ready/12.html","title":"Hazardous Materials Incidents – Are You Ready? (FEMA)","titles":{"et":"Ohtlike ainete õnnetused – Kas oled valmis? (FEMA)","lv":"Bīstamo vielu incidenti – Vai esat gatavs? (FEMA)","lt":"Pavojingų medžiagų incidentai – Ar esate pasirengę? (FEMA)","fi":"Vaarallisten aineiden onnettomuudet – Oletko valmis? (FEMA)"}},
+  {"book":"varu-books","path":"en/fema-are-you-ready/14.html","title":"Nuclear Power Plants – Are You Ready? (FEMA)","titles":{"et":"Tuumaelektrijaamad – Kas oled valmis? (FEMA)","lv":"Atomelektrostacijas – Vai esat gatavs? (FEMA)","lt":"Branduolinės elektrinės – Ar esate pasirengę? (FEMA)","fi":"Ydinvoimalat – Oletko valmis? (FEMA)"}},
+  {"book":"varu-books","path":"en/fema-are-you-ready/17.html","title":"Nuclear Blast – Are You Ready? (FEMA)","titles":{"et":"Tuumaplahvatus – Kas oled valmis? (FEMA)","lv":"Kodolsprādziens – Vai esat gatavs? (FEMA)","lt":"Branduolinis sprogimas – Ar esate pasirengę? (FEMA)","fi":"Ydinräjähdys – Oletko valmis? (FEMA)"}},
+  {"book":"varu-books","path":"en/fema-are-you-ready/18.html","title":"Radiological Dispersion Device (RDD) – Are You Ready? (FEMA)","titles":{"et":"Radioloogilise hajutamise seade (RDD) – Kas oled valmis? (FEMA)","lv":"Radioloģiskās izkliedes ierīce (RDD) – Vai esat gatavs? (FEMA)","lt":"Radiologinės dispersijos įtaisas (RDI) – Ar esate pasirengę? (FEMA)","fi":"Radiologinen levityslaite (RDD) – Oletko valmis? (FEMA)"}},
   {"book":"zimgit-post-disaster_en","path":"files/Nuclear Threats (3).pdf","title":"Protection in the Nuclear Age (FEMA H-20, 1985)"}
  ]},
  {"id":"civil-protection","et":"Elanikkonnakaitse","en":"Civil protection","articles":[
@@ -234,6 +246,8 @@
   {"book":"wikipedia_et_all_maxi","path":"Terviseamet","title":"Terviseamet"},
   {"book":"wikipedia_et_all_maxi","path":"Kiirabi","title":"Kiirabi"},
   {"book":"wikipedia_et_all_maxi","path":"Rahvusvaheline_humanitaarõigus","title":"Rahvusvaheline humanitaarõigus"},
+  {"book":"varu-books","path":"en/fema-are-you-ready/index.html","title":"Are You Ready? (FEMA)","titles":{"et":"Kas oled valmis? (FEMA)","lv":"Vai esat gatavs? (FEMA)","lt":"Ar esate pasirengę? (FEMA)","fi":"Oletko valmis? (FEMA)"}},
+  {"book":"varu-books","path":"en/fema-are-you-ready/4.html","title":"Assemble a Disaster Supplies Kit – Are You Ready? (FEMA)","titles":{"et":"Katastroofivarude komplekti kokkupanek – Kas oled valmis? (FEMA)","lv":"Katastrofu krājumu komplekta sagatavošana – Vai esat gatavs? (FEMA)","lt":"Nelaimės atsargų rinkinio surinkimas – Ar esate pasirengę? (FEMA)","fi":"Hätävarapakkauksen kokoaminen – Oletko valmis? (FEMA)"}},
   {"book":"zimgit-post-disaster_en","path":"files/Emergency Preparedness (5).pdf","title":"Emergency Supply List (Ready.gov)"}
  ]}
 ]}

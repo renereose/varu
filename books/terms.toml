@@ -1,0 +1,214 @@
+# Fixed first-aid terms for Varu book translations, checked by tools/book-check.py.
+# en: regular expression, case-insensitive, searched in each English block.
+# et, lv, lt, fi: accepted forms; the translated block passes when its lowercased
+# text contains one of them (so inflected forms and compounds count).
+
+[first_aid]
+en = '\bfirst aid\b'
+et = ["esmaabi"]            # https://oris.edu.ee/sites/oris.edu.ee/files/2025-02/Esmaabi%20andmise%20juhend.pdf
+lv = ["pirmā palīdzīb", "pirmās palīdzīb", "pirmo palīdzīb"]  # https://www.nmpd.gov.lv/lv/ko-darit-traumu-un-nelaimes-gadijumos
+lt = ["pirmoji pagalb", "pirmosios pagalb", "pirmąją pagalb", "pirmąja pagalb", "pirmos pagalb"]  # https://www.lei.lt/wp-content/uploads/2022/06/Pirmos-pagalbos-teikimas.pdf
+fi = ["ensiap", "ensiav"]     # https://www.punainenristi.fi/globalassets/3.-ensiapu--paasivu/ensiapuohjeet/spr_elvytys--ja-ensiapuohjeet_2022_fin.pdf
+
+[casualty]
+en = '\bcasualt(y|ies)\b'
+et = ["kannatanu"]          # https://oris.edu.ee/sites/oris.edu.ee/files/2025-02/Esmaabi%20andmise%20juhend.pdf
+lv = ["cietuš"]             # https://www.redcross.lv/darbibas-jomas/informativie-materiali/pirma-palidziba/
+lt = ["nukentėj"]           # https://www.lei.lt/wp-content/uploads/2022/06/Pirmos-pagalbos-teikimas.pdf
+fi = ["potila", "loukkaantun", "vammautun"]  # https://www.punainenristi.fi/globalassets/3.-ensiapu--paasivu/ensiapuohjeet/spr_elvytys--ja-ensiapuohjeet_2022_fin.pdf
+
+[tourniquet]
+en = '\btourniquets?\b'
+et = ["žgutt", "žguti"]     # https://terviseamet.ee/tervishoiukorraldus/esmaabi
+lv = ["žņaug"]              # https://tezaurs.lv/žņaugs
+lt = ["žgut", "turnik"]      # https://sam.lrv.lt/uploads/sam/documents/files/kraujavimo%20stabdymas.pdf
+fi = ["kiristyssid", "kiristyssite"]  # https://rednet.punainenristi.fi/system/files/page/suuret%20vuodot%20ja%20sokki.pdf
+
+[pressure_bandage]
+en = 'pressure (bandage|dressing)'
+et = ["rõhkside", "rõhksidet"]  # https://oris.edu.ee/sites/oris.edu.ee/files/2025-02/Esmaabi%20andmise%20juhend.pdf
+lv = ["spiedoš"]            # https://www.nmpd.gov.lv/lv/speciga-areja-asinosana
+lt = ["spaudžiam"]          # https://www.lei.lt/wp-content/uploads/2022/06/Pirmos-pagalbos-teikimas.pdf
+fi = ["paineside", "painesite", "painesid"]  # https://www.punainenristi.fi/globalassets/3.-ensiapu--paasivu/ensiapuohjeet/spr_elvytys--ja-ensiapuohjeet_2022_fin.pdf
+
+[bandage]
+en = '\b(bandages?|dressings?)\b'
+et = ["side", "sidem"]      # https://oris.edu.ee/sites/oris.edu.ee/files/2025-02/Esmaabi%20andmise%20juhend.pdf
+lv = ["pārsēj", "pārsiš", "pārsiet", "apsēj", "apsiš", "sait", "saiš"]  # https://www.nmpd.gov.lv/lv/speciga-areja-asinosana
+lt = ["tvarst", "tvarsč"]   # https://www.lei.lt/wp-content/uploads/2022/06/Pirmos-pagalbos-teikimas.pdf
+fi = ["side", "sitee", "sitei", "sidot", "sidos", "sidok"]  # https://www.punainenristi.fi/globalassets/3.-ensiapu--paasivu/ensiapuohjeet/spr_elvytys--ja-ensiapuohjeet_2022_fin.pdf
+
+[gauze]
+en = '\bgauze\b'
+et = ["marli"]              # https://sonaveeb.ee/search/unif/dlall/dsall/marli
+lv = ["marl"]               # https://tezaurs.lv/marle
+lt = ["marl"]               # https://www.lei.lt/wp-content/uploads/2022/06/Pirmos-pagalbos-teikimas.pdf
+fi = ["harso"]              # https://www.kielitoimistonsanakirja.fi/sideharso
+
+[splint]
+en = '\bsplint(s|ed|ing)?\b'
+et = ["lahas", "lahast"]    # https://oris.edu.ee/sites/oris.edu.ee/files/2025-02/Esmaabi%20andmise%20juhend.pdf
+lv = ["šin"]                # https://tezaurs.lv/šina
+lt = ["įtvar"]              # https://terminai.vlkk.lt/
+fi = ["lasta", "lastoi", "lastoj"]  # https://www.punainenristi.fi/globalassets/3.-ensiapu--paasivu/ensiapuohjeet/spr_elvytys--ja-ensiapuohjeet_2022_fin.pdf
+
+[fracture]
+en = '\bfractur(e|es|ed)\b'
+et = ["luumur", "murtud", "murd", "murru"]    # https://oris.edu.ee/sites/oris.edu.ee/files/2025-02/Esmaabi%20andmise%20juhend.pdf
+lv = ["lūzum", "lūzuš", "lūzt"]  # https://www.redcross.lv/darbibas-jomas/informativie-materiali/pirma-palidziba/
+lt = ["lūž"]                # https://www.lei.lt/wp-content/uploads/2022/06/Pirmos-pagalbos-teikimas.pdf
+fi = ["murtum", "murtu"]    # https://www.punainenristi.fi/globalassets/3.-ensiapu--paasivu/ensiapuohjeet/spr_elvytys--ja-ensiapuohjeet_2022_fin.pdf
+
+[dislocation]
+en = '\bdislocat'
+et = ["nihestus", "nihesta"]  # https://sonaveeb.ee/search/unif/dlall/dsall/nihestus
+lv = ["izmežģī"]            # https://tezaurs.lv/izmežģījums
+lt = ["išnirim", "išnir"]   # https://terminai.vlkk.lt/
+fi = ["sijoiltaan", "sijoiltaa"]  # https://www.kielitoimistonsanakirja.fi/sijoiltaan
+
+[sprain]
+en = '\bsprain'
+et = ["nikastus", "nikasta"]  # https://sonaveeb.ee/search/unif/dlall/dsall/nikastus
+lv = ["sastiep"]            # https://tezaurs.lv/sastiepums
+# lt: not found
+fi = ["nyrjäh", "nyrjäy"]   # https://www.punainenristi.fi/globalassets/3.-ensiapu--paasivu/ensiapuohjeet/spr_elvytys--ja-ensiapuohjeet_2022_fin.pdf
+
+[bleeding]
+en = '\b(bleed(s|ing)?|h(a)?emorrhag\w*)\b'
+et = ["verejooks", "verit"]  # https://oris.edu.ee/sites/oris.edu.ee/files/2025-02/Esmaabi%20andmise%20juhend.pdf
+lv = ["asiņ"]               # https://www.nmpd.gov.lv/lv/speciga-areja-asinosana
+lt = ["kraujav", "kraujuo", "nukraujuo"]  # https://sam.lrv.lt/uploads/sam/documents/files/kraujavimo%20stabdymas.pdf
+fi = ["verenvuo", "vuotaa", "vuotav", "vuoto", "vuodo", "vuoda"]  # https://rednet.punainenristi.fi/system/files/page/suuret%20vuodot%20ja%20sokki.pdf
+
+[airway]
+en = '\bairways?\b'
+et = ["hingamiste"]        # https://oris.edu.ee/sites/oris.edu.ee/files/2025-02/Esmaabi%20andmise%20juhend.pdf
+lv = ["elpceļ"]             # https://www.nmpd.gov.lv/lv/aizrisanas-sveskermenis-elpcelos
+lt = ["kvėpavimo tak"]      # https://www.lei.lt/wp-content/uploads/2022/06/Pirmos-pagalbos-teikimas.pdf
+fi = ["hengitystie", "hengitystei"]  # https://www.punainenristi.fi/globalassets/3.-ensiapu--paasivu/ensiapuohjeet/spr_elvytys--ja-ensiapuohjeet_2022_fin.pdf
+
+[breathing]
+en = '\bbreathing\b'
+et = ["hinga"]              # https://oris.edu.ee/sites/oris.edu.ee/files/2025-02/Esmaabi%20andmise%20juhend.pdf
+lv = ["elp"]                # https://www.nmpd.gov.lv/lv/atdzivinasanas-pasakumi-pieaugusajiem
+lt = ["kvėp"]               # https://www.lei.lt/wp-content/uploads/2022/06/Pirmos-pagalbos-teikimas.pdf
+fi = ["hengit", "puhallu"]             # https://www.punainenristi.fi/globalassets/3.-ensiapu--paasivu/ensiapuohjeet/spr_elvytys--ja-ensiapuohjeet_2022_fin.pdf
+
+[pulse]
+en = '\bpulse\b'
+et = ["puls"]               # https://oris.edu.ee/sites/oris.edu.ee/files/2025-02/Esmaabi%20andmise%20juhend.pdf
+lv = ["puls"]               # https://tezaurs.lv/pulss
+lt = ["puls"]               # https://www.lei.lt/wp-content/uploads/2022/06/Pirmos-pagalbos-teikimas.pdf
+fi = ["pulss", "syke", "sykkee", "sykkei"]  # https://www.punainenristi.fi/globalassets/3.-ensiapu--paasivu/ensiapuohjeet/spr_elvytys--ja-ensiapuohjeet_2022_fin.pdf
+
+[shock]
+en = '\bshock\b'
+et = ["šokk", "šoki", "šokis"]  # https://oris.edu.ee/sites/oris.edu.ee/files/2025-02/Esmaabi%20andmise%20juhend.pdf
+lv = ["šok"]                # https://tezaurs.lv/šoks
+lt = ["šok"]                # https://sam.lrv.lt/uploads/sam/documents/files/kraujavimo%20stabdymas.pdf
+fi = ["sokki", "sokin"]     # https://rednet.punainenristi.fi/system/files/page/suuret%20vuodot%20ja%20sokki.pdf
+
+[burn]
+en = '\bburns?\b'
+et = ["põletus"]            # https://oris.edu.ee/sites/oris.edu.ee/files/2025-02/Esmaabi%20andmise%20juhend.pdf
+lv = ["apdeg"]              # https://www.nmpd.gov.lv/lv/termiski-apdegumi-un-applaucejumi
+lt = ["nudegim"]            # https://www.lei.lt/wp-content/uploads/2022/06/Pirmos-pagalbos-teikimas.pdf
+fi = ["palovamm"]           # https://www.punainenristi.fi/globalassets/3.-ensiapu--paasivu/ensiapuohjeet/spr_elvytys--ja-ensiapuohjeet_2022_fin.pdf
+
+[wound]
+en = '\bwounds?\b'
+et = ["haav"]               # https://oris.edu.ee/sites/oris.edu.ee/files/2025-02/Esmaabi%20andmise%20juhend.pdf
+lv = ["brūc"]               # https://www.nmpd.gov.lv/lv/speciga-areja-asinosana
+lt = ["žaizd"]              # https://www.lei.lt/wp-content/uploads/2022/06/Pirmos-pagalbos-teikimas.pdf
+fi = ["haava", "haavo"]     # https://www.punainenristi.fi/globalassets/3.-ensiapu--paasivu/ensiapuohjeet/spr_elvytys--ja-ensiapuohjeet_2022_fin.pdf
+
+[unconscious]
+en = '\bunconscious'
+et = ["teadvuseta", "teadvusetu", "teadvusetus", "teadvusekao"]  # https://oris.edu.ee/sites/oris.edu.ee/files/2025-02/Esmaabi%20andmise%20juhend.pdf
+lv = ["bezsamaņ", "samaņas zud", "zaudē samaņ", "zaudēj samaņ"]  # https://tezaurs.lv/bezsamaņa
+lt = ["be sąmon", "nesąmon", "sąmonės netek", "sąmonę prarad", "netenka sąmon", "netekęs sąmon", "praranda sąmon", "prarado sąmon", "sąmonės praradim", "prarasta sąmon"]  # https://www.lei.lt/wp-content/uploads/2022/06/Pirmos-pagalbos-teikimas.pdf
+fi = ["tajuton", "tajutto"]  # https://www.punainenristi.fi/globalassets/3.-ensiapu--paasivu/ensiapuohjeet/spr_elvytys--ja-ensiapuohjeet_2022_fin.pdf
+
+[concussion]
+en = '\bconcussion'
+et = ["ajupõrutus", "ajupõrut"]  # https://sonaveeb.ee/search/unif/dlall/dsall/ajupõrutus
+lv = ["smadzeņu satric", "satricinājum"]  # https://tezaurs.lv/smadzeņu_satricinājums
+lt = ["smegenų sukrėt"]     # https://terminai.vlkk.lt/
+fi = ["aivotärähd"]         # https://www.punainenristi.fi/globalassets/3.-ensiapu--paasivu/ensiapuohjeet/spr_elvytys--ja-ensiapuohjeet_2022_fin.pdf
+
+[recovery_position]
+en = 'recovery position'
+et = ["külgasend", "külili asend"]          # https://oris.edu.ee/sites/oris.edu.ee/files/2025-02/Esmaabi%20andmise%20juhend.pdf
+lv = ["sānu pozīcij", "sānu guļ"]  # https://www.redcross.lv/darbibas-jomas/informativie-materiali/pirma-palidziba/
+lt = ["šonin"]              # https://www.lei.lt/wp-content/uploads/2022/06/Pirmos-pagalbos-teikimas.pdf
+fi = ["kylkiasen"]          # https://www.punainenristi.fi/globalassets/3.-ensiapu--paasivu/ensiapuohjeet/spr_elvytys--ja-ensiapuohjeet_2022_fin.pdf
+
+[cpr]
+en = '\b(CPR|rescue breathing|mouth-to-mouth)\b'
+et = ["elusta", "kunsthingam", "kunstlik"]  # https://oris.edu.ee/sites/oris.edu.ee/files/2025-02/Esmaabi%20andmise%20juhend.pdf
+lv = ["atdzīvin", "sirds masāž", "elpin", "mākslīgā elp", "no mutes mut"]  # https://www.nmpd.gov.lv/lv/atdzivinasanas-pasakumi-pieaugusajiem
+lt = ["gaivin", "dirbtin"]  # https://www.lei.lt/wp-content/uploads/2022/06/Pirmos-pagalbos-teikimas.pdf
+fi = ["elvyt"]              # https://www.punainenristi.fi/globalassets/3.-ensiapu--paasivu/ensiapuohjeet/spr_elvytys--ja-ensiapuohjeet_2022_fin.pdf
+
+[choking]
+en = '\bchok(e|es|ed|ing)\b'
+et = ["lämbu"]             # https://oris.edu.ee/sites/oris.edu.ee/files/2025-02/Esmaabi%20andmise%20juhend.pdf
+lv = ["aizrī", "aizrij"]    # https://www.nmpd.gov.lv/lv/aizrisanas-sveskermenis-elpcelos
+lt = ["užspring"]           # https://www.lei.lt/wp-content/uploads/2022/06/Pirmos-pagalbos-teikimas.pdf
+fi = ["tukehtu", "tukehdu"]  # https://www.punainenristi.fi/globalassets/3.-ensiapu--paasivu/ensiapuohjeet/spr_elvytys--ja-ensiapuohjeet_2022_fin.pdf
+
+[litter]
+en = '\blitters?\b'
+et = ["kanderaam"]         # https://sonaveeb.ee/search/unif/dlall/dsall/kanderaam
+lv = ["nestuv"]            # https://tezaurs.lv/nestuves
+lt = ["neštuv"]            # https://terminai.vlkk.lt/
+fi = ["paarit", "paarie", "paarei", "paaret"]  # https://www.kielitoimistonsanakirja.fi/paarit
+
+[evacuation]
+en = '\bevacuat'
+et = ["evakuat", "evakue"]  # https://sonaveeb.ee/search/unif/dlall/dsall/evakuatsioon
+lv = ["evakuā", "evakuē"]   # https://tezaurs.lv/evakuācija
+lt = ["evakuo", "evakuac"]  # https://www.lei.lt/wp-content/uploads/2022/06/Pirmos-pagalbos-teikimas.pdf
+fi = ["evakuoi"]            # https://www.punainenristi.fi/globalassets/3.-ensiapu--paasivu/ensiapuohjeet/spr_elvytys--ja-ensiapuohjeet_2022_fin.pdf
+
+[frostbite]
+en = '\bfrostbite'
+et = ["külmakahjust", "külmumi"]  # https://sonaveeb.ee/search/unif/dlall/dsall/külmakahjustus
+lv = ["apsaldē"]            # https://tezaurs.lv/apsaldējums
+lt = ["nušal"]              # https://terminai.vlkk.lt/
+fi = ["paleltum", "paleltu"]  # https://www.kielitoimistonsanakirja.fi/paleltuma
+
+[hypothermia]
+en = '\bhypothermia'
+et = ["alajaht"]            # https://oris.edu.ee/sites/oris.edu.ee/files/2025-02/Esmaabi%20andmise%20juhend.pdf
+lv = ["hipoterm", "pārdzes", "atdzis"]  # https://www.nmpd.gov.lv/lv/kermena-atdzisana
+lt = ["hipoterm"]           # https://terminai.vlkk.lt/
+fi = ["alilämp", "hypoterm"]  # https://www.redcross.fi/first-aid/first-aid-instructions/hypothermia/
+
+[heat_stroke]
+en = '\bheat ?stroke'
+et = ["kuumarabandus"]      # https://oris.edu.ee/sites/oris.edu.ee/files/2025-02/Esmaabi%20andmise%20juhend.pdf
+lv = ["pārkarš", "karstuma dūrien"]  # https://www.nmpd.gov.lv/lv/palidziba-parkarsanas-gadijuma
+# lt: not found
+fi = ["lämpöhalva"]         # https://www.punainenristi.fi/globalassets/3.-ensiapu--paasivu/ensiapuohjeet/spr_elvytys--ja-ensiapuohjeet_2022_fin.pdf
+
+[snakebite]
+en = '\bsnakes?\b'
+et = ["madu", "mao"]        # https://oris.edu.ee/sites/oris.edu.ee/files/2025-02/Esmaabi%20andmise%20juhend.pdf
+lv = ["čūsk"]               # https://www.nmpd.gov.lv/lv/dzivnieku-izraisiti-nelaimes-gadijumi
+lt = ["gyvat", "gyvač"]              # https://www.lei.lt/wp-content/uploads/2022/06/Pirmos-pagalbos-teikimas.pdf
+fi = ["käärme", "kyy"]      # https://www.punainenristi.fi/globalassets/3.-ensiapu--paasivu/ensiapuohjeet/spr_elvytys--ja-ensiapuohjeet_2022_fin.pdf
+
+[insect_sting]
+en = '\bstings?\b'
+et = ["nõela"]              # https://oris.edu.ee/sites/oris.edu.ee/files/2025-02/Esmaabi%20andmise%20juhend.pdf
+lv = ["dzēl", "dzeļ", "dzelt"]  # https://www.nmpd.gov.lv/lv/dzivnieku-izraisiti-nelaimes-gadijumi
+lt = ["įgėl"]               # https://www.lei.lt/wp-content/uploads/2022/06/Pirmos-pagalbos-teikimas.pdf
+fi = ["pisto", "pistos", "pisti"]  # https://www.punainenristi.fi/globalassets/3.-ensiapu--paasivu/ensiapuohjeet/spr_elvytys--ja-ensiapuohjeet_2022_fin.pdf
+
+[chest]
+en = '\bchest\b'
+et = ["rindker"]            # https://oris.edu.ee/sites/oris.edu.ee/files/2025-02/Esmaabi%20andmise%20juhend.pdf
+lv = ["krūškurv", "krūšu kurv"]  # https://www.nmpd.gov.lv/lv/ko-darit-traumu-un-nelaimes-gadijumos
+lt = ["krūtin"]             # https://www.lei.lt/wp-content/uploads/2022/06/Pirmos-pagalbos-teikimas.pdf
+fi = ["rintakeh"]           # https://www.punainenristi.fi/globalassets/3.-ensiapu--paasivu/ensiapuohjeet/spr_elvytys--ja-ensiapuohjeet_2022_fin.pdf

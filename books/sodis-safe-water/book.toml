@@ -1,0 +1,9 @@
+title = "Safe Water"
+subtitle = "Safe Water School Training Manual, chosen chapters · SODIS and Antenna Technologies Foundation · 2nd edition, February 2014"
+publisher = "SODIS (Eawag) and Antenna Technologies Foundation"
+year = 2014
+licence = "Any part of this handbook may be cited, copied, translated into other languages or adapted to meet the local needs without prior permission from SODIS or Antenna provided the source is clearly mentioned. (© SODIS, Antenna; manual page 2.)"
+
+[source]
+url = "https://www.sodis.ch/safewaterschool/safewaterschoolmanual/safewaterschoolmanual.pdf"
+sha256 = "135cc7d0afbcb961e51382b02da1eb1629a2b9c67168f398ba8b2afd3708bffa"

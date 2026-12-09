@@ -1,0 +1,9 @@
+[[figure]]
+id = "contact-card"
+page = 26
+box = [128.0, 284.7, 353.0, 564.3]
+
+[[figure]]
+id = "distillation"
+page = 42
+box = [69.0, 77.0, 244.2, 215.0]

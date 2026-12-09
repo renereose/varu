@@ -29,6 +29,8 @@ run:
 	cd launcher && go run . -root "$(abspath $(OUT))"
 
 ## Release files the installers download: make release-content REGION=ee
+## --skip library leaves out the Kiwix books (the release points at their mirrors);
+## the books step still builds Varu's handbooks, which go to dist/ with the release.
 ## The public Overpass server is often briefly overloaded (HTTP 502), so a
 ## failed build runs again after a pause; finished steps are skipped.
 release-content:

@@ -116,6 +116,12 @@ label = { en = "Border crossings", lv = "Robežšķērsošanas vietas" }
 # ZIM archives, looked up by name in the Kiwix catalogue (browse it at
 # https://library.kiwix.org). An unknown name is reported and skipped, not fatal.
 
+# Varu's own handbooks (first aid and more), built from books/ by the builder and
+# hosted with the release. Small, so the wizard ticks them by default.
+[[library]]
+name = "varu-books"
+source = "varu"
+
 [[library]]
 name = "wikipedia_lv_all"
 flavour = "maxi"

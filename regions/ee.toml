@@ -132,6 +132,12 @@ label = { en = "Border crossings", et = "Piiripunktid" }
 # The names below should be checked against the catalogue before a first
 # real build: an unknown name is reported and skipped, not fatal.
 
+# Varu's own handbooks (first aid and more), built from books/ by the builder and
+# hosted with the release. Small, so the wizard ticks them by default.
+[[library]]
+name = "varu-books"
+source = "varu"
+
 [[library]]
 name = "wikipedia_et_all"
 flavour = "maxi"

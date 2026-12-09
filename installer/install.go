@@ -65,7 +65,9 @@ type Asset struct {
 	Unpacked int64  `json:"unpacked,omitempty"` // bundle only: size once extracted
 }
 
-// Book is a library archive, downloaded straight from the Kiwix mirrors.
+// Book is a library archive: a Kiwix book downloaded straight from the
+// mirrors, or one built by Varu whose url is "release:<file>", fetched from
+// the release like an asset. Default books are small and offered ticked.
 type Book struct {
 	Name     string `json:"name"`
 	Title    string `json:"title"`
@@ -74,6 +76,7 @@ type Book struct {
 	URL      string `json:"url"`
 	Size     int64  `json:"size"`
 	SHA256   string `json:"sha256"`
+	Default  bool   `json:"default"`
 	Search   *Asset `json:"search,omitempty"` // its search index, built with the release
 }
 

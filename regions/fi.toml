@@ -125,6 +125,12 @@ label = { en = "Border crossings", fi = "Rajanylityspaikat" }
 # ZIM archives, looked up by name in the Kiwix catalogue (browse it at
 # https://library.kiwix.org). An unknown name is reported and skipped, not fatal.
 
+# Varu's own handbooks (first aid and more), built from books/ by the builder and
+# hosted with the release. Small, so the wizard ticks them by default.
+[[library]]
+name = "varu-books"
+source = "varu"
+
 # Finnish Wikipedia without pictures: the version with pictures (maxi) is about 7.9 GB.
 [[library]]
 name = "wikipedia_fi_all"

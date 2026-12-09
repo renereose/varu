@@ -552,7 +552,8 @@ const STRINGS = {
     placesTitle: "Places to show on the map",
     placesHint: "Each layer is small. Locations come from OpenStreetMap or official lists and can be out of date: check on site.",
     libraryTitle: "Library",
-    libraryHint: "Readable in Varu without internet. These are large.",
+    shelfName: "Handbooks",
+    libraryHint: "Readable in Varu without internet.",
     whereTitle: "Where do you want Varu?",
     reviewTitle: "Ready to install",
     updateNote: "Your earlier choices are filled in. Install to bring everything up to date, or go back to change them.",
@@ -680,7 +681,8 @@ const STRINGS = {
     placesTitle: "Kaardil näidatavad kohad",
     placesHint: "Iga kiht on väike. Asukohad pärinevad OpenStreetMapist või ametlikest nimekirjadest ja võivad olla aegunud: kontrolli kohapeal.",
     libraryTitle: "Raamatukogu",
-    libraryHint: "Loetav Varus ilma internetita. Need on suured.",
+    shelfName: "Käsiraamatud",
+    libraryHint: "Loetav Varus ilma internetita.",
     whereTitle: "Kuhu Varu panna?",
     reviewTitle: "Valmis paigaldama",
     updateNote: "Varasemad valikud on täidetud. Paigalda, et kõik uuendada, või mine tagasi ja muuda neid.",
@@ -808,7 +810,8 @@ const STRINGS = {
     placesTitle: "Vietas, ko rādīt kartē",
     placesHint: "Katrs slānis ir neliels. Atrašanās vietas ņemtas no OpenStreetMap vai oficiālajiem sarakstiem un var būt novecojušas: pārbaudiet uz vietas.",
     libraryTitle: "Bibliotēka",
-    libraryHint: "Lasāmi Varu bez interneta. Tie ir lieli.",
+    shelfName: "Rokasgrāmatas",
+    libraryHint: "Lasāmi Varu bez interneta.",
     whereTitle: "Kur vēlaties Varu?",
     reviewTitle: "Gatavs instalēšanai",
     updateNote: "Jūsu iepriekšējās izvēles ir aizpildītas. Instalējiet, lai viss tiktu atjaunināts, vai atgriezieties, lai tās mainītu.",
@@ -951,7 +954,8 @@ const STRINGS = {
     placesTitle: "Vietos, rodomos žemėlapyje",
     placesHint: "Kiekvienas sluoksnis nedidelis. Vietų duomenys imami iš OpenStreetMap ar oficialių sąrašų ir gali būti pasenę: patikrinkite vietoje.",
     libraryTitle: "Biblioteka",
-    libraryHint: "Skaitomi Varu be interneto. Jie dideli.",
+    shelfName: "Vadovai",
+    libraryHint: "Skaitomi Varu be interneto.",
     whereTitle: "Kur norite turėti Varu?",
     reviewTitle: "Paruošta diegti",
     updateNote: "Jūsų ankstesni pasirinkimai jau įrašyti. Įdiekite, kad viskas būtų atnaujinta, arba grįžkite juos pakeisti.",
@@ -1094,7 +1098,8 @@ const STRINGS = {
     placesTitle: "Kartalla näytettävät paikat",
     placesHint: "Jokainen taso on pieni. Sijainnit tulevat OpenStreetMapista tai viranomaisten listoilta ja voivat olla vanhentuneita: tarkista paikan päällä.",
     libraryTitle: "Kirjasto",
-    libraryHint: "Luettavissa Varussa ilman internetiä. Nämä ovat suuria.",
+    shelfName: "Käsikirjat",
+    libraryHint: "Luettavissa Varussa ilman internetiä.",
     whereTitle: "Minne haluat Varun?",
     reviewTitle: "Valmis asennettavaksi",
     updateNote: "Aiemmat valintasi on täytetty valmiiksi. Asenna, niin kaikki päivittyy, tai palaa muuttamaan niitä.",
@@ -1260,7 +1265,7 @@ let lang = (() => {
 })();
 const s = {
   state: null, regions: new Set(), home: null, radius: 50, wholeChosen: false,
-  pois: new Set(), library: new Set(), target: null, computerPath: "",
+  pois: new Set(), library: new Set(), ticked: new Set(), target: null, computerPath: "",
   plan: null, planning: false, volumesKey: "", installing: false, step: 1,
 };
 
@@ -1351,7 +1356,11 @@ function renderAll() {
 // The countries chosen, in the release's order, and what they offer together.
 const chosen = () => s.state.regions.filter((r) => s.regions.has(r.id));
 const poiList = () => unite(chosen().flatMap((r) => r.pois ?? []), (p) => p.id);
-const bookList = () => unite(chosen().flatMap((r) => r.library ?? []), (b) => b.name);
+// A book with its search index is two downloads: its size counts both.
+const bookSize = (b) => (b.size || 0) + (b.search?.size || 0);
+// The handbooks shelf is titled in English in the region list; show it in the interface language.
+const bookList = () => unite(chosen().flatMap((r) => r.library ?? []), (b) => b.name)
+  .map((b) => (/^varu-books(_|$)/.test(b.name) ? { ...b, title: t("shelfName") } : b));
 function unite(items, key) {
   const seen = new Set();
   return items.filter((x) => !seen.has(key(x)) && seen.add(key(x)));
@@ -1374,8 +1383,19 @@ function setRegions(ids) {
   s.regions = new Set(known.length ? known : [s.state.regions[0].id]);
   s.pois = new Set(poiList().map((p) => p.id)); // all places: they are small
   const books = new Set(bookList().map((b) => b.name));
-  s.library = new Set([...s.library].filter((name) => books.has(name))); // books are gigabytes each: opt in, never a surprise download
+  // Kiwix books are gigabytes each: opt in, never a surprise download. Books
+  // Varu builds are small and marked default: ticked once, when first offered,
+  // then left to the person's choice.
+  s.library = new Set([...s.library].filter((name) => books.has(name)));
+  s.ticked = new Set([...s.ticked].filter((name) => books.has(name)));
+  tickDefaults();
   $("results").replaceChildren();
+}
+
+function tickDefaults() {
+  for (const b of bookList()) {
+    if (b.default && !s.ticked.has(b.name)) { s.ticked.add(b.name); s.library.add(b.name); }
+  }
 }
 
 function renderHome() {
@@ -1412,7 +1432,7 @@ function renderLibrary() {
     const box = checkbox(s.library.has(b.name), (on) => { on ? s.library.add(b.name) : s.library.delete(b.name); replan(); });
     return el("li", { className: "card" }, el("label", { className: "choice" }, box, icon("book-open"),
       el("span", { className: "grow" }, el("strong", { textContent: b.title }),
-        language && b.language ? el("span", { className: "tag", textContent: b.language }) : null), el("span", { className: "size", textContent: b.size ? size(b.size) : "" })));
+        language && b.language && !b.language.includes(",") ? el("span", { className: "tag", textContent: b.language }) : null), el("span", { className: "size", textContent: bookSize(b) ? size(bookSize(b)) : "" })));
   }));
   $("library").hidden = $("library-head").hidden = books.length === 0;
 }
@@ -1720,7 +1740,10 @@ function prefill(u) {
   const offered = u.offered && new Set(u.offered);
   const added = poiList().filter((p) => (offered ? !offered.has(p.id) : p.default)).map((p) => p.id);
   s.pois = new Set([...u.pois, ...added]);
+  // A default book the drive lacks is offered ticked, once.
   s.library = new Set(u.library);
+  s.ticked = new Set();
+  tickDefaults();
   if (s.state.volumes.some((v) => v.path === u.target)) s.target = u.target;
   else { s.target = "computer"; s.computerPath = u.target; }
   $("update-note").hidden = false;

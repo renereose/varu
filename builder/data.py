@@ -1,4 +1,4 @@
-"""The content steps: `maps`, `pois`, `routing`, `library` and `documents`."""
+"""The content steps: `maps`, `pois`, `routing`, `library`, `books` and `documents`."""
 
 from __future__ import annotations
 
@@ -338,6 +338,8 @@ def step_library(ctx: Context) -> None:
     problems = []
 
     for spec in ctx.region.library:
+        if spec.source != "kiwix":
+            continue  # the `books` step builds Varu's own books
         if ctx.dry_run:
             ctx.log(f"would download {spec.name}" + (f" ({spec.flavour})" if spec.flavour else ""))
             continue
@@ -372,6 +374,27 @@ def step_library(ctx: Context) -> None:
 
     if problems:
         raise StepError("some library files are missing:\n  " + "\n  ".join(problems))
+
+
+def step_books(ctx: Context) -> None:
+    """Build the shelf of Varu's handbooks into the drive's library/ when the region lists it."""
+    if not any(spec.source == "varu" for spec in ctx.region.library):
+        ctx.log("the region lists no Varu books")
+        return
+    if ctx.dry_run:
+        ctx.log("would build the Varu handbooks from books/")
+        return
+    from . import books  # imported here: books itself imports the command line module
+
+    try:
+        path = books.build(ctx.repo, ctx.out, ctx.cache, log=ctx.log)
+        language = books.shelf_languages(ctx.repo)
+    except (books.BookError, FetchError, OSError) as err:
+        raise StepError(f"the Varu handbooks could not be built: {err}") from err
+    library = ctx.out / "library"
+    titles = {name: known for name, known in ctx.read_info().get("library", {}).items() if (library / name).is_file()}
+    titles[path.name] = {"name": books.SHELF_NAME, "title": books.SHELF_TITLE, "language": language}
+    ctx.update_info(library=titles)
 
 
 # ----------------------------------------------------------- documents ------

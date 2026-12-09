@@ -1,0 +1,104 @@
+[[figure]]
+id = "3-water-generator"
+page = 22
+box = [51.0, 69.0, 525.0, 499.6]
+
+[[figure]]
+id = "4-snow-wall"
+page = 26
+box = [181.6, 214.0, 430.5, 448.5]
+
+[[figure]]
+id = "4-snow-cave"
+page = 27
+box = [186.2, 452.6, 533.9, 687.5]
+
+[[figure]]
+id = "4-tree-pit-shelter"
+page = 28
+box = [159.0, 301.9, 514.1, 536.9]
+
+[[figure]]
+id = "4-fallen-tree-bivouac"
+page = 29
+box = [184.6, 110.0, 481.5, 272.7]
+
+[[figure]]
+id = "4-a-frame"
+page = 29
+box = [123.0, 348.9, 561.0, 541.7]
+
+[[figure]]
+id = "4-snow-trench-first-step"
+page = 30
+box = [87.0, 69.0, 560.5, 339.2]
+
+[[figure]]
+id = "4-snow-trench"
+page = 31
+box = [123.0, 69.0, 597.3, 586.8]
+
+[[figure]]
+id = "4-snow-coffin"
+page = 32
+box = [87.8, 288.9, 586.3, 559.4]
+
+[[figure]]
+id = "4-dakota-hole"
+page = 34
+box = [123.0, 69.0, 525.0, 404.7]
+
+[[figure]]
+id = "4-teepee-pyramid-fire"
+page = 36
+box = [87.0, 164.8, 472.1, 350.8]
+
+[[figure]]
+id = "6-signal-mirror"
+page = 47
+box = [87.0, 96.4, 560.9, 415.7]
+
+[[figure]]
+id = "6-smoke-generator"
+page = 48
+box = [194.2, 434.5, 458.1, 672.3]
+
+[[figure]]
+id = "6-international-symbols"
+page = 49
+box = [97.5, 352.1, 570.0, 541.8]
+
+[[figure]]
+id = "6-size-and-ratio"
+page = 50
+box = [123.0, 157.2, 525.0, 329.0]
+
+[[figure]]
+id = "6-sling-hoist"
+page = 52
+box = [51.0, 68.9, 523.9, 694.4]
+
+[[figure]]
+id = "6-jungle-penetrator"
+page = 53
+box = [87.5, 83.1, 560.5, 308.5]
+
+[[figure]]
+id = "12-snowshoe-nomenclature"
+page = 107
+box = [136.5, 104.4, 610.0, 360.0]
+
+[[figure]]
+id = "12-binding"
+page = 107
+box = [234.6, 378.6, 546.4, 561.1]
+
+[[figure]]
+id = "12-square-lash"
+page = 109
+box = [87.4, 68.9, 560.7, 570.0]
+
+[[figure]]
+id = "12-canadian-snowshoe"
+page = 110
+box = [51.0, 329.6, 524.8, 443.3]

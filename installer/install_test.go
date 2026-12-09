@@ -665,3 +665,84 @@ func TestReplacesOlder(t *testing.T) {
 		}
 	}
 }
+
+// TestInstallReleaseBook installs a book Varu builds: its archive and search
+// index are release files (release: URLs), land in library/, and are listed in
+// the manifest; an earlier edition goes.
+func TestInstallReleaseBook(t *testing.T) {
+	src, target := t.TempDir(), filepath.Join(t.TempDir(), "Varu")
+	writeZip(t, filepath.Join(src, "varu-ee.zip"), map[string]string{
+		"manifest.json": `{"schema":1,"region":"ee"}`, "app/index.html": "<h1>",
+	})
+	zim, search := []byte("ZIM handbooks"), []byte("VARUIDX1 handbooks")
+	for name, body := range map[string][]byte{"varu-books_2026-12.zim": zim, "varu-books_2026-12.search": search} {
+		if err := os.WriteFile(filepath.Join(src, name), body, 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	bundle, _ := os.ReadFile(filepath.Join(src, "varu-ee.zip"))
+	srv := httptest.NewServer(http.FileServer(http.Dir(src)))
+	defer srv.Close()
+	index := &Index{Schema: 1, Regions: []Region{{
+		ID: "ee", Bounds: []float64{21.3, 57.45, 28.3, 59.9},
+		Bundle: Asset{Asset: "varu-ee.zip", Size: int64(len(bundle)), SHA256: sum(bundle), Unpacked: 1000},
+		Library: []Book{{Name: "varu-books", Title: "Varu handbooks", Language: "eng", File: "varu-books_2026-12.zim",
+			URL: "release:varu-books_2026-12.zim", Size: int64(len(zim)), SHA256: sum(zim), Default: true,
+			Search: &Asset{Asset: "varu-books_2026-12.search", Path: "library/varu-books_2026-12.search", Size: int64(len(search)), SHA256: sum(search)}}},
+	}}}
+	if err := os.MkdirAll(filepath.Join(target, "library"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	for _, old := range []string{"varu-books_2026-05.zim", "varu-books_2026-05.search"} {
+		if err := os.WriteFile(filepath.Join(target, "library", old), []byte("old"), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	base, _ := url.Parse(srv.URL + "/")
+	app := &App{Source: base, Client: srv.Client(), index: index}
+	plan := app.plan(Request{Target: target, Region: "ee", Pois: []string{}, Library: []string{"varu-books"}})
+	if len(plan.Problems) > 0 {
+		t.Fatalf("problems: %+v", plan.Problems)
+	}
+	var books []Item
+	for _, it := range plan.Items {
+		if it.Kind == "book" {
+			books = append(books, it)
+		}
+	}
+	if len(books) != 2 || books[0].url != "release:varu-books_2026-12.zim" || books[1].url != "release:varu-books_2026-12.search" {
+		t.Fatalf("book items: %+v", books)
+	}
+	for _, it := range books {
+		if filepath.Dir(it.dest) != filepath.Join(target, "library") {
+			t.Errorf("%s goes to %s, not library/", it.Title, it.dest)
+		}
+	}
+	job := &Job{Target: target, Plan: plan, Source: base, Client: srv.Client()}
+	if got := job.resolve(books[0].url); got != srv.URL+"/varu-books_2026-12.zim" {
+		t.Errorf("release book resolves to %s", got)
+	}
+	job.Run()
+	if p := job.snapshot(); len(p.Errors) > 0 || !p.Finished {
+		t.Fatalf("install: %+v", p)
+	}
+	for name, want := range map[string]string{"varu-books_2026-12.zim": string(zim), "varu-books_2026-12.search": string(search)} {
+		if got, _ := os.ReadFile(filepath.Join(target, "library", name)); string(got) != want {
+			t.Errorf("%s not installed from the release", name)
+		}
+	}
+	for _, old := range []string{"varu-books_2026-05.zim", "varu-books_2026-05.search"} {
+		if isFile(filepath.Join(target, "library", old)) {
+			t.Errorf("%s survived the newer edition", old)
+		}
+	}
+	raw, _ := os.ReadFile(filepath.Join(target, "manifest.json"))
+	var m struct {
+		Library []struct{ File, Name, Title string } `json:"library"`
+	}
+	if err := json.Unmarshal(raw, &m); err != nil || len(m.Library) != 1 ||
+		m.Library[0].File != "library/varu-books_2026-12.zim" || m.Library[0].Name != "varu-books" {
+		t.Errorf("manifest library %s (%v)", raw, err)
+	}
+}

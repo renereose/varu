@@ -40,7 +40,7 @@ seadmetes, nii et see töötab täiesti ilma internetita:
 - 🔎 **Otsing**: linnad, külad, tänavad ja majaaadressid kõigis valitud riikides.
 - 🧭 **Teejuhised**: jalgsi või autoga, ka üle piiri ja „vii mind lähimasse varjumiskohta, mööda teid”.
 - 📍 **Juhised teel** telefonis: järgmine pööre, tänava nimi ja kui palju on jäänud.
-- 📚 **Raamatukogu**: sinu riigi keeles Vikipeedia (iga valitud riigi oma), meditsiinientsüklopeedia ja katastroofijärgse toimetuleku käsiraamatud, kõik otsitavad.
+- 📚 **Raamatukogu**: sinu riigi keeles Vikipeedia (iga valitud riigi oma), meditsiinientsüklopeedia, katastroofijärgse toimetuleku käsiraamatud ja Varu enda käsiraamatud (esmaabi, ellujäämine, talvine ellujäämine, kodune valmisolek ja ohutu vesi; eesti, läti, leedu, soome ja inglise keeles), kõik otsitavad.
 
 Varu on tasuta ja avatud lähtekoodiga. See ei jälgi sind, sel pole reklaame
 ega kasutajakontosid ning internetti on vaja vaid üks kord, et kõik alla laadida.
@@ -94,6 +94,7 @@ külastusi Cloudflare Web Analyticsiga, ilma küpsiste ja isikuandmeteta.
 | Sinu riigi keeles Vikipeedia | eesti 3,1 GB, läti 1,9 GB, leedu 2,6 GB, soome (piltideta) 2,8 GB |
 | WikiMed, meditsiinientsüklopeedia (inglise keeles) | 2,0 GB |
 | Post Disaster Resource Library (inglise keeles) | 0,6 GB |
+| Varu käsiraamatud (eesti, läti, leedu, soome ja inglise keeles): esmaabi, ellujäämine, talvine ellujäämine, „Kas oled valmis?“, ohutu vesi. Valitud vaikimisi | 5,2 MB |
 
 Mitme riigi puhul on Varul üks kaart kõigist: kodu ümber tänavate tasemel,
 ülejäänud iga riik linnade tasemeni. Kui kodu on Tartus ja tänavate täpsus
@@ -665,6 +666,10 @@ Varu ei saa abi saata. **Hädaolukorras helista 112.**
 | Aadressid, tänavad, asulad (Läti, Leedu, Soome) | © [OpenStreetMapi](https://www.openstreetmap.org/copyright) kaastöötajad | ODbL |
 | Vikipeedia iga riigi keeles, WikiMed | Vikipeedia, pakendanud [Kiwix](https://kiwix.org) | CC BY-SA |
 | Post Disaster Resource Library | [Kiwix](https://library.kiwix.org) | iga dokumendi enda oma |
+| Varu käsiraamatud: esmaabi (TC 4-02.1), ellujäämine (ATP 3-50.21) | USA armee (Headquarters, Department of the Army), kohandatud telefonis lugemiseks ja tõlgitud | USA föderaalvalitsuse teos, avalik omand |
+| Varu käsiraamatud: talvine ellujäämine | USA merejalaväe mägisõja koolituskeskus, kohandatud ja tõlgitud | USA föderaalvalitsuse teos, avalik omand |
+| Varu käsiraamatud: „Kas oled valmis?“ | FEMA, kohandatud ja tõlgitud | USA föderaalvalitsuse teos, avalik omand |
+| Varu käsiraamatud: ohutu vesi (Safe Water School Training Manual) | SODIS (Eawag) ja Antenna Technologies Foundation, kohandatud ja tõlgitud | võib kopeerida, tõlkida ja kohandada, kui allikas on nimetatud |
 | Varu ise | see repositoorium | [MIT](LICENSE) |
 
 Varu teisendab need nimekirjad oma vormingusse ja jätab alles ainult need
