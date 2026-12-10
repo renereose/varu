@@ -19,6 +19,7 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
+	"regexp"
 	"slices"
 	"strconv"
 	"strings"
@@ -36,6 +37,49 @@ var version = "dev"
 var testSource = ""
 
 const repo = "https://github.com/renereose/varu"
+
+// Where the newest release's files, and any one release's files, are served.
+var (
+	newestURL   = mustURL(repo + "/releases/latest/download/")
+	releasesURL = mustURL(repo + "/releases/download/")
+)
+
+func mustURL(s string) *url.URL {
+	u, err := url.Parse(s)
+	if err != nil {
+		panic(err)
+	}
+	return u
+}
+
+var versionPattern = regexp.MustCompile(`^v\d+\.\d+\.\d+$`)
+
+// parseVersion reads vX.Y.Z; anything else (a development build, a missing
+// field, text bound for a URL) is not a version.
+func parseVersion(s string) ([3]int, bool) {
+	var v [3]int
+	if !versionPattern.MatchString(s) {
+		return v, false
+	}
+	for i, part := range strings.Split(s[1:], ".") {
+		n, err := strconv.Atoi(part)
+		if err != nil {
+			return v, false
+		}
+		v[i] = n
+	}
+	return v, true
+}
+
+// newerVersion reports whether a is a version later than b.
+func newerVersion(a, b [3]int) bool {
+	for i := range a {
+		if a[i] != b[i] {
+			return a[i] > b[i]
+		}
+	}
+	return false
+}
 
 // An idle wizard exits after this long without the page asking
 // for anything. Browsers slow or pause timers in background tabs, so this
@@ -60,6 +104,7 @@ func main() {
 	phone := flag.Bool("phone", false, "running inside the Android app: no desktop launchers")
 	dns := flag.String("dns", "", "comma-separated DNS servers to use instead of the system's")
 	update := flag.String("update", "", "a Varu drive to update: the wizard starts from its earlier choices")
+	check := flag.String("check", "", "a Varu drive: print what newer content or app exists as one line of JSON, then exit")
 	flag.Parse()
 	useDNS(*dns)
 	log.SetFlags(0)
@@ -69,6 +114,12 @@ func main() {
 		log.Fatal(err)
 	}
 	app := &App{Source: base, Token: newToken(), Client: httpClient(), Phone: *phone, Update: *update}
+	if *source == "" && versionPattern.MatchString(version) {
+		app.Newest, app.Releases = newestURL, releasesURL
+	}
+	if *check != "" {
+		os.Exit(app.runCheck(*check, *source != ""))
+	}
 
 	ln, err := listen(*port)
 	if err != nil {
@@ -137,6 +188,10 @@ type App struct {
 	Client *http.Client
 	Phone  bool
 	Update string // a drive to update, from -update
+
+	// Newest is where the newest release's files are, and Releases where each
+	// release's own are; nil Newest means this version's release only.
+	Newest, Releases *url.URL
 
 	mu       sync.Mutex
 	index    *Index
@@ -351,14 +406,32 @@ func (a *App) state() State {
 }
 
 // loadIndex fetches regions.json once; a failure (offline) is retried on
-// the next call.
+// the next call. The newest release is used when this app can run its
+// content, and the app's own release otherwise.
 func (a *App) loadIndex() (*Index, error) {
 	a.mu.Lock()
 	defer a.mu.Unlock()
 	if a.index != nil {
 		return a.index, nil
 	}
-	resp, err := a.Client.Get(a.Source.JoinPath("regions.json").String())
+	if index, pinned := a.newestIndex(); index != nil {
+		a.index, a.Source = index, pinned
+		return a.index, nil
+	}
+	index, err := a.fetchIndex(context.Background(), a.Source)
+	if err != nil {
+		return nil, err
+	}
+	a.index = index
+	return a.index, nil
+}
+
+func (a *App) fetchIndex(ctx context.Context, src *url.URL) (*Index, error) {
+	req, err := http.NewRequestWithContext(ctx, "GET", src.JoinPath("regions.json").String(), nil)
+	if err != nil {
+		return nil, err
+	}
+	resp, err := a.Client.Do(req)
 	if err != nil {
 		return nil, fmt.Errorf("could not reach the download server: %w", err)
 	}
@@ -370,8 +443,95 @@ func (a *App) loadIndex() (*Index, error) {
 	if err := json.NewDecoder(resp.Body).Decode(&index); err != nil {
 		return nil, fmt.Errorf("regions.json: %w", err)
 	}
-	a.index = &index
-	return a.index, nil
+	return &index, nil
+}
+
+// newestIndex is the newest release's index with the folder its files are
+// pinned to, or nil when there is none this app can use. The pin keeps a
+// release published mid-install from mixing its files with the old ones.
+func (a *App) newestIndex() (*Index, *url.URL) {
+	if a.Newest == nil {
+		return nil, nil
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), checkTimeout)
+	defer cancel()
+	index, err := a.fetchIndex(ctx, a.Newest)
+	if err != nil || index.Schema != 1 {
+		return nil, nil
+	}
+	own, ok := parseVersion(version)
+	release, newer := parseVersion(index.Release)
+	needs, needed := parseVersion(index.NeedsApp)
+	if !ok || !newer || !needed || !newerVersion(release, own) || newerVersion(needs, own) {
+		return nil, nil
+	}
+	pinned, err := url.Parse(strings.TrimSuffix(a.Releases.String(), "/") + "/" + index.Release + "/")
+	if err != nil {
+		return nil, nil
+	}
+	return index, pinned
+}
+
+const checkTimeout = 15 * time.Second
+
+// checkResult is what -check prints: the newest release when this app can
+// install its content to the drive, and when a newer app exists.
+type checkResult struct {
+	Content string `json:"content"`
+	App     string `json:"app"`
+}
+
+// runCheck prints the result for the drive and returns the exit status. A
+// development build with no -source has nothing to compare with.
+func (a *App) runCheck(drive string, sourceGiven bool) int {
+	if !sourceGiven && !versionPattern.MatchString(version) {
+		fmt.Println(`{"content":"","app":""}`)
+		return 0
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), checkTimeout)
+	defer cancel()
+	src := a.Source
+	if a.Newest != nil {
+		src = a.Newest
+	}
+	index, err := a.fetchIndex(ctx, src)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		return 1
+	}
+	out, _ := json.Marshal(checkIndex(index, drive))
+	fmt.Println(string(out))
+	return 0
+}
+
+func checkIndex(index *Index, drive string) checkResult {
+	var res checkResult
+	own, ownOK := parseVersion(version)
+	release, hasRelease := parseVersion(index.Release)
+	needs, hasNeeds := parseVersion(index.NeedsApp)
+	if index.Schema == 1 && hasRelease && hasNeeds && (!ownOK || !newerVersion(needs, own)) {
+		onDrive, ok := parseVersion(driveRelease(drive))
+		if !ok || newerVersion(release, onDrive) {
+			res.Content = index.Release
+		}
+	}
+	if latest, ok := parseVersion(index.App); ok && ownOK && newerVersion(latest, own) {
+		res.App = index.App
+	}
+	return res
+}
+
+// driveRelease is the release a drive's content came from; "" when unknown.
+func driveRelease(dir string) string {
+	raw, err := os.ReadFile(filepath.Join(dir, "manifest.json"))
+	if err != nil {
+		return ""
+	}
+	var m struct {
+		Release string `json:"release"`
+	}
+	_ = json.Unmarshal(raw, &m)
+	return m.Release
 }
 
 // Request is what the page asks to install.

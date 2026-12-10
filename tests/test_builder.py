@@ -32,7 +32,7 @@ from builder.data import (  # noqa: E402
 from builder.fetch import FetchError, download, sri_matches  # noqa: E402
 from builder.manifest import build_manifest  # noqa: E402
 from builder.places import build_osm_places, build_places, lest97_to_wgs84, write_places  # noqa: E402
-from builder.release import package  # noqa: E402
+from builder.release import main as release_main, package  # noqa: E402
 
 
 def sri(data: bytes) -> str:
@@ -634,6 +634,26 @@ class ReleaseTests(unittest.TestCase):
             self.assertEqual(entry["places"]["path"], "maps/ee-sample.places")
             self.assertEqual(entry["library"], [])
             self.assertEqual([(d["asset"], d["path"]) for d in index["desktop"]], [("Varu-macOS.dmg", "Varu-macOS.dmg")])
+
+    def test_package_writes_the_versions(self):
+        region = load_region("ee-sample", REPO)
+        with tempfile.TemporaryDirectory() as tmp:
+            drive, out = Path(tmp, "drive"), Path(tmp, "dist")
+            drive.mkdir()
+            (drive / "manifest.json").write_text("{}")
+            package(region, drive, out, catalog="unused", log=lambda _: None)
+            index = json.loads((out / "regions.json").read_text())
+            self.assertFalse({"release", "needs_app", "app"} & index.keys())
+            package(region, drive, out, catalog="unused", log=lambda _: None,
+                    versions={"release": "v0.3.21", "needs_app": "v0.3.20", "app": "v0.3.20"})
+            index = json.loads((out / "regions.json").read_text())
+            self.assertEqual((index["schema"], index["release"], index["needs_app"], index["app"]), (1, "v0.3.21", "v0.3.20", "v0.3.20"))
+            self.assertEqual([r["id"] for r in index["regions"]], ["ee-sample"])
+
+    def test_version_options_must_look_like_versions(self):
+        for bad in ("0.3.21", "v0.3", "v1.2.3-rc1", "vx.1.2", ""):
+            with self.subTest(bad=bad), contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+                release_main(["--region", "ee-sample", "--drive", "d", "--out", "o", "--needs-app", bad])
 
     def varu_drive(self, tmp: Path, edition: str = "2026-12") -> tuple[Path, Path]:
         drive, out = tmp / "drive", tmp / "dist"

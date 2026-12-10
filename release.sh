@@ -11,6 +11,17 @@
 #                                     downloading them again (an app-only
 #                                     release; the files are still uploaded,
 #                                     as the installer takes them from here)
+#   sh release.sh v0.1.2 --needs-app v0.1.0
+#                                     the oldest app that can use this
+#                                     release's content (see below)
+#
+# regions.json carries three versions: release (this one), needs_app (the
+# oldest app that can install this release's content) and app (the newest
+# release that changed the app). They are carried over from the last published
+# regions.json while android, desktop, installer, launcher, router, zim and
+# pmtiles are unchanged since the last tag. When any changed, --needs-app is
+# required: the last needs_app if older apps still run this release's pages and
+# data, or this version if they cannot (people then must update the app first).
 #
 # Needs macOS (for the Mac app), Go, Node, Python 3.11+, the pmtiles command, a JDK,
 # an Android SDK, gh logged in, and the Android release key: the keystore
@@ -18,26 +29,78 @@
 # Keychain under "Varu Android release keystore".
 set -eu
 fail() { echo "release: $*" >&2; exit 1; }
-version=${1:?usage: sh release.sh vX.Y.Z [--dry-run] [--keep-data]}
+version=${1:?usage: sh release.sh vX.Y.Z [--dry-run] [--keep-data] [--needs-app vX.Y.Z]}
 shift
-dry="" keep=""
-for opt in "$@"; do
-  case "$opt" in --dry-run) dry=1 ;; --keep-data) keep=1 ;; *) fail "unknown option $opt" ;; esac
+dry="" keep="" needs=""
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --dry-run) dry=1 ;;
+    --keep-data) keep=1 ;;
+    --needs-app) [ $# -gt 1 ] || fail "--needs-app needs a version"; needs=$2; shift ;;
+    *) fail "unknown option $1" ;;
+  esac
+  shift
 done
 regions="ee lv lt fi" # one id per country offered in the installers
 cd "$(dirname "$0")"
 
-case "$version" in v[0-9]*.[0-9]*.[0-9]*) ;; *) fail "version must look like v1.2.3" ;; esac
+is_version() { printf '%s\n' "$1" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+$'; }
+# The newer of two versions.
+newer() { printf '%s\n%s\n' "${1#v}" "${2#v}" | sort -t. -k1,1n -k2,2n -k3,3n | tail -n 1; }
+is_version "$version" || fail "version must look like v1.2.3"
+if [ -n "$needs" ]; then
+  is_version "$needs" || fail "--needs-app must look like v1.2.3"
+  [ "$(newer "$needs" "$version")" = "${version#v}" ] || fail "--needs-app $needs is newer than $version"
+fi
 
 if [ -z "$dry" ]; then
   # Publish exactly what is on GitHub's main, so the release matches the code.
-  git fetch -q origin
+  git fetch -q --tags origin
   [ -z "$(git status --porcelain)" ] || fail "commit or stash your changes first"
   [ "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)" ] || fail "check out an up-to-date main first"
   if git ls-remote --exit-code --tags origin "refs/tags/$version" >/dev/null; then
     fail "$version already exists on GitHub"
   fi
 fi
+
+# What the apps need from this release. App code is everything that runs in an
+# installed app, except tests.
+last=$(git describe --tags --abbrev=0 2>/dev/null) || last=""
+changed=""
+if [ -n "$last" ]; then
+  changed=$(git diff --name-only "$last" HEAD -- android desktop installer launcher router zim pmtiles ':!*_test.go' |
+    cut -d/ -f1 | sort -u | tr '\n' ' ')
+else
+  changed="(no earlier release tag)"
+fi
+published=$(curl -fsSL https://github.com/renereose/varu/releases/latest/download/regions.json 2>/dev/null |
+  python3 -c '
+import json, re, sys
+try:
+    index = json.load(sys.stdin)
+except ValueError:
+    sys.exit()
+for key in ("needs_app", "app"):
+    value = index.get(key) if isinstance(index, dict) else None
+    print(value if isinstance(value, str) and re.fullmatch(r"v\d+\.\d+\.\d+", value) else "")
+') || published=""
+known_needs=$(printf '%s\n' "$published" | sed -n 1p)
+known_app=$(printf '%s\n' "$published" | sed -n 2p)
+if [ -z "$changed" ] && [ -n "$known_needs" ] && [ -n "$known_app" ]; then
+  [ -n "$needs" ] || needs=$known_needs
+  app=$known_app
+else
+  app=$version
+  if [ -z "$needs" ]; then
+    if [ -z "$dry" ]; then
+      [ -n "$changed" ] || fail "the last published regions.json has no needs_app and app: pass --needs-app vX.Y.Z"
+      fail "app code changed since ${last:-the start} in: $changed
+pass --needs-app vX.Y.Z: ${known_needs:-the last needs_app} if older installed apps can still run this release's pages and data, or $version if they cannot (people then must update the app to get new content)"
+    fi
+    needs=$version
+  fi
+fi
+echo "release: $version needs app $needs, app $app"
 
 keystore=$HOME/.android/varu-release.keystore
 [ -f "$keystore" ] || fail "missing $keystore"
@@ -58,7 +121,7 @@ for region in $regions; do
   # Fresh map and places every release, unless --keep-data keeps the last
   # build's (what is missing is still built); the app is always rebuilt.
   [ -n "$keep" ] || rm -rf "build/$region/maps" "build/$region/pois"
-  make release-content REGION="$region"
+  make release-content REGION="$region" RELEASE_ARGS="--release $version --needs-app $needs --app $app"
 done
 # The library's hand-picked articles (viewer/topics.json) must exist in the
 # books just indexed, which sit in the release's download cache: the Kiwix books

@@ -557,6 +557,7 @@ const STRINGS = {
     whereTitle: "Where do you want Varu?",
     reviewTitle: "Ready to install",
     updateNote: "Your earlier choices are filled in. Install to bring everything up to date, or go back to change them.",
+    newBooks: "New in the library: {books}.",
     installTo: "Varu goes to: {where}",
     installingTo: "To {where}",
     next: "Next",
@@ -686,6 +687,7 @@ const STRINGS = {
     whereTitle: "Kuhu Varu panna?",
     reviewTitle: "Valmis paigaldama",
     updateNote: "Varasemad valikud on täidetud. Paigalda, et kõik uuendada, või mine tagasi ja muuda neid.",
+    newBooks: "Uut raamatukogus: {books}.",
     installTo: "Varu läheb: {where}",
     installingTo: "Sihtkoht: {where}",
     next: "Edasi",
@@ -815,6 +817,7 @@ const STRINGS = {
     whereTitle: "Kur vēlaties Varu?",
     reviewTitle: "Gatavs instalēšanai",
     updateNote: "Jūsu iepriekšējās izvēles ir aizpildītas. Instalējiet, lai viss tiktu atjaunināts, vai atgriezieties, lai tās mainītu.",
+    newBooks: "Jaunums bibliotēkā: {books}.",
     installTo: "Varu tiks ievietots: {where}",
     installingTo: "Uz: {where}",
     next: "Tālāk",
@@ -959,6 +962,7 @@ const STRINGS = {
     whereTitle: "Kur norite turėti Varu?",
     reviewTitle: "Paruošta diegti",
     updateNote: "Jūsų ankstesni pasirinkimai jau įrašyti. Įdiekite, kad viskas būtų atnaujinta, arba grįžkite juos pakeisti.",
+    newBooks: "Nauja bibliotekoje: {books}.",
     installTo: "Varu bus įrašyta: {where}",
     installingTo: "Į: {where}",
     next: "Toliau",
@@ -1103,6 +1107,7 @@ const STRINGS = {
     whereTitle: "Minne haluat Varun?",
     reviewTitle: "Valmis asennettavaksi",
     updateNote: "Aiemmat valintasi on täytetty valmiiksi. Asenna, niin kaikki päivittyy, tai palaa muuttamaan niitä.",
+    newBooks: "Uutta kirjastossa: {books}.",
     installTo: "Varu menee kohteeseen: {where}",
     installingTo: "Kohde: {where}",
     next: "Jatka",
@@ -1265,7 +1270,7 @@ let lang = (() => {
 })();
 const s = {
   state: null, regions: new Set(), home: null, radius: 50, wholeChosen: false,
-  pois: new Set(), library: new Set(), ticked: new Set(), target: null, computerPath: "",
+  pois: new Set(), library: new Set(), ticked: new Set(), newBooks: [], target: null, computerPath: "",
   plan: null, planning: false, volumesKey: "", installing: false, step: 1,
 };
 
@@ -1351,6 +1356,14 @@ function renderAll() {
   $("lead").textContent = t(s.state.phone ? "leadPhone" : "lead");
   $("where-hint").textContent = t(s.state.phone ? "wherePhone" : "whereHint");
   renderRegions(); renderHome(); renderPois(); renderLibrary(); renderTargets(true); renderSummary();
+  renderUpdateNote();
+}
+
+// The update note, with the books that are new since the drive was installed.
+function renderUpdateNote() {
+  const titles = bookList().filter((b) => s.newBooks.includes(b.name)).map((b) => b.title);
+  const note = t("updateNote") + (titles.length ? " " + t("newBooks", { books: titles.join(", ") }) : "");
+  document.querySelector("#update-note span").textContent = note;
 }
 
 // The countries chosen, in the release's order, and what they offer together.
@@ -1740,10 +1753,14 @@ function prefill(u) {
   const offered = u.offered && new Set(u.offered);
   const added = poiList().filter((p) => (offered ? !offered.has(p.id) : p.default)).map((p) => p.id);
   s.pois = new Set([...u.pois, ...added]);
-  // A default book the drive lacks is offered ticked, once.
+  // Books offered before are left to the person's choice; those new since, and
+  // (for installs that did not record it) the default ones the drive lacks, are
+  // ticked if they are default books, and told about.
+  const offeredBooks = u.library_offered && new Set(u.library_offered);
   s.library = new Set(u.library);
-  s.ticked = new Set();
+  s.ticked = new Set(offeredBooks ?? []);
   tickDefaults();
+  s.newBooks = bookList().filter((b) => (offeredBooks ? !offeredBooks.has(b.name) : b.default && !u.library.includes(b.name))).map((b) => b.name);
   if (s.state.volumes.some((v) => v.path === u.target)) s.target = u.target;
   else { s.target = "computer"; s.computerPath = u.target; }
   $("update-note").hidden = false;

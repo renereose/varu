@@ -181,7 +181,7 @@ func TestInstall(t *testing.T) {
 	// An update starts from what was chosen.
 	got := installedChoices(target)
 	want := &Earlier{Request{Target: target, Region: "ee", Home: &Home{Lat: 58.38, Lon: 26.72, Name: "Tartu"},
-		RadiusKm: 10, Pois: []string{"water"}, Library: []string{"wp"}}, []string{"water", "fuel"}}
+		RadiusKm: 10, Pois: []string{"water"}, Library: []string{"wp"}}, []string{"water", "fuel"}, []string{"wp"}}
 	if !reflect.DeepEqual(got, want) {
 		t.Errorf("earlier choices %+v, want %+v", got, want)
 	}
@@ -452,7 +452,7 @@ func TestManifestDropsMissingRouting(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(dir, "manifest.json"), []byte(`{"routing":{"file":"maps/ee.graph"},"places":{"file":"maps/ee.places"}}`), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	if err := writeManifest(dir, []*Region{{Routing: &Asset{Path: "maps/ee.graph"}, Places: &Asset{Path: "maps/ee.places"}}}, Request{}); err != nil {
+	if err := writeManifest(dir, []*Region{{Routing: &Asset{Path: "maps/ee.graph"}, Places: &Asset{Path: "maps/ee.places"}}}, Request{}, "", ""); err != nil {
 		t.Fatal(err)
 	}
 	if raw, _ := os.ReadFile(filepath.Join(dir, "manifest.json")); strings.Contains(string(raw), "routing") || strings.Contains(string(raw), "places") {
@@ -744,5 +744,240 @@ func TestInstallReleaseBook(t *testing.T) {
 	if err := json.Unmarshal(raw, &m); err != nil || len(m.Library) != 1 ||
 		m.Library[0].File != "library/varu-books_2026-12.zim" || m.Library[0].Name != "varu-books" {
 		t.Errorf("manifest library %s (%v)", raw, err)
+	}
+}
+
+// withVersion runs a test as the given release of the program.
+func withVersion(t *testing.T, v string) {
+	old := version
+	version = v
+	t.Cleanup(func() { version = old })
+}
+
+func indexJSON(release, needs, app string) string {
+	return fmt.Sprintf(`{"schema":1,"release":%q,"needs_app":%q,"app":%q,"regions":[]}`, release, needs, app)
+}
+
+// The newest release is installed from when this app can run its content,
+// pinned to that release's own folder; in every other case the app's own
+// release is used.
+func TestNewestReleaseUsed(t *testing.T) {
+	withVersion(t, "v0.3.20")
+	cases := []struct {
+		name, newest string // the newest release's regions.json; "" is unreachable
+		wantPinned   string // "" means the app's own release
+	}{
+		{"usable", indexJSON("v0.3.21", "v0.3.20", "v0.3.20"), "v0.3.21"},
+		{"needs a newer app", indexJSON("v0.3.21", "v0.3.21", "v0.3.21"), ""},
+		{"unreachable", "", ""},
+		{"malformed release", indexJSON("v0.3.21/../x", "v0.3.20", ""), ""},
+		{"not newer", indexJSON("v0.3.20", "v0.3.20", ""), ""},
+		{"older index without the new keys", `{"schema":1,"regions":[]}`, ""},
+		{"unknown schema", strings.Replace(indexJSON("v0.3.21", "v0.3.20", ""), `"schema":1`, `"schema":2`, 1), ""},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			mux := http.NewServeMux()
+			mux.HandleFunc("/own/regions.json", func(w http.ResponseWriter, r *http.Request) {
+				_, _ = w.Write([]byte(indexJSON("v0.3.20", "v0.3.0", "")))
+			})
+			mux.HandleFunc("/latest/regions.json", func(w http.ResponseWriter, r *http.Request) {
+				if c.newest == "" {
+					http.Error(w, "down", http.StatusBadGateway)
+					return
+				}
+				_, _ = w.Write([]byte(c.newest))
+			})
+			srv := httptest.NewServer(mux)
+			defer srv.Close()
+			own, _ := url.Parse(srv.URL + "/own/")
+			latest, _ := url.Parse(srv.URL + "/latest/")
+			releases, _ := url.Parse(srv.URL + "/dl/")
+			app := &App{Source: own, Newest: latest, Releases: releases, Client: srv.Client()}
+			index, err := app.loadIndex()
+			if err != nil {
+				t.Fatal(err)
+			}
+			want, wantRelease := own.String(), "v0.3.20"
+			if c.wantPinned != "" {
+				want, wantRelease = srv.URL+"/dl/"+c.wantPinned+"/", c.wantPinned
+			}
+			if app.Source.String() != want || index.Release != wantRelease {
+				t.Errorf("source %s release %s, want %s %s", app.Source, index.Release, want, wantRelease)
+			}
+		})
+	}
+}
+
+func TestCheckIndex(t *testing.T) {
+	withVersion(t, "v0.3.20")
+	drive := t.TempDir()
+	if err := os.WriteFile(filepath.Join(drive, "manifest.json"), []byte(`{"release":"v0.3.20"}`), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	read := func(s string) *Index {
+		var ix Index
+		if err := json.Unmarshal([]byte(s), &ix); err != nil {
+			t.Fatal(err)
+		}
+		return &ix
+	}
+	cases := []struct {
+		name  string
+		index string
+		drive string
+		want  checkResult
+	}{
+		{"content newer", indexJSON("v0.3.21", "v0.3.20", "v0.3.20"), drive, checkResult{"v0.3.21", ""}},
+		{"app newer", indexJSON("v0.3.21", "v0.3.20", "v0.3.21"), drive, checkResult{"v0.3.21", "v0.3.21"}},
+		{"content needs a newer app", indexJSON("v0.3.21", "v0.3.21", "v0.3.21"), drive, checkResult{"", "v0.3.21"}},
+		{"nothing", indexJSON("v0.3.20", "v0.3.20", "v0.3.20"), drive, checkResult{}},
+		{"drive unreadable counts as older", indexJSON("v0.3.20", "v0.3.20", ""), t.TempDir(), checkResult{"v0.3.20", ""}},
+		{"index without the new keys", `{"schema":1,"regions":[]}`, drive, checkResult{}},
+	}
+	for _, c := range cases {
+		if got := checkIndex(read(c.index), c.drive); got != c.want {
+			t.Errorf("%s: %+v, want %+v", c.name, got, c.want)
+		}
+	}
+	if out, _ := json.Marshal(checkResult{"v0.3.21", ""}); string(out) != `{"content":"v0.3.21","app":""}` {
+		t.Errorf("output %s", out)
+	}
+}
+
+// Offline there is nothing to report: a failure status, and a development
+// build with no -source does not even look.
+func TestRunCheck(t *testing.T) {
+	srv := httptest.NewServer(http.NotFoundHandler())
+	url1, _ := url.Parse(srv.URL + "/")
+	app := &App{Source: url1, Newest: url1, Releases: url1, Client: srv.Client()}
+	withVersion(t, "v0.3.20")
+	if code := app.runCheck(t.TempDir(), false); code != 1 {
+		t.Errorf("a failing server gave status %d", code)
+	}
+	srv.Close()
+	if code := app.runCheck(t.TempDir(), false); code != 1 {
+		t.Errorf("an unreachable server gave status %d", code)
+	}
+	withVersion(t, "dev")
+	if code := app.runCheck(t.TempDir(), false); code != 0 {
+		t.Errorf("a development build gave status %d", code)
+	}
+}
+
+// A map cut from the same source is kept; one made from something else, or
+// with no signature on the drive, is cut again.
+func TestUnchangedMapKept(t *testing.T) {
+	target := t.TempDir()
+	region := Region{ID: "ee", Bounds: []float64{21, 57, 28, 60}, Bundle: Asset{Asset: "varu-ee.zip"},
+		Map: &Asset{Asset: "ee.pmtiles", Path: "maps/ee.pmtiles", Size: 999, SHA256: "aa"}}
+	index := &Index{Schema: 1, Regions: []Region{region}}
+	req := Request{Target: target, Region: "ee", Home: &Home{Lat: 58.38, Lon: 26.72}, RadiusKm: 50}
+	if err := os.MkdirAll(filepath.Join(target, "maps"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(target, "maps", "ee.pmtiles"), []byte("cut map"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	opened := 0
+	open := func(string) (*Archive, error) { opened++; return nil, errors.New("not reachable in this test") }
+	mapItem := func(p Plan) Item {
+		for _, it := range p.Items {
+			if it.Kind == "map" {
+				return it
+			}
+		}
+		t.Fatal("no map in the plan")
+		return Item{}
+	}
+
+	signature := mapSource([]*Region{&region}, req)
+	if signature == "" || signature == mapSource([]*Region{&region}, Request{Home: req.Home, RadiusKm: 80}) {
+		t.Fatalf("signature %q should tell radii apart", signature)
+	}
+	manifest := func(sig string) {
+		if err := os.WriteFile(filepath.Join(target, "manifest.json"), []byte(`{"map_source":"`+sig+`"}`), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	manifest(signature)
+	plan := makePlan(index, req, false, open)
+	it := mapItem(plan)
+	if opened != 0 || it.cut != nil || it.merge != nil || it.Cut || it.Size != 7 || it.Have != 7 || it.source != signature {
+		t.Errorf("unchanged map should be kept as it is: opened %d, %+v", opened, it)
+	}
+	if err := (&Job{Target: target, Client: http.DefaultClient}).fetch(&it); err != nil {
+		t.Errorf("a kept map should need no download: %v", err)
+	}
+
+	manifest("something else")
+	makePlan(index, req, false, open)
+	if opened != 1 {
+		t.Errorf("a map made from something else was not cut again (opened %d)", opened)
+	}
+}
+
+// The manifest names the map's source only when this run made the map, and
+// remembers the books offered.
+func TestManifestMapSourceAndBooks(t *testing.T) {
+	mapFile := []byte("pmtiles")
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/ee.pmtiles" {
+			_, _ = w.Write(mapFile)
+			return
+		}
+		http.NotFound(w, r)
+	}))
+	defer srv.Close()
+	base, _ := url.Parse(srv.URL + "/")
+	regions := []*Region{{Library: []Book{{Name: "handbooks"}, {Name: "wp"}}}}
+	run := func(asset string) string {
+		target := t.TempDir()
+		if err := os.WriteFile(filepath.Join(target, "manifest.json"), []byte(`{"map_source":"old"}`), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		item := Item{Kind: "map", Title: asset, Size: int64(len(mapFile)), url: "release:" + asset, sha256: sum(mapFile),
+			dest: filepath.Join(target, "maps", "ee.pmtiles"), source: "sig"}
+		job := &Job{Target: target, Plan: Plan{Items: []Item{item}, regions: regions, release: "v0.3.21"}, Source: base, Client: srv.Client()}
+		job.Run()
+		var m map[string]any
+		raw, _ := os.ReadFile(filepath.Join(target, "manifest.json"))
+		if err := json.Unmarshal(raw, &m); err != nil {
+			t.Fatal(err)
+		}
+		if m["release"] != "v0.3.21" {
+			t.Errorf("release = %v, want the index's", m["release"])
+		}
+		if got := installedChoices(target); got != nil {
+			t.Errorf("a manifest without a region is not a Varu: %+v", got)
+		}
+		books, _ := json.Marshal(m["library_offered"])
+		if string(books) != `["handbooks","wp"]` {
+			t.Errorf("library_offered = %s", books)
+		}
+		s, _ := m["map_source"].(string)
+		return s
+	}
+	if got := run("ee.pmtiles"); got != "sig" {
+		t.Errorf("map_source after a made map = %q", got)
+	}
+	if got := run("missing.pmtiles"); got != "" {
+		t.Errorf("a failed map step left map_source %q", got)
+	}
+
+	// Read back for an update: null when never recorded.
+	dir := t.TempDir()
+	write := func(s string) {
+		if err := os.WriteFile(filepath.Join(dir, "manifest.json"), []byte(s), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	write(`{"region":"ee","library_offered":["handbooks"]}`)
+	if got := installedChoices(dir); !reflect.DeepEqual(got.Books, []string{"handbooks"}) {
+		t.Errorf("books offered = %v", got.Books)
+	}
+	write(`{"region":"ee"}`)
+	if got := installedChoices(dir); got.Books != nil {
+		t.Errorf("books offered before they were recorded = %v, want nil", got.Books)
 	}
 }

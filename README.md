@@ -214,7 +214,7 @@ nobody deletes them by accident.
    it to see the progress there. You can lock the phone or use other apps
    meanwhile; the download carries on. Afterwards Varu works in flight mode too.
 
-To change or update what's on the phone later, tap **Update maps and data** on the start page.
+To change or update what's on the phone later, tap **Settings → Update maps and data**.
 
 ---
 
@@ -445,19 +445,22 @@ left behind on the computer.
 
 ## 🔄 Keeping Varu up to date
 
-New versions bring new features, fresh maps and newer books. To update:
+Fresh maps, places and books reach the Varu you already have. When it opens
+with internet, it checks for them at most once a day.
 
-1. Download and install the new version of the app, as above.
-2. Open Varu. If your maps and data are older than the app, Varu asks
-   **"Update the maps and data?"** Tap **Update**, or **Later**: Varu keeps
-   working meanwhile, also offline.
-3. The wizard opens on its last step with your earlier choices. Press **Install**.
+1. If there is something new, Varu asks **"Update the maps and data?"** Tap
+   **Update**, or **Later**: Varu keeps working meanwhile, also offline.
+2. The wizard opens on its last step with your earlier choices, and names any
+   new books. Press **Install**.
    Files that haven't changed aren't downloaded again. When a book has a newer
    edition, the old one is deleted once the new one has fully downloaded, so old
    copies don't take up space.
 
 To update a stick, plug it in and choose **Go → Install or update…**. On a
-phone, tap **Update maps and data** on the start page.
+phone, tap **Settings → Update maps and data**. Both work at any time.
+
+Now and then the app itself has a new version, and Varu tells you so. Download
+and install it as above, then update the maps and data the same way.
 
 > 💡 Update your stick every few months: shops close, roads change, and
 > new shelters are added.

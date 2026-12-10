@@ -4,7 +4,7 @@
 // the map; otherwise it starts the bundled installer and shows the wizard.
 
 const { app, BrowserWindow, Menu, dialog, ipcMain, nativeTheme, session, shell } = require("electron");
-const { spawn } = require("node:child_process");
+const { execFile, spawn } = require("node:child_process");
 const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
@@ -60,13 +60,17 @@ function startViewer(drive) {
   run(path.join(drive, "bin", `${GOOS}-${GOARCH}`, `varu${EXE}`), ["-root", drive, "-no-browser"]);
 }
 
+// VARU_SOURCE: try release files before they are published (a folder or URL).
+const installer = () => ({
+  program: path.join(process.resourcesPath, "bin", `varu-installer${EXE}`),
+  source: process.env.VARU_SOURCE ? ["-source", process.env.VARU_SOURCE] : [],
+});
+
 /** update: a drive whose earlier choices the wizard starts from. */
 function startInstaller(update = null) {
   mode = "installer";
-  // VARU_SOURCE: try release files before they are published (a folder or URL).
-  const source = process.env.VARU_SOURCE ? ["-source", process.env.VARU_SOURCE] : [];
-  const drive = update ? ["-update", update] : [];
-  run(path.join(process.resourcesPath, "bin", `varu-installer${EXE}`), ["-no-browser", ...source, ...drive]);
+  const { program, source } = installer();
+  run(program, ["-no-browser", ...source, ...(update ? ["-update", update] : [])]);
 }
 
 // A new app does not change the data a drive was installed with (its map
@@ -83,31 +87,35 @@ function olderThanApp(drive) {
   const i = data.findIndex((n, k) => n !== mine[k]);
   return i >= 0 && data[i] < mine[i];
 }
-async function offerUpdate(drive) {
+async function offerUpdate(drive, text = labels().updateText.replace("{version}", app.getVersion())) {
   const l = labels();
   const { response } = await dialog.showMessageBox(win, {
     type: "question", buttons: [l.update, l.later], defaultId: 0, cancelId: 1,
-    message: l.updateTitle, detail: l.updateText.replace("{version}", app.getVersion()),
+    message: l.updateTitle, detail: text,
   });
   if (response === 0) startInstaller(drive);
 }
 
-// The app does not update itself: when a newer release exists, say so once and
-// point to the website. The one request asks GitHub where "latest" points and
-// sends nothing about the user.
-const LATEST = "https://github.com/renereose/varu/releases/latest";
+// At most once a day the installer program asks the release index what is new:
+// newer content this app can run, or a newer app. Nothing about the user is sent.
 const updatesFile = () => path.join(app.getPath("userData"), "updates.json");
 const newer = (a, b) => { const i = a.findIndex((n, k) => n !== b[k]); return i >= 0 && a[i] > b[i]; };
-/** The release "latest" points at, such as "v0.3.13"; null when it cannot be read. */
-async function latestTag() {
-  try {
-    const res = await fetch(LATEST, { redirect: "manual", signal: AbortSignal.timeout(10000) });
-    return /\/tag\/(v\d+\.\d+\.\d+)$/.exec(res.headers.get("location") ?? "")?.[1] ?? null;
-  } catch {
-    return null;
-  }
+/** What -check says, {content, app}; null when it fails or is unreadable. */
+function checkReleases(drive) {
+  const { program, source } = installer();
+  return new Promise((resolve) => {
+    try {
+      execFile(program, ["-check", drive, ...source], { timeout: 30000, windowsHide: true }, (err, stdout) => {
+        if (err) return resolve(null);
+        try {
+          const found = JSON.parse(stdout.trim());
+          resolve(found && typeof found === "object" ? found : null);
+        } catch { resolve(null); }
+      });
+    } catch { resolve(null); }
+  });
 }
-async function offerNewVersion() {
+async function offerNewVersion(drive) {
   const mine = parseVersion(app.getVersion());
   if (!app.isPackaged || !mine) return; // a development build
   let seen = {};
@@ -115,21 +123,30 @@ async function offerNewVersion() {
   const now = Date.now();
   const last = Number(seen.checked) || 0;
   if (now - last < 24 * 60 * 60 * 1000 && last <= now) return;
-  const tag = await latestTag();
-  if (!tag) return; // offline or unreachable: say nothing, try next launch
+  const found = await checkReleases(drive);
+  if (!found) return; // offline or unreadable: say nothing, try next launch
   seen.checked = now;
-  const latest = parseVersion(tag);
-  const shown = parseVersion(seen.shown);
-  const offer = newer(latest, mine) && !(shown && !newer(latest, shown)); // each version is offered once
-  if (offer && mode === "viewer" && win) seen.shown = tag.slice(1);
+  // Each version is offered once, content and app separately.
+  const fresh = (tag, key) => {
+    const v = parseVersion(tag);
+    const shown = parseVersion(seen[key]);
+    return v && !(shown && !newer(v, shown)) ? tag : null;
+  };
+  const content = fresh(found.content, "shownContent");
+  const tag = content ? null : parseVersion(found.app) && newer(parseVersion(found.app), mine) ? fresh(found.app, "shown") : null;
+  const ready = mode === "viewer" && win; // the screen may have moved on while the check ran
+  if (ready && content) seen.shownContent = content;
+  else if (ready && tag) seen.shown = tag.replace(/^v/, "");
   try { fs.writeFileSync(updatesFile(), JSON.stringify(seen)); } catch { /* the check just repeats */ }
-  if (!offer || mode !== "viewer" || !win) return; // the screen moved on while the check ran
+  if (!ready) return;
   const l = labels();
+  if (content) return offerUpdate(drive, l.contentText);
+  if (!tag) return;
   const code = app.getLocale().slice(0, 2);
   const site = `https://varuapp.eu/${["et", "lv", "lt", "fi"].includes(code) ? code + "/" : ""}#download`;
   const { response } = await dialog.showMessageBox(win, {
     type: "info", buttons: [l.update, l.later], defaultId: 0, cancelId: 1,
-    message: l.newTitle.replace("{version}", tag.slice(1)), detail: l.newText,
+    message: l.newTitle.replace("{version}", tag.replace(/^v/, "")), detail: l.newText,
   });
   if (response === 0) shell.openExternal(site);
 }
@@ -187,24 +204,29 @@ const LABELS = {
     update: "Update", later: "Later", updateTitle: "Update the maps and data?",
     updateText: "This is Varu {version}, but the maps, library and other data here come from an earlier version, so some new features are missing. Updating needs the internet.",
     newTitle: "Varu {version} is available", newText: "A new version of Varu is available. Updating needs the internet.",
+    contentText: "Newer maps, books and places are available. Updating needs the internet.",
   },
   et: {
     go: "Mine", home: "Avaleht", map: "Kaart", library: "Raamatukogu", back: "Tagasi", forward: "Edasi", install: "Paigalda või uuenda…",
     update: "Uuenda", later: "Hiljem", updateTitle: "Uuenda kaarte ja andmeid?",
     updateText: "See on Varu {version}, kuid siinsed kaardid, raamatukogu ja muud andmed on varasemast versioonist, nii et osa uusi võimalusi puudub. Uuendamiseks on vaja internetti.",
     newTitle: "Varu {version} on saadaval", newText: "Varu uus versioon on saadaval. Uuendamiseks on vaja internetti.",
+    contentText: "Saadaval on uuemad kaardid, raamatud ja kohad. Uuendamiseks on vaja internetti.",
   },
   // Only the update notices are translated; the menus stay English.
   lv: {
-    update: "Atjaunināt", later: "Vēlāk", newTitle: "Ir pieejama Varu {version}",
+    update: "Atjaunināt", later: "Vēlāk", updateTitle: "Atjaunināt kartes un datus?",
+    contentText: "Ir pieejamas jaunākas kartes, grāmatas un vietas. Atjaunināšanai nepieciešams internets.", newTitle: "Ir pieejama Varu {version}",
     newText: "Ir pieejama jauna Varu versija. Atjaunināšanai nepieciešams internets.",
   },
   lt: {
-    update: "Atnaujinti", later: "Vėliau", newTitle: "Pasiekiama Varu {version}",
+    update: "Atnaujinti", later: "Vėliau", updateTitle: "Atnaujinti žemėlapius ir duomenis?",
+    contentText: "Yra naujesnių žemėlapių, knygų ir vietų. Atnaujinti reikia interneto.", newTitle: "Pasiekiama Varu {version}",
     newText: "Yra nauja Varu versija. Atnaujinti reikia interneto.",
   },
   fi: {
-    update: "Päivitä", later: "Myöhemmin", newTitle: "Varu {version} on saatavilla",
+    update: "Päivitä", later: "Myöhemmin", updateTitle: "Päivitetäänkö kartat ja tiedot?",
+    contentText: "Saatavilla on uudempia karttoja, kirjoja ja paikkoja. Päivittäminen vaatii internetyhteyden.", newTitle: "Varu {version} on saatavilla",
     newText: "Varusta on saatavilla uusi versio. Päivittäminen vaatii internetyhteyden.",
   },
 };
@@ -273,7 +295,7 @@ app.whenReady().then(() => {
   if (drive) {
     startViewer(drive);
     if (olderThanApp(drive)) offerUpdate(drive);
-    else offerNewVersion();
+    else offerNewVersion(drive);
   } else {
     startInstaller();
   }

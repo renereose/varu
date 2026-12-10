@@ -9,7 +9,10 @@ Writes to dist/:
   <id>.graph       the road network for directions, likewise
   <id>.places      towns, streets and addresses for the map's search, likewise
   regions.json     what the installer offers; one entry per packaged region,
-                   plus the desktop apps already in dist/ for USB sticks
+                   plus the desktop apps already in dist/ for USB sticks, and
+                   when given: "release" (this release), "needs_app" (the oldest
+                   app that can use its content) and "app" (the newest release
+                   that changed the app itself)
 
 Kiwix library files are not re-hosted: regions.json points at the Kiwix mirrors,
 pinned to the edition that was newest when the release was made. The Varu
@@ -24,6 +27,7 @@ import argparse
 import base64
 import hashlib
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -39,6 +43,7 @@ from .data import choose_zim, parse_catalog, remove_older_editions
 from .fetch import CHUNK, USER_AGENT, FetchError, download, fetch_bytes
 
 INDEX_SCHEMA = 1
+VERSION = re.compile(r"v\d+\.\d+\.\d+")
 # Not part of the bundle: shipped separately (maps, the Varu handbooks) or fetched from Kiwix (library).
 LEFT_OUT = {"maps", "library", "build-info.json"}
 # The Varu app a USB stick carries for each system (desktop/build.sh makes them).
@@ -169,8 +174,9 @@ def varu_books(spec: ZimSpec, drive: Path, out: Path, cache: Path | None, log=pr
 
 
 def package(region: Region, drive: Path, out: Path, catalog: str, log=print,
-            cache: Path | None = None, repo: Path | None = None) -> dict:
-    """cache and repo, when given, build the books' search indexes too."""
+            cache: Path | None = None, repo: Path | None = None, versions: dict[str, str] | None = None) -> dict:
+    """cache and repo, when given, build the books' search indexes too.
+    versions are top-level keys of regions.json: release, needs_app, app."""
     out.mkdir(parents=True, exist_ok=True)
     if not (drive / "manifest.json").is_file():
         raise FileNotFoundError(f"{drive} has no manifest.json; build the drive first")
@@ -212,10 +218,17 @@ def package(region: Region, drive: Path, out: Path, catalog: str, log=print,
 
     index_path = out / "regions.json"
     index = json.loads(index_path.read_text(encoding="utf-8")) if index_path.is_file() else {"schema": INDEX_SCHEMA}
+    index.update(versions or {})
     index["regions"] = [r for r in index.get("regions", []) if r["id"] != region.id] + [entry]
     index["desktop"] = [asset(out / name, path=name) for name in DESKTOP if (out / name).is_file()]
     index_path.write_text(json.dumps(index, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     return entry
+
+
+def version_arg(text: str) -> str:
+    if not VERSION.fullmatch(text):
+        raise argparse.ArgumentTypeError(f"{text!r} must look like v1.2.3")
+    return text
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -225,12 +238,17 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--out", required=True, type=Path)
     parser.add_argument("--cache", type=Path, default=default_cache(),
                         help="where books are kept between releases (default: %(default)s)")
+    for key, what in (("release", "the release this index belongs to"),
+                      ("needs-app", "the oldest app version that can use this release's content"),
+                      ("app", "the newest release that changed the app itself")):
+        parser.add_argument(f"--{key}", type=version_arg, help=f"{what}, like v1.2.3")
     args = parser.parse_args(argv)
+    versions = {key: getattr(args, key) for key in ("release", "needs_app", "app") if getattr(args, key)}
     repo = Path(__file__).resolve().parent.parent
     try:
         region = load_region(args.region, repo)
         catalog = load_sources(repo)["kiwix_catalog"]["url"]
-        package(region, args.drive.resolve(), args.out, catalog, cache=args.cache.resolve(), repo=repo)
+        package(region, args.drive.resolve(), args.out, catalog, cache=args.cache.resolve(), repo=repo, versions=versions)
     except (ConfigError, FetchError, OSError) as err:
         print(f"error: {err}", file=sys.stderr)
         return 1

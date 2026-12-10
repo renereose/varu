@@ -26,9 +26,12 @@ import (
 
 // Index is regions.json from the release (written by builder/release.py).
 type Index struct {
-	Schema  int      `json:"schema"`
-	Regions []Region `json:"regions"`
-	Desktop []Asset  `json:"desktop,omitempty"` // the Varu app for each system, for sticks
+	Schema   int      `json:"schema"`
+	Release  string   `json:"release"`   // the release this index belongs to
+	NeedsApp string   `json:"needs_app"` // the oldest app version that can use its content
+	App      string   `json:"app"`       // the newest release that changed the app itself
+	Regions  []Region `json:"regions"`
+	Desktop  []Asset  `json:"desktop,omitempty"` // the Varu app for each system, for sticks
 }
 
 type Region struct {
@@ -95,6 +98,7 @@ type Item struct {
 	lat, lon float64 // where a merged map opens
 	extra    bool    // app of a country other than home: only its place layers and guide are taken
 	region   string  // app only: the country it is
+	source   string  // map only: what a cut or merged map is made from, kept in the manifest
 }
 
 // Problem stops an install; Warning does not. Codes are translated by the page.
@@ -113,6 +117,55 @@ type Plan struct {
 	Warnings []Problem `json:"warnings"`
 	regions  []*Region // the countries chosen, home first
 	req      Request
+	release  string // the index's release, for the manifest
+}
+
+// mapSource identifies what the drive's map is made from: every country's map
+// file, in order, and where and how far it is cut around home. "" for a
+// map that is one whole country's file, which needs no signature.
+func mapSource(sources []*Region, req Request) string {
+	if len(sources) == 1 && !(req.RadiusKm > 0 && req.Home != nil) {
+		return ""
+	}
+	h := sha256.New()
+	for _, r := range sources {
+		fmt.Fprintf(h, "%s\n", r.Map.SHA256)
+	}
+	if req.Home != nil {
+		fmt.Fprintf(h, "%v,%v\n", req.Home.Lat, req.Home.Lon)
+		if req.RadiusKm > 0 {
+			fmt.Fprintf(h, "%v\n", req.RadiusKm)
+		}
+	}
+	return hex.EncodeToString(h.Sum(nil))
+}
+
+// keptMap is the map item for a map already on the drive that was made from
+// the same source: a plain item the install sees as there already, so the
+// remote map is not read and the map not made again.
+func keptMap(item Item, target string) (Item, bool) {
+	if item.source == "" || item.source != driveMapSource(target) {
+		return item, false
+	}
+	info, err := os.Stat(item.dest)
+	if err != nil || !info.Mode().IsRegular() {
+		return item, false
+	}
+	item.Size, item.Cut, item.url, item.sha256 = info.Size(), false, "", ""
+	return item, true
+}
+
+// driveMapSource is the signature of the map on a drive, "" when unknown.
+func driveMapSource(dir string) string {
+	raw, err := os.ReadFile(filepath.Join(dir, "manifest.json"))
+	if err != nil {
+		return ""
+	}
+	var m struct {
+		MapSource string `json:"map_source"`
+	}
+	_ = json.Unmarshal(raw, &m)
+	return m.MapSource
 }
 
 // extraBundleKeep is what another country's bundle adds to a drive: its place
@@ -136,7 +189,7 @@ func makePlan(index *Index, req Request, volumeRoot bool, open func(string) (*Ar
 		problem("region", missing)
 		return plan
 	}
-	plan.regions, plan.req = regions, req
+	plan.regions, plan.req, plan.release = regions, req, index.Release
 	region := regions[0]
 
 	if info, err := os.Stat(req.Target); err == nil {
@@ -190,8 +243,10 @@ func makePlan(index *Index, req Request, volumeRoot bool, open func(string) (*Ar
 		}
 		item := assetItem("map", m, req.Target)
 		if cutting {
-			src, err := open(m.Asset)
-			if err != nil {
+			item.source = mapSource(sources, req)
+			if kept, ok := keptMap(item, req.Target); ok {
+				item = kept
+			} else if src, err := open(m.Asset); err != nil {
 				problem("index", err.Error())
 			} else {
 				item.cut = src.planCut(areaAround(req.Home.Lat, req.Home.Lon, req.RadiusKm))
@@ -206,23 +261,30 @@ func makePlan(index *Index, req Request, volumeRoot bool, open func(string) (*Ar
 		if !safeRel(first.Path) {
 			problem("bad", first.Path)
 		}
-		item := Item{Kind: "map", dest: filepath.Join(req.Target, filepath.FromSlash(first.Path)), Cut: cutting}
+		item := Item{Kind: "map", dest: filepath.Join(req.Target, filepath.FromSlash(first.Path)), Cut: cutting,
+			source: mapSource(sources, req)}
 		var titles []string
 		for _, r := range sources {
 			titles = append(titles, r.Map.Asset)
-			src, err := open(r.Map.Asset)
-			if err != nil {
-				problem("index", err.Error())
-				break
-			}
-			cut := src.planAll()
-			if cutting {
-				cut = src.planCut(areaAround(req.Home.Lat, req.Home.Lon, req.RadiusKm))
-			}
-			item.merge = append(item.merge, cut)
-			item.Size += int64(cut.Download)
 		}
 		item.Title = strings.Join(titles, " + ")
+		if kept, ok := keptMap(item, req.Target); ok {
+			item = kept
+		} else {
+			for _, r := range sources {
+				src, err := open(r.Map.Asset)
+				if err != nil {
+					problem("index", err.Error())
+					break
+				}
+				cut := src.planAll()
+				if cutting {
+					cut = src.planCut(areaAround(req.Home.Lat, req.Home.Lon, req.RadiusKm))
+				}
+				item.merge = append(item.merge, cut)
+				item.Size += int64(cut.Download)
+			}
+		}
 		if len(region.Center) == 2 {
 			item.lat, item.lon = region.Center[1], region.Center[0]
 		}
@@ -466,6 +528,8 @@ type Job struct {
 	Client *http.Client
 	Phone  bool // leave out the desktop launchers, which a phone cannot run
 
+	mapSource string // set when this run's map step succeeded
+
 	done     atomic.Int64
 	mu       sync.Mutex
 	current  *Item
@@ -551,6 +615,9 @@ func (j *Job) Run() {
 				time.Sleep(diskPause)
 			}
 		}
+		if err == nil && it.Kind == "map" {
+			j.mapSource = it.source
+		}
 		if err == nil && replacesOlder(it, j.Target) {
 			// A refresh needs room for both editions until the new one is complete.
 			removeOlderEditions(filepath.Dir(it.dest), filepath.Base(it.dest))
@@ -570,7 +637,7 @@ func (j *Job) Run() {
 	if err := keepPlaces(j.Target, j.Plan.regions, j.Plan.req); err != nil {
 		j.fail(err)
 	}
-	if err := writeManifest(j.Target, j.Plan.regions, j.Plan.req); err != nil {
+	if err := writeManifest(j.Target, j.Plan.regions, j.Plan.req, j.Plan.release, j.mapSource); err != nil {
 		j.fail(err)
 	}
 	if j.Plan.USB {
@@ -954,6 +1021,7 @@ func keepHomeGuide(target, id string) error {
 type Earlier struct {
 	Request
 	Offered []string `json:"offered"`
+	Books   []string `json:"library_offered"` // nil before that was recorded
 }
 
 // installedChoices reads back what a drive was installed with, from the
@@ -976,11 +1044,12 @@ func installedChoices(dir string) *Earlier {
 		Pois    []struct{ ID string }   `json:"pois"`
 		Library []struct{ Name string } `json:"library"`
 		Offered []string                `json:"pois_offered"`
+		Books   []string                `json:"library_offered"`
 	}
 	if json.Unmarshal(raw, &m) != nil || m.Region == "" {
 		return nil
 	}
-	req := &Earlier{Request{Target: dir, Region: m.Region, Pois: []string{}, Library: []string{}}, m.Offered}
+	req := &Earlier{Request{Target: dir, Region: m.Region, Pois: []string{}, Library: []string{}}, m.Offered, m.Books}
 	for _, r := range m.Regions {
 		req.Regions = append(req.Regions, r.ID)
 	}
@@ -1001,7 +1070,7 @@ func installedChoices(dir string) *Earlier {
 // on the drive: the viewer shows only what the manifest lists. regions are
 // the countries installed, home first; the bundle's manifest is the home
 // country's, and with more countries it also lists them all.
-func writeManifest(target string, regions []*Region, req Request) error {
+func writeManifest(target string, regions []*Region, req Request, release, mapSource string) error {
 	path := filepath.Join(target, "manifest.json")
 	raw, err := os.ReadFile(path)
 	if err != nil {
@@ -1038,7 +1107,15 @@ func writeManifest(target string, regions []*Region, req Request) error {
 		}
 	}
 	manifest["library"] = library
-	manifest["release"] = version // the apps compare it with their own to offer updates
+	if release == "" {
+		release = version
+	}
+	manifest["release"] = release // the apps compare it with their own to offer updates
+	if mapSource != "" {
+		manifest["map_source"] = mapSource // so an unchanged map is not made again
+	} else {
+		delete(manifest, "map_source")
+	}
 
 	if len(regions) > 1 {
 		manyCountries(manifest, target, regions)
@@ -1066,6 +1143,15 @@ func writeManifest(target string, regions []*Region, req Request) error {
 		}
 	}
 	manifest["pois_offered"] = offered // so an update can add layers that are new since
+	books := []string{}
+	for _, r := range regions {
+		for _, b := range r.Library {
+			if !slices.Contains(books, b.Name) {
+				books = append(books, b.Name)
+			}
+		}
+	}
+	manifest["library_offered"] = books
 
 	if h := req.Home; h != nil {
 		home := map[string]any{"lon": h.Lon, "lat": h.Lat, "name": h.Name}

@@ -213,7 +213,7 @@ kogemata ära ei kustutaks.
    luba see, et edenemist seal näha. Vahepeal võid telefoni lukustada või teisi
    rakendusi kasutada, allalaadimine jätkub. Pärast seda töötab Varu ka lennukirežiimis.
 
-Et hiljem telefonis olevat muuta või uuendada, puuduta avalehel **Uuenda kaarte ja andmeid**.
+Et hiljem telefonis olevat muuta või uuendada, puuduta **Seaded → Uuenda kaarte ja andmeid**.
 
 ---
 
@@ -443,19 +443,22 @@ ega jäeta maha.
 
 ## 🔄 Varu uuendamine
 
-Uued versioonid toovad uusi võimalusi, värskeid kaarte ja uuemaid raamatuid. Uuendamiseks:
+Värsked kaardid, kohad ja raamatud jõuavad sinuni ilma äppi uuendamata. Kui
+avad Varu internetiga, kontrollib ta neid kõige rohkem kord päevas.
 
-1. Laadi alla ja paigalda äpi uus versioon, nagu eespool.
-2. Ava Varu. Kui kaardid ja andmed on äpist vanemad, küsib Varu
-   **„Uuenda kaarte ja andmeid?”** Puuduta **Uuenda** või **Hiljem**: Varu
-   töötab vahepeal edasi, ka ilma internetita.
-3. Viisard avaneb viimasel sammul sinu varasemate valikutega. Vajuta **Paigalda**.
+1. Kui midagi uut on, küsib Varu **„Uuenda kaarte ja andmeid?”** Puuduta
+   **Uuenda** või **Hiljem**: Varu töötab vahepeal edasi, ka ilma internetita.
+2. Viisard avaneb viimasel sammul sinu varasemate valikutega ja nimetab uued
+   raamatud. Vajuta **Paigalda**.
    Muutumata faile uuesti alla ei laadita. Kui raamatust on uuem väljaanne,
    kustutatakse vana alles siis, kui uus on täielikult alla laaditud, nii et vanad
    koopiad ei võta ruumi.
 
 Mälupulga uuendamiseks ühenda see ja vali **Mine → Paigalda või uuenda…**.
-Telefonis puuduta avalehel **Uuenda kaarte ja andmeid**.
+Telefonis puuduta **Seaded → Uuenda kaarte ja andmeid**. Mõlemat saab teha igal ajal.
+
+Vahel uueneb ka äpp ise ja Varu annab sellest teada. Laadi uus versioon alla ja
+paigalda, nagu eespool, ning uuenda siis samamoodi ka kaardid ja andmed.
 
 > 💡 Uuenda pulka iga paari kuu tagant: poed suletakse, teed muutuvad ja
 > lisandub uusi varjumiskohti.

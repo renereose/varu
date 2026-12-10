@@ -29,6 +29,7 @@ run:
 	cd launcher && go run . -root "$(abspath $(OUT))"
 
 ## Release files the installers download: make release-content REGION=ee
+## RELEASE_ARGS (empty by default) goes to builder.release: --release, --needs-app, --app.
 ## --skip library leaves out the Kiwix books (the release points at their mirrors);
 ## the books step still builds Varu's handbooks, which go to dist/ with the release.
 ## The public Overpass server is often briefly overloaded (HTTP 502), so a
@@ -39,7 +40,7 @@ release-content:
 	  if [ "$$try" = 3 ]; then exit 1; fi; \
 	  echo "Retrying the failed steps in 2 minutes"; sleep 120; \
 	done
-	python3 -m builder.release --region $(REGION) --drive build/$(REGION) --out dist
+	python3 -m builder.release --region $(REGION) --drive build/$(REGION) --out dist $(RELEASE_ARGS)
 
 ## The Varu app for macOS, Windows and Linux, into dist/ (needs macOS and Node)
 desktop:

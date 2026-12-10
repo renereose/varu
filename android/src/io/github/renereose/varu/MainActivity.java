@@ -126,7 +126,7 @@ public class MainActivity extends Activity {
         } else if (installed != null) {
             startViewer(installed);
             if (olderThanApp(installed)) offerUpdate(installed);
-            else checkNewVersion(); // the data offer wins; one dialog per launch
+            else checkNewVersion(installed); // the data offer wins; one dialog per launch
         } else {
             startInstaller(null);
         }
@@ -311,29 +311,47 @@ public class MainActivity extends Activity {
     private void offerUpdate(File drive) {
         int l = language();
         String version = appVersion();
+        offerDataUpdate(drive, pick(l,
+                "This is Varu " + version + ", but the maps, library and other data on this phone come from an earlier version, so some new features are missing. Updating needs the internet.",
+                "See on Varu " + version + ", kuid selle telefoni kaardid, raamatukogu ja muud andmed on varasemast versioonist, nii et osa uusi võimalusi puudub. Uuendamiseks on vaja internetti.",
+                "Šī ir Varu " + version + ", taču kartes, bibliotēka un citi dati šajā tālrunī ir no agrākas versijas, tāpēc dažu jauno iespēju trūkst. Atjaunināšanai nepieciešams internets.",
+                "Tai Varu " + version + ", bet šio telefono žemėlapiai, biblioteka ir kiti duomenys yra iš ankstesnės versijos, todėl kai kurių naujų funkcijų trūksta. Atnaujinti reikia interneto.",
+                "Tämä on Varu " + version + ", mutta tämän puhelimen kartat, kirjasto ja muut tiedot ovat aiemmasta versiosta, joten osa uusista ominaisuuksista puuttuu. Päivittäminen vaatii internetyhteyden."));
+    }
+
+    // A newer release has maps, books or places this app can already use.
+    private void offerContent(File drive, String release) {
+        if (isFinishing() || installerMode) return; // the screen moved on while the check ran
+        int l = language();
+        getSharedPreferences("updates", MODE_PRIVATE).edit().putString("shown_content", release).apply();
+        offerDataUpdate(drive, pick(l,
+                "Newer maps, books and places are available. Updating needs the internet.",
+                "Saadaval on uuemad kaardid, raamatud ja kohad. Uuendamiseks on vaja internetti.",
+                "Ir pieejamas jaunākas kartes, grāmatas un vietas. Atjaunināšanai nepieciešams internets.",
+                "Yra naujesnių žemėlapių, knygų ir vietų. Atnaujinti reikia interneto.",
+                "Saatavilla on uudempia karttoja, kirjoja ja paikkoja. Päivittäminen vaatii internetyhteyden."));
+    }
+
+    private void offerDataUpdate(File drive, String message) {
+        int l = language();
         new AlertDialog.Builder(this)
                 .setTitle(pick(l, "Update the maps and data?", "Uuenda kaarte ja andmeid?", "Atjaunināt kartes un datus?",
                         "Atnaujinti žemėlapius ir duomenis?", "Päivitetäänkö kartat ja tiedot?"))
-                .setMessage(pick(l,
-                        "This is Varu " + version + ", but the maps, library and other data on this phone come from an earlier version, so some new features are missing. Updating needs the internet.",
-                        "See on Varu " + version + ", kuid selle telefoni kaardid, raamatukogu ja muud andmed on varasemast versioonist, nii et osa uusi võimalusi puudub. Uuendamiseks on vaja internetti.",
-                        "Šī ir Varu " + version + ", taču kartes, bibliotēka un citi dati šajā tālrunī ir no agrākas versijas, tāpēc dažu jauno iespēju trūkst. Atjaunināšanai nepieciešams internets.",
-                        "Tai Varu " + version + ", bet šio telefono žemėlapiai, biblioteka ir kiti duomenys yra iš ankstesnės versijos, todėl kai kurių naujų funkcijų trūksta. Atnaujinti reikia interneto.",
-                        "Tämä on Varu " + version + ", mutta tämän puhelimen kartat, kirjasto ja muut tiedot ovat aiemmasta versiosta, joten osa uusista ominaisuuksista puuttuu. Päivittäminen vaatii internetyhteyden."))
+                .setMessage(message)
                 .setPositiveButton(updateWord(l), (dialog, which) -> startInstaller(drive))
                 .setNegativeButton(laterWord(l), null)
                 .show();
     }
 
-    // The APK itself is not updated by the app: sideloaded phones are told
-    // when a newer release exists and sent to the website to get it. The one
-    // request asks GitHub where "latest" points and sends nothing about the user.
-    private static final String LATEST = "https://github.com/renereose/varu/releases/latest";
+    // Once a day the installer program is asked what is new: newer content this
+    // app can use (offered by updating the drive), else a newer app (sent to the
+    // website; the APK is not updated by the app). It is a separate short-lived
+    // process, so the map never waits for it.
     private static final long CHECK_EVERY = 24L * 60 * 60 * 1000;
+    private static final long CHECK_LIMIT = 30000;
 
-    private void checkNewVersion() {
-        int[] app = parseVersion(appVersion());
-        if (app == null || installedByPlay()) return; // a development build; Play updates its own installs
+    private void checkNewVersion(File drive) {
+        if (parseVersion(appVersion()) == null) return; // a development build
         SharedPreferences seen = getSharedPreferences("updates", MODE_PRIVATE);
         long now = System.currentTimeMillis();
         long last = seen.getLong("checked", 0);
@@ -342,34 +360,67 @@ public class MainActivity extends Activity {
         android.net.NetworkCapabilities net = cm == null || cm.getActiveNetwork() == null ? null
                 : cm.getNetworkCapabilities(cm.getActiveNetwork());
         if (net == null || !net.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_INTERNET)) return;
+        String dns = dnsServers();
+        String installer = program("libvaruinstaller.so");
+        String tmp = getCacheDir().getAbsolutePath();
+        boolean play = installedByPlay(); // Play updates its own installs, but not the content
         new Thread(() -> {
-            String tag = latestTag();
-            if (tag == null) return; // offline or unreachable: say nothing, try next launch
+            JSONObject found = askInstaller(installer, drive, dns, tmp);
+            if (found == null) return; // offline or unreachable: say nothing, try next launch
             seen.edit().putLong("checked", now).apply();
-            int[] latest = parseVersion(tag);
-            if (latest == null || !newer(latest, app)) return;
-            int[] shown = parseVersion(seen.getString("shown", ""));
-            if (shown != null && !newer(latest, shown)) return; // each version is offered once
-            String version = tag.substring(1);
+            String content = found.optString("content", "");
+            String app = found.optString("app", "");
+            int[] latest = parseVersion(content);
+            int[] shown = parseVersion(seen.getString("shown_content", ""));
+            if (latest != null && (shown == null || newer(latest, shown))) { // each version is offered once
+                runOnUiThread(() -> offerContent(drive, content));
+                return;
+            }
+            latest = parseVersion(app);
+            shown = parseVersion(seen.getString("shown", ""));
+            if (play || latest == null || (shown != null && !newer(latest, shown))) return;
+            String version = app.startsWith("v") ? app.substring(1) : app;
             runOnUiThread(() -> offerVersion(version));
         }).start();
     }
 
-    /** The release "latest" points at, such as "v0.3.13"; null when it cannot be read. */
-    private static String latestTag() {
-        java.net.HttpURLConnection c = null;
+    /** The installer's one JSON line, or null when it fails, prints nothing usable or takes over 30 s. */
+    private static JSONObject askInstaller(String installer, File drive, String dns, String tmp) {
+        List<String> args = new ArrayList<>();
+        args.add(installer);
+        args.add("-check");
+        args.add(drive.getAbsolutePath());
+        if (!dns.isEmpty()) {
+            args.add("-dns");
+            args.add(dns);
+        }
+        Process p = null;
+        Thread watchdog = null;
         try {
-            c = (java.net.HttpURLConnection) new java.net.URL(LATEST).openConnection();
-            c.setInstanceFollowRedirects(false);
-            c.setConnectTimeout(10000);
-            c.setReadTimeout(10000);
-            String to = c.getHeaderField("Location");
-            Matcher m = Pattern.compile("/tag/(v\\d+\\.\\d+\\.\\d+)$").matcher(to == null ? "" : to);
-            return m.find() ? m.group(1) : null;
-        } catch (IOException | RuntimeException e) {
+            ProcessBuilder builder = new ProcessBuilder(args);
+            builder.environment().put("TMPDIR", tmp);
+            final Process started = builder.start();
+            p = started;
+            watchdog = new Thread(() -> {
+                try {
+                    Thread.sleep(CHECK_LIMIT);
+                    started.destroy();
+                } catch (InterruptedException done) {
+                }
+            });
+            watchdog.setDaemon(true);
+            watchdog.start();
+            String line;
+            try (BufferedReader in = new BufferedReader(new InputStreamReader(started.getInputStream(), "UTF-8"))) {
+                line = in.readLine();
+            }
+            if (started.waitFor() != 0 || line == null) return null;
+            return new JSONObject(line);
+        } catch (IOException | JSONException | InterruptedException | RuntimeException e) {
             return null;
         } finally {
-            if (c != null) c.disconnect();
+            if (watchdog != null) watchdog.interrupt();
+            if (p != null) p.destroy();
         }
     }
 
