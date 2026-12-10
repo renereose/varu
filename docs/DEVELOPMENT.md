@@ -167,13 +167,18 @@ GitHub Actions:
 sh release.sh v0.1.2 --dry-run    # build everything into dist/ and stop
 sh release.sh v0.1.2              # build, tag and publish the release
 sh release.sh v0.1.2 --keep-data  # the same, reusing the last map and places
+sh release.sh v0.1.2 --needs-app v0.1.0  # the oldest app that can use this release
 ```
 
 `--keep-data` is for a release that changes the apps, not the data: the map,
 roads, addresses and place layers from the last build in `build/` are used
 again instead of being downloaded and built anew. Anything missing there is
-still built. They are uploaded with the release all the same, because each
-app downloads from its own release.
+still built. They are uploaded with the release all the same, because an app
+may install from any release (below).
+
+`--needs-app vX.Y.Z` sets `needs_app` (below). It is required when the app
+code changed since the last release tag, and may not be newer than the
+release.
 
 After the release, the web app is built from every country's drive
 and published on GitHub Pages (`web/publish.sh`): the `gh-pages` branch is
@@ -198,8 +203,32 @@ library book's search index (the books are downloaded once into
 `~/.cache/varu/zim`, about 5.5 GB for Estonia, and kept for the next
 release; the handbooks are copied there too), builds Varu
 for macOS, Windows, Linux and Android and publishes them all as one GitHub
-release. Each app downloads from the release with its own tag, so content
-and apps always match. It publishes only a clean, up-to-date `main`.
+release. It publishes only a clean, up-to-date `main`.
+
+An app installs from the newest release whose `needs_app` it meets, else from
+the release with its own tag. So new books, maps, places and topics reach
+installed apps without an app update. `regions.json` carries three top-level
+keys, written by `builder/release.py` (`--release`, `--needs-app`, `--app`):
+
+- `release`: this release.
+- `needs_app`: the oldest app version that can use this release's content.
+- `app`: the newest release that changed the app itself; an app offers an app
+  update when it is newer than the running one.
+
+Older files lack them, and readers then use the release with the app's own
+tag. `release.sh` works the values out before the long build. "App code" is
+`android`, `desktop`, `installer`, `launcher`, `router`, `zim` and `pmtiles`,
+except `*_test.go`. When none changed since the last tag, `needs_app` and `app`
+are carried over from the published `regions.json`. Otherwise `app` is this
+release and `--needs-app` must be given (a `--dry-run` uses this release):
+
+- the last `needs_app`, when older apps can still run this release's pages and
+  data: they then get the content without updating;
+- this release's version, when they cannot: people must update the app to get
+  the new content. Android runs the launcher from the app but the pages from the
+  release, so pages that need a newer launcher or app bridge need a higher
+  `needs_app`. On desktop the launcher comes with the drive, so only changes
+  the installer or the app itself must handle count.
 
 - `regions.json` lists the countries, place layers and library books.
 - `Varu-macOS.dmg`, `Varu-Windows.exe` (portable) and
