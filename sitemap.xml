@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://varuapp.eu/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://varuapp.eu/"/>
+    <xhtml:link rel="alternate" hreflang="et" href="https://varuapp.eu/et/"/>
+    <xhtml:link rel="alternate" hreflang="lv" href="https://varuapp.eu/lv/"/>
+    <xhtml:link rel="alternate" hreflang="lt" href="https://varuapp.eu/lt/"/>
+    <xhtml:link rel="alternate" hreflang="fi" href="https://varuapp.eu/fi/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://varuapp.eu/"/>
+  </url>
+  <url>
+    <loc>https://varuapp.eu/et/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://varuapp.eu/"/>
+    <xhtml:link rel="alternate" hreflang="et" href="https://varuapp.eu/et/"/>
+    <xhtml:link rel="alternate" hreflang="lv" href="https://varuapp.eu/lv/"/>
+    <xhtml:link rel="alternate" hreflang="lt" href="https://varuapp.eu/lt/"/>
+    <xhtml:link rel="alternate" hreflang="fi" href="https://varuapp.eu/fi/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://varuapp.eu/"/>
+  </url>
+  <url>
+    <loc>https://varuapp.eu/lv/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://varuapp.eu/"/>
+    <xhtml:link rel="alternate" hreflang="et" href="https://varuapp.eu/et/"/>
+    <xhtml:link rel="alternate" hreflang="lv" href="https://varuapp.eu/lv/"/>
+    <xhtml:link rel="alternate" hreflang="lt" href="https://varuapp.eu/lt/"/>
+    <xhtml:link rel="alternate" hreflang="fi" href="https://varuapp.eu/fi/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://varuapp.eu/"/>
+  </url>
+  <url>
+    <loc>https://varuapp.eu/lt/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://varuapp.eu/"/>
+    <xhtml:link rel="alternate" hreflang="et" href="https://varuapp.eu/et/"/>
+    <xhtml:link rel="alternate" hreflang="lv" href="https://varuapp.eu/lv/"/>
+    <xhtml:link rel="alternate" hreflang="lt" href="https://varuapp.eu/lt/"/>
+    <xhtml:link rel="alternate" hreflang="fi" href="https://varuapp.eu/fi/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://varuapp.eu/"/>
+  </url>
+  <url>
+    <loc>https://varuapp.eu/fi/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://varuapp.eu/"/>
+    <xhtml:link rel="alternate" hreflang="et" href="https://varuapp.eu/et/"/>
+    <xhtml:link rel="alternate" hreflang="lv" href="https://varuapp.eu/lv/"/>
+    <xhtml:link rel="alternate" hreflang="lt" href="https://varuapp.eu/lt/"/>
+    <xhtml:link rel="alternate" hreflang="fi" href="https://varuapp.eu/fi/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://varuapp.eu/"/>
+  </url>
+  <url>
+    <loc>https://varuapp.eu/install/</loc>
+  </url>
+</urlset>

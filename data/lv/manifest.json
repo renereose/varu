@@ -1,0 +1,182 @@
+{
+  "schema": 1,
+  "region": "lv",
+  "name": {
+    "en": "Varu – Latvia",
+    "et": "Varu – Läti",
+    "lv": "Varu – Latvija",
+    "lt": "Varu – Latvija",
+    "fi": "Varu – Latvia"
+  },
+  "languages": [
+    "lv",
+    "en"
+  ],
+  "built": "2026-12-10T20:14:16Z",
+  "attribution": [
+    "Map data © OpenStreetMap contributors (ODbL). Basemap by Protomaps.",
+    "Library content from Wikipedia and other projects, under their own licences (mostly CC BY-SA).",
+    "Shelters: State Fire and Rescue Service (VUGD), the shelter map of 112.lv."
+  ],
+  "map": {
+    "file": "maps/lv.pmtiles",
+    "bounds": [
+      20.9,
+      55.6,
+      28.3,
+      58.1
+    ],
+    "center": [
+      24.6,
+      56.9
+    ],
+    "zoom": 6.5,
+    "maxzoom": 15,
+    "size": 505463636,
+    "build": "20261210"
+  },
+  "routing": {
+    "file": "maps/lv.graph",
+    "size": 49081413,
+    "source": "https://download.geofabrik.de/europe/latvia/latvia-261209.osm.pbf"
+  },
+  "places": {
+    "file": "maps/lv.places",
+    "size": 6943342,
+    "source": "https://download.geofabrik.de/europe/latvia/latvia-261209.osm.pbf"
+  },
+  "pois": [
+    {
+      "id": "shelter",
+      "file": "pois/shelter.geojson",
+      "label": {
+        "en": "Shelters",
+        "lv": "Patvertnes"
+      },
+      "color": "#4e342e",
+      "count": 786,
+      "default": true
+    },
+    {
+      "id": "hospital",
+      "file": "pois/hospital.geojson",
+      "label": {
+        "en": "Hospitals",
+        "lv": "Slimnīcas"
+      },
+      "color": "#c62828",
+      "count": 131,
+      "default": true
+    },
+    {
+      "id": "pharmacy",
+      "file": "pois/pharmacy.geojson",
+      "label": {
+        "en": "Pharmacies",
+        "lv": "Aptiekas"
+      },
+      "color": "#2e7d32",
+      "count": 697,
+      "default": false
+    },
+    {
+      "id": "water",
+      "file": "pois/water.geojson",
+      "label": {
+        "en": "Drinking water",
+        "lv": "Dzeramais ūdens"
+      },
+      "color": "#1565c0",
+      "count": 700,
+      "default": true
+    },
+    {
+      "id": "spring",
+      "file": "pois/spring.geojson",
+      "label": {
+        "en": "Springs (boil before drinking)",
+        "lv": "Avoti (pirms dzeršanas uzvāriet)"
+      },
+      "color": "#00838f",
+      "count": 364,
+      "default": false
+    },
+    {
+      "id": "clinic",
+      "file": "pois/clinic.geojson",
+      "label": {
+        "en": "Clinics and family doctors",
+        "lv": "Klīnikas un ģimenes ārsti"
+      },
+      "color": "#d84315",
+      "count": 285,
+      "default": false
+    },
+    {
+      "id": "fuel",
+      "file": "pois/fuel.geojson",
+      "label": {
+        "en": "Fuel stations",
+        "lv": "Degvielas uzpildes stacijas"
+      },
+      "color": "#ef6c00",
+      "count": 600,
+      "default": false
+    },
+    {
+      "id": "food",
+      "file": "pois/food.geojson",
+      "label": {
+        "en": "Grocery stores",
+        "lv": "Pārtikas veikali"
+      },
+      "color": "#6a1b9a",
+      "count": 2113,
+      "default": false
+    },
+    {
+      "id": "police",
+      "file": "pois/police.geojson",
+      "label": {
+        "en": "Police",
+        "lv": "Policija"
+      },
+      "color": "#283593",
+      "count": 80,
+      "default": false
+    },
+    {
+      "id": "rescue",
+      "file": "pois/rescue.geojson",
+      "label": {
+        "en": "Rescue stations",
+        "lv": "Ugunsdzēsēju depo"
+      },
+      "color": "#ad1457",
+      "count": 84,
+      "default": false
+    },
+    {
+      "id": "border",
+      "file": "pois/border.geojson",
+      "label": {
+        "en": "Border crossings",
+        "lv": "Robežšķērsošanas vietas"
+      },
+      "color": "#37474f",
+      "count": 33,
+      "default": false
+    }
+  ],
+  "library": [
+    {
+      "file": "library/varu-books_2026-12.zim",
+      "name": "varu-books",
+      "title": "Varu handbooks",
+      "language": "eng,est,lav,lit,fin",
+      "size": 3852615
+    }
+  ],
+  "documents": [],
+  "country_code": "LV"
+}

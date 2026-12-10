@@ -1,0 +1,193 @@
+{
+  "schema": 1,
+  "region": "fi",
+  "name": {
+    "en": "Varu – Finland",
+    "et": "Varu – Soome",
+    "lv": "Varu – Somija",
+    "lt": "Varu – Suomija",
+    "fi": "Varu – Suomi"
+  },
+  "languages": [
+    "fi",
+    "en"
+  ],
+  "built": "2026-12-10T20:53:45Z",
+  "attribution": [
+    "Map data © OpenStreetMap contributors (ODbL). Basemap by Protomaps.",
+    "Library content from Wikipedia and other projects, under their own licences (mostly CC BY-SA).",
+    "Public shelters: Helsinki metropolitan area Service Map APIs, cities of Helsinki and Kauniainen (CC BY 4.0)."
+  ],
+  "map": {
+    "file": "maps/fi.pmtiles",
+    "bounds": [
+      19.0,
+      59.7,
+      31.6,
+      70.1
+    ],
+    "center": [
+      25.5,
+      64.5
+    ],
+    "zoom": 4.8,
+    "maxzoom": 14,
+    "size": 1724334936,
+    "build": "20261210"
+  },
+  "routing": {
+    "file": "maps/fi.graph",
+    "size": 272507259,
+    "source": "https://download.geofabrik.de/europe/finland/finland-261209.osm.pbf"
+  },
+  "places": {
+    "file": "maps/fi.places",
+    "size": 11735033,
+    "source": "https://download.geofabrik.de/europe/finland/finland-261209.osm.pbf"
+  },
+  "pois": [
+    {
+      "id": "shelter-helsinki",
+      "file": "pois/shelter-helsinki.geojson",
+      "label": {
+        "en": "Public shelters (Helsinki, Kauniainen)",
+        "fi": "Yleiset väestönsuojat (Helsinki, Kauniainen)"
+      },
+      "color": "#4e342e",
+      "count": 57,
+      "default": true
+    },
+    {
+      "id": "shelter-osm",
+      "file": "pois/shelter-osm.geojson",
+      "label": {
+        "en": "Shelters mapped by volunteers (OpenStreetMap)",
+        "fi": "Vapaaehtoisten kartoittamat väestönsuojat (OpenStreetMap)"
+      },
+      "color": "#8d6e63",
+      "count": 30,
+      "default": false
+    },
+    {
+      "id": "hospital",
+      "file": "pois/hospital.geojson",
+      "label": {
+        "en": "Hospitals",
+        "fi": "Sairaalat"
+      },
+      "color": "#c62828",
+      "count": 316,
+      "default": true
+    },
+    {
+      "id": "pharmacy",
+      "file": "pois/pharmacy.geojson",
+      "label": {
+        "en": "Pharmacies",
+        "fi": "Apteekit"
+      },
+      "color": "#2e7d32",
+      "count": 785,
+      "default": false
+    },
+    {
+      "id": "water",
+      "file": "pois/water.geojson",
+      "label": {
+        "en": "Drinking water",
+        "fi": "Juomavesi"
+      },
+      "color": "#1565c0",
+      "count": 1319,
+      "default": true
+    },
+    {
+      "id": "spring",
+      "file": "pois/spring.geojson",
+      "label": {
+        "en": "Springs (boil before drinking)",
+        "fi": "Lähteet (keitä ennen juomista)"
+      },
+      "color": "#00838f",
+      "count": 7954,
+      "default": false
+    },
+    {
+      "id": "clinic",
+      "file": "pois/clinic.geojson",
+      "label": {
+        "en": "Clinics and family doctors",
+        "fi": "Terveysasemat ja lääkärit"
+      },
+      "color": "#d84315",
+      "count": 783,
+      "default": false
+    },
+    {
+      "id": "fuel",
+      "file": "pois/fuel.geojson",
+      "label": {
+        "en": "Fuel stations",
+        "fi": "Huoltoasemat"
+      },
+      "color": "#ef6c00",
+      "count": 2242,
+      "default": false
+    },
+    {
+      "id": "food",
+      "file": "pois/food.geojson",
+      "label": {
+        "en": "Grocery stores",
+        "fi": "Ruokakaupat"
+      },
+      "color": "#6a1b9a",
+      "count": 2928,
+      "default": false
+    },
+    {
+      "id": "police",
+      "file": "pois/police.geojson",
+      "label": {
+        "en": "Police",
+        "fi": "Poliisi"
+      },
+      "color": "#283593",
+      "count": 120,
+      "default": false
+    },
+    {
+      "id": "rescue",
+      "file": "pois/rescue.geojson",
+      "label": {
+        "en": "Rescue stations",
+        "fi": "Paloasemat"
+      },
+      "color": "#ad1457",
+      "count": 741,
+      "default": false
+    },
+    {
+      "id": "border",
+      "file": "pois/border.geojson",
+      "label": {
+        "en": "Border crossings",
+        "fi": "Rajanylityspaikat"
+      },
+      "color": "#37474f",
+      "count": 54,
+      "default": false
+    }
+  ],
+  "library": [
+    {
+      "file": "library/varu-books_2026-12.zim",
+      "name": "varu-books",
+      "title": "Varu handbooks",
+      "language": "eng,est,lav,lit,fin",
+      "size": 3852615
+    }
+  ],
+  "documents": [],
+  "country_code": "FI"
+}

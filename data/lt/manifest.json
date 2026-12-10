@@ -1,0 +1,193 @@
+{
+  "schema": 1,
+  "region": "lt",
+  "name": {
+    "en": "Varu – Lithuania",
+    "et": "Varu – Leedu",
+    "lv": "Varu – Lietuva",
+    "lt": "Varu – Lietuva",
+    "fi": "Varu – Liettua"
+  },
+  "languages": [
+    "lt",
+    "en"
+  ],
+  "built": "2026-12-10T20:30:42Z",
+  "attribution": [
+    "Map data © OpenStreetMap contributors (ODbL). Basemap by Protomaps.",
+    "Library content from Wikipedia and other projects, under their own licences (mostly CC BY-SA).",
+    "Shelters and collective protection buildings: PAGD and Valstybės duomenų agentūra (CC BY 4.0)."
+  ],
+  "map": {
+    "file": "maps/lt.pmtiles",
+    "bounds": [
+      20.9,
+      53.85,
+      26.9,
+      56.5
+    ],
+    "center": [
+      23.9,
+      55.2
+    ],
+    "zoom": 6.5,
+    "maxzoom": 15,
+    "size": 642044446,
+    "build": "20261210"
+  },
+  "routing": {
+    "file": "maps/lt.graph",
+    "size": 57197021,
+    "source": "https://download.geofabrik.de/europe/lithuania/lithuania-261209.osm.pbf"
+  },
+  "places": {
+    "file": "maps/lt.places",
+    "size": 11949048,
+    "source": "https://download.geofabrik.de/europe/lithuania/lithuania-261209.osm.pbf"
+  },
+  "pois": [
+    {
+      "id": "shelter",
+      "file": "pois/shelter.geojson",
+      "label": {
+        "en": "Shelters (for a few hours)",
+        "lt": "Priedangos"
+      },
+      "color": "#4e342e",
+      "count": 6590,
+      "default": true
+    },
+    {
+      "id": "protection",
+      "file": "pois/protection.geojson",
+      "label": {
+        "en": "Collective protection buildings",
+        "lt": "Kolektyvinės apsaugos statiniai"
+      },
+      "color": "#6d4c41",
+      "count": 2511,
+      "default": false
+    },
+    {
+      "id": "hospital",
+      "file": "pois/hospital.geojson",
+      "label": {
+        "en": "Hospitals",
+        "lt": "Ligoninės"
+      },
+      "color": "#c62828",
+      "count": 183,
+      "default": true
+    },
+    {
+      "id": "pharmacy",
+      "file": "pois/pharmacy.geojson",
+      "label": {
+        "en": "Pharmacies",
+        "lt": "Vaistinės"
+      },
+      "color": "#2e7d32",
+      "count": 774,
+      "default": false
+    },
+    {
+      "id": "water",
+      "file": "pois/water.geojson",
+      "label": {
+        "en": "Drinking water",
+        "lt": "Geriamasis vanduo"
+      },
+      "color": "#1565c0",
+      "count": 539,
+      "default": true
+    },
+    {
+      "id": "spring",
+      "file": "pois/spring.geojson",
+      "label": {
+        "en": "Springs (boil before drinking)",
+        "lt": "Šaltiniai (prieš geriant užvirinkite)"
+      },
+      "color": "#00838f",
+      "count": 167,
+      "default": false
+    },
+    {
+      "id": "clinic",
+      "file": "pois/clinic.geojson",
+      "label": {
+        "en": "Clinics and family doctors",
+        "lt": "Klinikos ir šeimos gydytojai"
+      },
+      "color": "#d84315",
+      "count": 424,
+      "default": false
+    },
+    {
+      "id": "fuel",
+      "file": "pois/fuel.geojson",
+      "label": {
+        "en": "Fuel stations",
+        "lt": "Degalinės"
+      },
+      "color": "#ef6c00",
+      "count": 772,
+      "default": false
+    },
+    {
+      "id": "food",
+      "file": "pois/food.geojson",
+      "label": {
+        "en": "Grocery stores",
+        "lt": "Maisto parduotuvės"
+      },
+      "color": "#6a1b9a",
+      "count": 2698,
+      "default": false
+    },
+    {
+      "id": "police",
+      "file": "pois/police.geojson",
+      "label": {
+        "en": "Police",
+        "lt": "Policija"
+      },
+      "color": "#283593",
+      "count": 106,
+      "default": false
+    },
+    {
+      "id": "rescue",
+      "file": "pois/rescue.geojson",
+      "label": {
+        "en": "Rescue stations",
+        "lt": "Gaisrinės"
+      },
+      "color": "#ad1457",
+      "count": 126,
+      "default": false
+    },
+    {
+      "id": "border",
+      "file": "pois/border.geojson",
+      "label": {
+        "en": "Border crossings",
+        "lt": "Pasienio kontrolės punktai"
+      },
+      "color": "#37474f",
+      "count": 32,
+      "default": false
+    }
+  ],
+  "library": [
+    {
+      "file": "library/varu-books_2026-12.zim",
+      "name": "varu-books",
+      "title": "Varu handbooks",
+      "language": "eng,est,lav,lit,fin",
+      "size": 3852615
+    }
+  ],
+  "documents": [],
+  "country_code": "LT"
+}

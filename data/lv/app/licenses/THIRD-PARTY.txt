@@ -1,0 +1,13 @@
+Third-party software on this drive
+==================================
+
+maplibre-gl 6.19.0 – BSD-3-Clause – https://github.com/maplibre/maplibre-gl-js
+pmtiles 4.5.0 – BSD-3-Clause – https://github.com/protomaps/PMTiles
+@protomaps/basemaps 5.7.2 – BSD-3-Clause – https://github.com/protomaps/basemaps
+qrcode-generator 2.0.4 – MIT – https://github.com/kazuhikoarase/qrcode-generator
+Protomaps basemaps-assets (028c18f713) – fonts: SIL OFL 1.1, icons: MIT – https://github.com/protomaps/basemaps-assets
+Inter – SIL OFL 1.1 – https://github.com/rsms/inter
+Inter Tight – SIL OFL 1.1 – https://github.com/rsms/inter-tight
+klauspost/compress (zstd, in bin/*/varu) – BSD-3-Clause – https://github.com/klauspost/compress
+
+Full licence texts are in this folder where the upstream project ships one.

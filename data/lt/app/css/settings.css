@@ -1,0 +1,49 @@
+/* Settings (settings.html): one column of inset lists. Values come from
+   tokens.css. */
+
+.settings-page { --title-size: 56px; }
+:where(.settings-page main) { padding-block: 56px var(--gap-section); }
+.set-body { max-width: 680px; display: flex; flex-direction: column; gap: 40px; }
+.set-title { font-size: var(--title-size); line-height: 1.05; letter-spacing: -1.6px; }
+.set-group { display: flex; flex-direction: column; gap: var(--space-2); }
+.set-group[hidden] { display: none; }
+.set-group .label { padding-left: var(--space-4); }
+.set-note { margin: var(--space-3) var(--space-4) 0; font-size: var(--size-caption); line-height: var(--line-caption); color: var(--text-secondary); }
+
+/* The rows sit in list items here, so the separator is drawn on the item. */
+.set-body .inset-list li + li .il-body { border-top: 1px solid var(--separator-list); }
+
+/* Rows that are buttons look like the link rows. The ring is drawn inside,
+   since the list clips what is outside it. */
+button.il-row { width: 100%; border: 0; background: none; font: inherit; text-align: left; cursor: pointer; }
+button.il-row:active { background: var(--fill-control); }
+.set-body .il-row { transition: background-color var(--duration-fast) var(--ease); }
+.set-body .il-row:focus-visible { outline-offset: -2px; }
+
+/* Languages, appearances and countries: the chosen ones have a check. */
+.set-pick .il-body { padding-left: 0; }
+.set-lang strong { text-transform: capitalize; }
+.set-check { width: 18px; height: 18px; flex: none; color: var(--green-text); visibility: hidden; }
+.set-pick:is([aria-pressed="true"], [aria-checked="true"]) .set-check { visibility: visible; }
+.set-pick:is([aria-pressed="true"], [aria-checked="true"]) strong { font-weight: var(--weight-semibold); }
+
+/* A row with a switch: the whole row toggles it. */
+.set-switch[aria-disabled="true"] { opacity: 0.5; cursor: default; }
+
+/* Pending changes: the button stays in view while the page is scrolled. */
+.set-apply { position: sticky; bottom: calc(var(--tabbar) + var(--space-4)); display: flex; justify-content: center; }
+.set-apply[hidden] { display: none; }
+.set-apply .btn { box-shadow: var(--shadow-floating); }
+
+/* The storage row: the warning, then the button under it. */
+.il-text .btn { align-self: flex-start; margin-top: var(--space-2); }
+.il-text .btn[hidden] { display: none; }
+
+@media (max-width: 1023px) { :where(.settings-page main) { padding-block: 40px var(--gap-section); } }
+@media (max-width: 599px) {
+  .settings-page { --title-size: 34px; }
+  :where(.settings-page main) { padding-block: var(--space-6) 32px; }
+  .set-body { gap: 32px; }
+  .set-title { letter-spacing: -0.8px; }
+}
+@media (prefers-reduced-motion: reduce) { .set-body .il-row { transition: none; } }

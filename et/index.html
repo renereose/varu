@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="et" data-root="../" data-lang-page="et" data-release="v0.3.20" data-built="2026-12-10">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Varu: kaardid, varjumiskohad ja raamatukogu, mis töötavad ilma internetita</title>
+<meta name="description" content="Kaardid, varjumiskohad, teejuhised ja hädaolukorra juhend, salvestatud sinu arvutisse või telefoni. Tasuta ja avatud lähtekoodiga. Internetti on vaja ainult üks kord, allalaadimiseks.">
+<meta name="google-site-verification" content="fr3rvN51hDsKYu69wQVZgpMbZ3NvnvUaM_O5jttcpy4">
+<meta name="msvalidate.01" content="0D524C8D5410EAF3DD1974B79F8C89EF">
+<meta property="og:site_name" content="Varu">
+<meta property="og:title" content="Varu: kaardid, varjumiskohad ja raamatukogu, mis töötavad ilma internetita">
+<meta property="og:description" content="Kaardid, varjumiskohad ja raamatukogu, mis töötavad edasi ka siis, kui internet kaob.">
+<meta property="og:locale" content="et_EE">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://varuapp.eu/et/">
+<meta property="og:image" content="https://varuapp.eu/og-et.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Valmis, kui võrk ei tööta. Näide Varu kaardist: lähim avalik varjumiskoht, 404 m eemal, 5 minutit jalgsi.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#FBFBFD" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#161617" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://varuapp.eu/et/">
+<link rel="alternate" hreflang="en" href="https://varuapp.eu/">
+<link rel="alternate" hreflang="et" href="https://varuapp.eu/et/">
+<link rel="alternate" hreflang="lv" href="https://varuapp.eu/lv/">
+<link rel="alternate" hreflang="lt" href="https://varuapp.eu/lt/">
+<link rel="alternate" hreflang="fi" href="https://varuapp.eu/fi/">
+<link rel="alternate" hreflang="x-default" href="https://varuapp.eu/">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Varu", "applicationCategory": "UtilitiesApplication", "operatingSystem": "macOS, Windows, Linux, Android", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "url": "https://varuapp.eu/et/", "downloadUrl": "https://github.com/renereose/varu/releases/latest", "inLanguage": "et", "description": "Kaardid, varjumiskohad, teejuhised ja hädaolukorra juhend, salvestatud sinu arvutisse või telefoni. Tasuta ja avatud lähtekoodiga. Internetti on vaja ainult üks kord, allalaadimiseks.", "image": "https://varuapp.eu/og.jpg", "softwareVersion": "0.3.20"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "inLanguage": "et", "mainEntity": [{"@type": "Question", "name": "Mis on Varu?", "acceptedAnswer": {"@type": "Answer", "text": "Varu on tasuta ja avatud lähtekoodiga kaart ja hädaolukorra juhend, mis töötab ilma internetita. See hoiab kaarte, varjumiskohti, teejuhiseid, raamatukogu ja hädaolukorra juhiseid sinu arvutis või telefonis."}}, {"@type": "Question", "name": "Kas Varu töötab ilma internetita?", "acceptedAnswer": {"@type": "Answer", "text": "Jah. Internetti on vaja ainult üks kord, allalaadimiseks. Pärast seda töötavad kaardid, varjumiskohad, teejuhised ja hädaolukorra juhend ka ilma võrguta."}}, {"@type": "Question", "name": "Kas Varu on tasuta?", "acceptedAnswer": {"@type": "Answer", "text": "Jah. Varu on tasuta ja avatud lähtekoodiga. Selles pole reklaami ega kontosid ning see ei jälgi sind."}}, {"@type": "Question", "name": "Milliseid riike Varu hõlmab?", "acceptedAnswer": {"@type": "Answer", "text": "Eestit, Lätit, Leedut ja Soomet. Iga riigiga on kaasas selle kaart, kohad ja teejuhised ning valida võib mitu riiki."}}, {"@type": "Question", "name": "Millistel seadmetel Varu töötab?", "acceptedAnswer": {"@type": "Answer", "text": "Rakendused on Macile, Windowsile, Linuxile ja Androidile, sealhulgas Raspberry Pi 4 ja 5 jaoks. iPhone’is, iPadis või mis tahes brauseris saab Varu paigaldada brauserisse ja lisada avakuvale."}}, {"@type": "Question", "name": "Kust pärinevad kaardi- ja varjumiskohtade andmed?", "acceptedAnswer": {"@type": "Answer", "text": "Kaardiandmed pärinevad OpenStreetMapi kaastöölistelt, aluskaart on Protomapsilt. Avalikud varjumiskohad pärinevad Eesti, Läti ja Leedu ametlikest nimekirjadest. Soomel üleriigilist nimekirja pole, seepärast on Varus Helsingi ja Kauniaise avalikud varjumiskohad."}}]}</script>
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="icon" href="../icon-192.png" type="image/png">
+<script>
+// Before the page draws. Opened from the home screen (start_url), and old
+// links to the installer (?manage, ?region=, ?regions=), go to the install
+// page, which opens the installed app straight away or sets Varu up.
+(function () {
+  var standalone = (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true;
+  if (standalone || /[?&](manage|regions?)(=|&|$)/.test(location.search)) {
+    location.replace("../install/" + location.search + location.hash);
+    return;
+  }
+  // The theme chosen on this device, as in the app (viewer/js/theme.js).
+  var theme = (document.cookie.match(/(?:^|; )varu_theme=([^;]*)/) || [])[1];
+  if (theme === undefined) {
+    try { theme = localStorage.getItem("varu.theme"); } catch (e) { /* private mode */ }
+  }
+  if (theme === "light" || theme === "dark") document.documentElement.dataset.theme = theme;
+})();
+</script>
+<link rel="preload" href="../fonts/Inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/InterTight-SemiBold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../css/tokens.css">
+<link rel="stylesheet" href="../css/site.css">
+<link rel="stylesheet" href="../css/landing.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-varu" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" opacity=".5" d="M15.6 3.36H21.12L14.64 20.64H9.36Z"/><path fill="currentColor" stroke="none" d="M2.88 3.36H8.4L14.64 20.64H9.36Z"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 12h16"/><path d="M4 18h16"/><path d="M4 6h16"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+    <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+    <symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></symbol>
+    <symbol id="i-wifi-off" viewBox="0 0 24 24"><path d="M12 20h.01"/><path d="M8.5 16.429a5 5 0 0 1 7 0"/><path d="M5 12.859a10 10 0 0 1 5.17-2.69"/><path d="M19 12.859a10 10 0 0 0-2.007-1.523"/><path d="M2 8.82a15 15 0 0 1 4.177-2.643"/><path d="M22 8.82a15 15 0 0 0-11.288-3.764"/><path d="m2 2 20 20"/></symbol>
+    <symbol id="i-navigation" viewBox="0 0 24 24"><polygon points="3 11 22 2 13 21 11 13 3 11"/></symbol>
+    <symbol id="i-laptop" viewBox="0 0 24 24"><path d="M20 16V7a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v9m16 0H4m16 0 1.28 2.55a1 1 0 0 1-.9 1.45H3.62a1 1 0 0 1-.9-1.45L4 16"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></symbol>
+    <symbol id="i-contrast" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 18a6 6 0 0 0 0-12v12z"/></symbol>
+    <symbol id="i-monitor" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/></symbol>
+    <symbol id="i-terminal" viewBox="0 0 24 24"><path d="M12 19h8"/><path d="m4 17 6-6-6-6"/></symbol>
+    <symbol id="i-smartphone" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2" ry="2"/><path d="M12 18h.01"/></symbol>
+  </defs>
+</svg>
+<a class="skip" href="#main" data-s="skip">Liigu sisu juurde</a>
+<header class="gnav" id="top">
+  <div class="wrap gnav-row">
+    <a class="brand" href="" data-home="" aria-label="Varu"><span class="mark"><svg class="i" aria-hidden="true"><use href="#i-varu"/></svg></span><span class="brand-name">Varu</span></a>
+    <nav class="gnav-links" id="gnav-links" aria-label="Varu">
+      <a href="#inside" data-home="#inside" data-s="navInside">Mis on sees</a>
+      <a href="#countries" data-home="#countries" data-s="navCountries">Riigid</a>
+      <a href="#download" data-home="#download" data-s="navDownload">Laadi alla</a>
+      <a href="../live/" data-s="navOnline">Proovi veebis</a>
+      <a href="https://github.com/renereose/varu" data-s="navGitHub">GitHub</a>
+    </nav>
+    <div class="gnav-end">
+      <label class="langsel"><svg class="i" aria-hidden="true"><use href="#i-globe"/></svg>
+        <select id="lang-select" data-sl="language" aria-label="Keel"></select></label>
+      <label class="themesel"><svg class="i" aria-hidden="true"><use href="#i-contrast"/></svg>
+        <select id="theme-head" data-sl="appearance" aria-label="Välimus"><option value="system" data-s="themeSystem">Süsteemi oma</option><option value="light" data-s="themeLight">Hele</option><option value="dark" data-s="themeDark">Tume</option></select></label>
+      <a class="btn btn-sm btn-primary gnav-dl" href="#download" data-home="#download" data-s="navDownload">Laadi alla</a>
+      <button type="button" class="menu-btn" id="menu-btn" aria-expanded="false" aria-controls="gnav-links" data-sl="menu" aria-label="Menüü"><svg class="i" aria-hidden="true"><use href="#i-menu"/></svg></button>
+    </div>
+  </div>
+</header>
+<main id="main">
+  <section class="hero wrap" aria-labelledby="hero-title">
+    <div class="hero-intro">
+      <p class="eyebrow" id="eyebrow" data-t="eyebrow">Vaba ja avatud lähtekoodiga</p>
+      <h1 id="hero-title" data-t="title">Valmis, kui võrk ei tööta.</h1>
+      <p class="lead" data-t="lead">Kaardid, varjumiskohad, teejuhised ja hädaolukorra juhend, salvestatud sinu arvutisse või telefoni. Internetti on vaja üks kord, allalaadimiseks.</p>
+      <div class="primary">
+        <a class="btn btn-primary btn-lg" id="primary" href="#download"><svg class="i" aria-hidden="true"><use href="#i-download"/></svg><span id="primary-label" data-t="dlGeneric">Laadi Varu alla</span></a>
+        <p class="primary-note num" id="primary-note">&nbsp;</p>
+        <div class="secondary">
+          <a class="link" href="#download"><span data-t="other">Muud platvormid</span><svg class="i" aria-hidden="true"><use href="#i-chevron-right"/></svg></a>
+          <a class="link" id="browser-link" href="../install/"><span data-t="browser">Kasuta brauseris</span><svg class="i" aria-hidden="true"><use href="#i-chevron-right"/></svg></a>
+          <a class="link" href="../live/"><span data-t="online">Ava Varu veebis</span><svg class="i" aria-hidden="true"><use href="#i-chevron-right"/></svg></a>
+        </div>
+      </div>
+    </div>
+    <figure class="hero-map">
+      <div class="map-view" role="img" data-tl="mapAlt" aria-label="Näide Varu kaardist: lähim avalik varjumiskoht, 404 m eemal, 5 minutit jalgsi.">
+      <picture class="map-pic">
+        <source media="(max-width: 699px) and (prefers-color-scheme: dark)" data-media="(max-width: 699px)" data-scheme="dark" type="image/webp" srcset="../img/map-hero-m-dark-560.webp 560w, ../img/map-hero-m-dark-840.webp 840w" sizes="100vw">
+        <source media="(max-width: 699px) and (prefers-color-scheme: dark)" data-media="(max-width: 699px)" data-scheme="dark" type="image/jpeg" srcset="../img/map-hero-m-dark-560.jpg 560w, ../img/map-hero-m-dark-840.jpg 840w" sizes="100vw">
+        <source media="(max-width: 699px)" data-media="(max-width: 699px)" data-scheme="light" type="image/webp" srcset="../img/map-hero-m-light-560.webp 560w, ../img/map-hero-m-light-840.webp 840w" sizes="100vw">
+        <source media="(max-width: 699px)" data-media="(max-width: 699px)" data-scheme="light" type="image/jpeg" srcset="../img/map-hero-m-light-560.jpg 560w, ../img/map-hero-m-light-840.jpg 840w" sizes="100vw">
+        <source media="(prefers-color-scheme: dark)" data-scheme="dark" type="image/webp" srcset="../img/map-hero-dark-1120.webp 1120w, ../img/map-hero-dark-2240.webp 2240w" sizes="(min-width: 1120px) 1120px, 100vw">
+        <source media="(prefers-color-scheme: dark)" data-scheme="dark" type="image/jpeg" srcset="../img/map-hero-dark-1120.jpg 1120w, ../img/map-hero-dark-2240.jpg 2240w" sizes="(min-width: 1120px) 1120px, 100vw">
+        <source data-scheme="light" type="image/webp" srcset="../img/map-hero-light-1120.webp 1120w, ../img/map-hero-light-2240.webp 2240w" sizes="(min-width: 1120px) 1120px, 100vw">
+        <source data-scheme="light" type="image/jpeg" srcset="../img/map-hero-light-1120.jpg 1120w, ../img/map-hero-light-2240.jpg 2240w" sizes="(min-width: 1120px) 1120px, 100vw">
+        <img class="map-img" src="../img/map-hero-light-1120.jpg" srcset="../img/map-hero-light-1120.jpg 1120w, ../img/map-hero-light-2240.jpg 2240w" sizes="(min-width: 1120px) 1120px, 100vw" width="1120" height="560" alt="" fetchpriority="high" decoding="async">
+      </picture>
+      <div class="chip offline"><svg class="i" aria-hidden="true"><use href="#i-wifi-off"/></svg><span data-t="chip">Internetti pole. Töötab ikka.</span></div>
+      </div>
+      <div class="place-card">
+        <div class="place-text">
+          <p class="place-eyebrow" data-t="nearest">Lähim varjumiskoht</p>
+          <p class="place-title">Kunstigalerii kelder</p>
+          <p class="place-meta num"><span data-t="publicShelter">Avalik varjumiskoht</span> · <span data-t="meta">404 m · 5 min jalgsi</span></p>
+        </div>
+        <div class="place-buttons"><a class="pb pb-primary" href="../live/ee/map.html?nearest=shelter"><svg class="i" aria-hidden="true"><use href="#i-navigation"/></svg><span data-t="directions">Juhised</span></a><a class="pb pb-secondary" href="../live/ee/map.html" data-t="allShelters">Kõik 303 varjumiskohta</a></div>
+      </div>
+    </figure>
+  </section>
+
+  <section class="inside wrap" id="inside" aria-labelledby="inside-title">
+    <h2 id="inside-title" data-t="insideTitle">Kõik olemas, enne kui seda vaja on.</h2>
+    <div class="tiles">
+      <article class="tile tile-lead">
+        <div class="tile-text"><h3 data-t="tMapTitle">Tänavakaart ja teejuhised</h3><p data-t="tMapBody">Kogu riik tänavate tasemeni, koos varjumiskohtade, haiglate, apteekide, vee ja kütusega. Jala või autoga.</p></div>
+        <div class="tile-visual tile-map" aria-hidden="true">
+          <picture class="map-pic">
+        <source media="(prefers-color-scheme: dark)" data-scheme="dark" type="image/webp" srcset="../img/map-tile-dark-360.webp 360w, ../img/map-tile-dark-720.webp 720w" sizes="(min-width: 1180px) 360px, (min-width: 600px) 344px, 100vw">
+        <source media="(prefers-color-scheme: dark)" data-scheme="dark" type="image/jpeg" srcset="../img/map-tile-dark-360.jpg 360w, ../img/map-tile-dark-720.jpg 720w" sizes="(min-width: 1180px) 360px, (min-width: 600px) 344px, 100vw">
+        <source data-scheme="light" type="image/webp" srcset="../img/map-tile-light-360.webp 360w, ../img/map-tile-light-720.webp 720w" sizes="(min-width: 1180px) 360px, (min-width: 600px) 344px, 100vw">
+        <source data-scheme="light" type="image/jpeg" srcset="../img/map-tile-light-360.jpg 360w, ../img/map-tile-light-720.jpg 720w" sizes="(min-width: 1180px) 360px, (min-width: 600px) 344px, 100vw">
+        <img class="map-img" src="../img/map-tile-light-360.jpg" srcset="../img/map-tile-light-360.jpg 360w, ../img/map-tile-light-720.jpg 720w" sizes="(min-width: 1180px) 360px, (min-width: 600px) 344px, 100vw" width="360" height="280" alt="" loading="lazy" decoding="async">
+      </picture>
+          <div class="chip chip-small"><p class="chip-eyebrow" data-t="nearest">Lähim varjumiskoht</p><p class="chip-name">Kunstigalerii kelder</p><p class="chip-meta num" data-t="chipMeta">404 m · 5 min jalgsi</p></div>
+        </div>
+      </article>
+      <article class="tile">
+        <div class="tile-text"><h3 data-t="tLibTitle">Raamatukogu</h3><p data-t="tLibBody">Esmaabi ja muud käsiraamatud, otsitavad ilma ühenduseta, on ka veebirakenduses. Sinu riigi keeles Vikipeedia ja meditsiinientsüklopeedia tulevad rakenduste ja mälupulgaga.</p></div>
+        <picture class="tile-visual">
+          <source type="image/webp" srcset="../img/books-640.webp 640w, ../img/books-1264.webp 1264w" sizes="(min-width: 1180px) 360px, (min-width: 600px) 344px, 100vw">
+          <img class="photo photo-books" src="../img/books-640.jpg" srcset="../img/books-640.jpg 640w, ../img/books-1264.jpg 1264w" sizes="(min-width: 1180px) 360px, (min-width: 600px) 344px, 100vw" width="1264" height="842" loading="lazy" decoding="async" alt="Kolm teatmeteost nahktoolil virna laotud: ellujäämisjuhend, Vikipeedia ja WikiMed." data-ta="altBooks">
+        </picture>
+      </article>
+      <article class="tile">
+        <div class="tile-text"><h3 data-t="tGuideTitle">Hädaolukorra juhend</h3><p data-t="tGuideBody">Mida teha elektrikatkestuse, sireeni, üleujutuse või tulekahju korral ja muud, millistele raadiojaamadele häälestuda, millised varud hoida ja sinu oma pere plaan.</p></div>
+        <picture class="tile-visual">
+          <source type="image/webp" srcset="../img/fridge-640.webp 640w, ../img/fridge-1086.webp 1086w" sizes="(min-width: 1180px) 360px, (min-width: 600px) 344px, 100vw">
+          <img class="photo photo-fridge" src="../img/fridge-640.jpg" srcset="../img/fridge-640.jpg 640w, ../img/fridge-1086.jpg 1086w" sizes="(min-width: 1180px) 360px, (min-width: 600px) 344px, 100vw" width="1086" height="1448" loading="lazy" decoding="async" alt="Trükitud pere hädaolukorra plaan, mis hoiab külmikuukse küljes magneti abil." data-ta="altFridge">
+        </picture>
+      </article>
+    </div>
+  </section>
+
+  <section class="countries wrap" id="countries" aria-labelledby="countries-title">
+    <h2 id="countries-title" class="label" data-t="availableFor">Saadaval riikidele</h2>
+    <ul class="country-list">
+      <li><p class="cname" data-code="EE">Eesti</p><p class="csize num" data-bytes="389706976">390 MB</p></li>
+      <li><p class="cname" data-code="LV">Läti</p><p class="csize num" data-bytes="595023159">595 MB</p></li>
+      <li><p class="cname" data-code="LT">Leedu</p><p class="csize num" data-bytes="747371169">747 MB</p></li>
+      <li><p class="cname" data-code="FI">Soome</p><p class="csize num" data-bytes="2044043980">2.0 GB</p></li>
+    </ul>
+    <p class="note" data-t="countryNote">Iga riik sisaldab oma kaarti, kohti ja teejuhiseid. Vali oma riik Varu seadistamisel või märgi mitu, et võtta kaasa ka naabrid. Suurused on brauserisse paigaldamise kohta.</p>
+  </section>
+
+  <section class="band-alt download" id="download" aria-labelledby="download-title">
+    <div class="wrap">
+      <div class="dl-head">
+        <div class="dl-head-text"><h2 id="download-title" data-t="getTitle">Hangi Varu.</h2><p class="dl-sub" data-t="getSub">Otse GitHubi viimasest versioonist.</p></div>
+        <div class="dl-release">
+          <p class="dl-version num" id="dl-version"></p>
+          <a class="link-sm" href="https://github.com/renereose/varu/releases"><span data-t="allReleases">Kõik versioonid</span><svg class="i" aria-hidden="true"><use href="#i-chevron-right"/></svg></a>
+        </div>
+      </div>
+      <div class="dl-grid">
+        <section class="dl-card dl-mac" aria-labelledby="h-mac">
+          <h3 id="h-mac"><svg class="i" aria-hidden="true"><use href="#i-laptop"/></svg>Mac</h3>
+          <ul class="files">
+            <li class="file"><div><p class="fname" data-t="fDmg">Kettakujutis</p><p class="fmeta num"><span>Varu-macOS.dmg</span> · <span data-bytes="229592848">230 MB</span></p></div>
+              <a class="btn btn-primary btn-sm get" data-file="Varu-macOS.dmg" data-bytes="229592848" href="https://github.com/renereose/varu/releases/latest/download/Varu-macOS.dmg"><svg class="i" aria-hidden="true"><use href="#i-download"/></svg><span data-t="get">Laadi alla</span><span class="sr"> Varu-macOS.dmg</span></a></li>
+          </ul>
+          <p class="card-note" data-t="macNote">Esimene kord: kui macOS ütleb, et ei saa Varut kontrollida, ava Süsteemiseaded → Privaatsus ja turvalisus ning klõpsa Ava ikkagi.</p>
+        </section>
+        <section class="dl-card dl-win" aria-labelledby="h-win">
+          <h3 id="h-win"><svg class="i" aria-hidden="true"><use href="#i-monitor"/></svg>Windows</h3>
+          <ul class="files">
+            <li class="file"><div><p class="fname" data-t="fInstaller">Paigaldaja</p><p class="fmeta num"><span>Varu-Setup-Windows.exe</span> · <span data-bytes="123745697">124 MB</span></p></div>
+              <a class="btn btn-secondary btn-sm get" data-file="Varu-Setup-Windows.exe" data-bytes="123745697" href="https://github.com/renereose/varu/releases/latest/download/Varu-Setup-Windows.exe"><svg class="i" aria-hidden="true"><use href="#i-download"/></svg><span data-t="get">Laadi alla</span><span class="sr"> Varu-Setup-Windows.exe</span></a></li>
+            <li class="file"><div><p class="fname" data-t="fPortable">Kaasaskantav, paigaldamata</p><p class="fmeta num"><span>Varu-Windows.exe</span> · <span data-bytes="112893900">113 MB</span></p></div>
+              <a class="btn btn-secondary btn-sm get" data-file="Varu-Windows.exe" data-bytes="112893900" href="https://github.com/renereose/varu/releases/latest/download/Varu-Windows.exe"><svg class="i" aria-hidden="true"><use href="#i-download"/></svg><span data-t="get">Laadi alla</span><span class="sr"> Varu-Windows.exe</span></a></li>
+          </ul>
+          <p class="card-note" data-t="winNote">Kui Windows kaitseb sinu arvutit, klõpsa Veel teavet → Käivita ikkagi.</p>
+        </section>
+        <section class="dl-card dl-linux" aria-labelledby="h-linux">
+          <h3 id="h-linux"><svg class="i" aria-hidden="true"><use href="#i-terminal"/></svg>Linux</h3>
+          <ul class="files">
+            <li class="file"><div><p class="fname">AppImage · x86_64</p><p class="fmeta num"><span>Varu-Linux-x86_64.AppImage</span> · <span data-bytes="119306039">119 MB</span></p></div>
+              <a class="btn btn-secondary btn-sm get" data-file="Varu-Linux-x86_64.AppImage" data-bytes="119306039" href="https://github.com/renereose/varu/releases/latest/download/Varu-Linux-x86_64.AppImage"><svg class="i" aria-hidden="true"><use href="#i-download"/></svg><span data-t="get">Laadi alla</span><span class="sr"> Varu-Linux-x86_64.AppImage</span></a></li>
+            <li class="file"><div><p class="fname">Debian and Ubuntu · amd64</p><p class="fmeta num"><span>varu_0.3.20_amd64.deb</span> · <span data-bytes="104322144">104 MB</span></p></div>
+              <a class="btn btn-secondary btn-sm get" data-file="varu_0.3.20_amd64.deb" data-bytes="104322144" href="https://github.com/renereose/varu/releases/download/v0.3.20/varu_0.3.20_amd64.deb"><svg class="i" aria-hidden="true"><use href="#i-download"/></svg><span data-t="get">Laadi alla</span><span class="sr"> varu_0.3.20_amd64.deb</span></a></li>
+            <li class="file"><div><p class="fname">AppImage · arm64</p><p class="fmeta num"><span data-t="fPi">Raspberry Pi 4 ja 5</span> · <span data-bytes="119267839">119 MB</span></p></div>
+              <a class="btn btn-secondary btn-sm get" data-file="Varu-Linux-arm64.AppImage" data-bytes="119267839" href="https://github.com/renereose/varu/releases/latest/download/Varu-Linux-arm64.AppImage"><svg class="i" aria-hidden="true"><use href="#i-download"/></svg><span data-t="get">Laadi alla</span><span class="sr"> Varu-Linux-arm64.AppImage</span></a></li>
+            <li class="file"><div><p class="fname">Debian and Ubuntu · arm64</p><p class="fmeta num"><span>varu_0.3.20_arm64.deb</span> · <span data-bytes="98814884">99 MB</span></p></div>
+              <a class="btn btn-secondary btn-sm get" data-file="varu_0.3.20_arm64.deb" data-bytes="98814884" href="https://github.com/renereose/varu/releases/download/v0.3.20/varu_0.3.20_arm64.deb"><svg class="i" aria-hidden="true"><use href="#i-download"/></svg><span data-t="get">Laadi alla</span><span class="sr"> varu_0.3.20_arm64.deb</span></a></li>
+          </ul>
+        </section>
+        <div class="dl-phones">
+          <section class="dl-card" aria-labelledby="h-android">
+            <h3 id="h-android"><svg class="i" aria-hidden="true"><use href="#i-smartphone"/></svg>Android</h3>
+            <ul class="files">
+              <li class="file"><div><p class="fname">Varu.apk</p><p class="fmeta num"><span data-t="fAndroid">Androidi telefonid ja tahvelarvutid</span> · <span data-bytes="5919595">5.9 MB</span></p></div>
+                <a class="btn btn-secondary btn-sm get" data-file="Varu.apk" data-bytes="5919595" href="https://github.com/renereose/varu/releases/latest/download/Varu.apk"><svg class="i" aria-hidden="true"><use href="#i-download"/></svg><span data-t="get">Laadi alla</span><span class="sr"> Varu.apk</span></a></li>
+            </ul>
+            <p class="card-note" data-t="androidNote">Rakendus laadib sinu riigi kaardid alla pärast avamist.</p>
+          </section>
+          <section class="dl-card" aria-labelledby="h-ios">
+            <h3 id="h-ios"><svg class="i" aria-hidden="true"><use href="#i-smartphone"/></svg><span data-t="iosTitle">iPhone, iPad, mis tahes brauser</span></h3>
+            <p class="card-note card-note-lg" data-t="iosBody">Paigalda Varu brauserisse ja lisa see avakuvale. Kaardid, teejuhised ja juhend töötavad ilma internetita; Vikipeedia on brauseri jaoks praegu liiga suur.</p>
+            <a class="link link-sm-text" href="../install/"><span data-t="installBrowser">Paigalda sellesse brauserisse</span><svg class="i" aria-hidden="true"><use href="#i-chevron-right"/></svg></a>
+          </section>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="usb wrap" id="usb" aria-labelledby="usb-title">
+    <div class="usb-text">
+      <p class="label" data-t="usbEyebrow">Neile, kellel pole arvutit</p>
+      <h2 id="usb-title" data-t="usbTitle">Pane see mälupulgale.
+Ulata see edasi.</h2>
+      <p class="usb-body" data-t="usbBody">Töölauarakendus saab Varu mälupulgale kirjutada, raamatukogu kaasa arvatud. Anna see vanemale, naabrile või külakeskusele.</p>
+    </div>
+    <picture class="usb-photo">
+      <source type="image/webp" srcset="../img/usb-500.webp 500w, ../img/usb-1000.webp 1000w" sizes="(min-width: 1180px) 500px, (min-width: 600px) 688px, 100vw">
+      <img src="../img/usb-500.jpg" srcset="../img/usb-500.jpg 500w, ../img/usb-1000.jpg 1000w" sizes="(min-width: 1180px) 500px, (min-width: 600px) 688px, 100vw" width="1000" height="749" loading="lazy" decoding="async" alt="Puupinnal lebav mälupulk, millel on kiri Varu." data-ta="altUsb">
+    </picture>
+  </section>
+
+  <section class="faq wrap" id="faq" aria-labelledby="faq-title">
+    <h2 id="faq-title" data-t="faqTitle">Küsimused ja vastused</h2>
+    <div class="faq-list">
+      <div class="faq-item"><h3 data-t="faq1q">Mis on Varu?</h3><p data-t="faq1a">Varu on tasuta ja avatud lähtekoodiga kaart ja hädaolukorra juhend, mis töötab ilma internetita. See hoiab kaarte, varjumiskohti, teejuhiseid, raamatukogu ja hädaolukorra juhiseid sinu arvutis või telefonis.</p></div>
+      <div class="faq-item"><h3 data-t="faq2q">Kas Varu töötab ilma internetita?</h3><p data-t="faq2a">Jah. Internetti on vaja ainult üks kord, allalaadimiseks. Pärast seda töötavad kaardid, varjumiskohad, teejuhised ja hädaolukorra juhend ka ilma võrguta.</p></div>
+      <div class="faq-item"><h3 data-t="faq3q">Kas Varu on tasuta?</h3><p data-t="faq3a">Jah. Varu on tasuta ja avatud lähtekoodiga. Selles pole reklaami ega kontosid ning see ei jälgi sind.</p></div>
+      <div class="faq-item"><h3 data-t="faq4q">Milliseid riike Varu hõlmab?</h3><p data-t="faq4a">Eestit, Lätit, Leedut ja Soomet. Iga riigiga on kaasas selle kaart, kohad ja teejuhised ning valida võib mitu riiki.</p></div>
+      <div class="faq-item"><h3 data-t="faq5q">Millistel seadmetel Varu töötab?</h3><p data-t="faq5a">Rakendused on Macile, Windowsile, Linuxile ja Androidile, sealhulgas Raspberry Pi 4 ja 5 jaoks. iPhone’is, iPadis või mis tahes brauseris saab Varu paigaldada brauserisse ja lisada avakuvale.</p></div>
+      <div class="faq-item"><h3 data-t="faq6q">Kust pärinevad kaardi- ja varjumiskohtade andmed?</h3><p data-t="faq6a">Kaardiandmed pärinevad OpenStreetMapi kaastöölistelt, aluskaart on Protomapsilt. Avalikud varjumiskohad pärinevad Eesti, Läti ja Leedu ametlikest nimekirjadest. Soomel üleriigilist nimekirja pole, seepärast on Varus Helsingi ja Kauniaise avalikud varjumiskohad.</p></div>
+    </div>
+  </section>
+</main>
+<footer class="foot">
+  <div class="wrap">
+    <p class="foot-text" data-s="privacy">Varu ei jälgi sind ning selles pole reklaami ega kontosid. Rakendus ei saada kuhugi midagi. See veebileht loendab külastusi Cloudflare Web Analyticsiga, ilma küpsiste ja isikuandmeteta, ning jätab sinu seadmesse meelde ainult keele ja välimuse.</p>
+    <p class="foot-text"><span data-s="legal">Varu on vaba ja avatud lähtekoodiga sõltumatu projekt, mis ei ole seotud ühegi valitsuse ega päästeteenistusega. Kaardiandmed © OpenStreetMapi kaastöölised · Protomaps. Juhised: kriis.ee ja riiklikud hädaabiasutused. Fotod: Masood Aslami, Linus Belanger ja SanDisk, Unsplash. Eluohtlikus hädaolukorras helista</span> <a class="foot-112" href="tel:112">112</a>.</p>
+    <hr>
+    <div class="foot-row">
+      <p class="foot-release"><span id="foot-release"></span><a href="https://github.com/renereose/varu">github.com/renereose/varu</a></p>
+      <div class="foot-tools">
+        <div class="foot-langs" id="foot-langs" role="group" data-sl="language" aria-label="Keel"><a href="../" lang="en" hreflang="en">English</a><a href="../et/" lang="et" hreflang="et" aria-current="page">Eesti</a><a href="../lv/" lang="lv" hreflang="lv">Latviešu</a><a href="../lt/" lang="lt" hreflang="lt">Lietuvių</a><a href="../fi/" lang="fi" hreflang="fi">Suomi</a></div>
+        <label class="foot-theme"><span data-s="appearance">Välimus</span>
+          <select id="theme-select"><option value="system" data-s="themeSystem">Süsteemi oma</option><option value="light" data-s="themeLight">Hele</option><option value="dark" data-s="themeDark">Tume</option></select></label>
+      </div>
+    </div>
+  </div>
+</footer>
+<!-- Cookieless visit counts for the website only: no cookies or personal data, so no consent banner. -->
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "96ea166e45df4e4484f5e031300a42e4"}'></script>
+<script src="../site.js"></script>
+<script src="../landing.js"></script>
+</body>
+</html>

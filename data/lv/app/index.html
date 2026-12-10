@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <base href="/">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Varu</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 160'%3E%3Crect width='160' height='160' rx='36' fill='%230A6B50'/%3E%3Cpath d='M95.36 43.14H118.91L91.26 116.86H68.74Z' fill='%23fff' opacity='.5'/%3E%3Cpath d='M41.09 43.14H64.64L91.26 116.86H68.74Z' fill='%23fff'/%3E%3C/svg%3E">
+  <meta name="theme-color" content="#FBFBFD" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#161617" media="(prefers-color-scheme: dark)">
+  <script src="js/theme.js"></script>
+  <link rel="preload" href="fonts/Inter.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/InterTight-SemiBold.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/home.css">
+</head>
+<body class="home-page has-local-bar">
+  <header class="site-header">
+    <div class="gnav">
+      <div class="gnav-row">
+        <a class="brand" href="./"><span class="logo"><svg data-icon="varu"></svg></span><strong>Varu</strong><span class="region"></span></a>
+        <nav class="gnav-tabs" aria-label="Varu">
+          <a href="./" aria-current="page" data-i18n="navHome">Home</a>
+          <a href="map.html" data-needs="map" data-i18n="navMap">Map</a>
+          <a href="library/" data-needs="library" data-i18n="library">Library</a>
+          <a href="ready.html" data-i18n="guideShort">Guide</a>
+          <a href="settings.html" data-i18n="navSettings">Settings</a>
+        </nav>
+        <nav class="gnav-links" aria-label="Varu">
+          <a href="map.html" data-needs="map" data-i18n="navMap">Map</a>
+          <a href="library/" data-needs="library" data-i18n="library">Library</a>
+          <a href="ready.html" data-i18n="guideTitle">Emergency guide</a>
+          <a href="plan.html" data-i18n="navMyPlan">My plan</a>
+          <a href="share.html" data-share data-i18n="navShare">Share</a>
+          <a href="settings.html" data-i18n="navSettings">Settings</a>
+        </nav>
+        <div class="gnav-tools">
+          <a class="icon-btn search-link" href="library/" data-needs="library" data-i18n-label="searchLibrary"><svg data-icon="search"></svg></a>
+          <a class="call112" href="tel:112" data-i18n-label="call112"><svg data-icon="phone"></svg><span class="long" data-i18n="call112">Call 112</span><span class="short">112</span></a>
+        </div>
+      </div>
+    </div>
+    <div class="local-bar">
+      <div class="local-row">
+        <p class="local-title"></p>
+        <div class="local-actions">
+          <p class="local-status"></p>
+          <span class="offline-badge" hidden></span>
+          <a class="call112" href="tel:112" data-i18n-label="call112"><svg data-icon="phone"></svg><span class="long" data-i18n="call112">Call 112</span><span class="short">112</span></a>
+        </div>
+      </div>
+    </div>
+  </header>
+  <main class="home">
+    <h1 class="sr-only" id="home-title">Varu</h1>
+    <div class="dash">
+      <div class="dash-col">
+        <section class="nearest" id="nearest" aria-labelledby="place-title" data-state="finding">
+          <div class="nearest-map" id="hero-map" hidden>
+            <div class="nearest-map-canvas" id="hero-map-canvas" aria-hidden="true"></div>
+          </div>
+          <div class="nearest-body" id="place" aria-live="polite">
+            <span class="nearest-off" aria-hidden="true"><svg data-icon="locate-fixed"></svg></span>
+            <p class="nearest-eyebrow" data-i18n="nearestShelter">Nearest shelter</p>
+            <h2 class="nearest-title" id="place-title"></h2>
+            <p class="nearest-meta" id="place-meta"></p>
+            <div class="nearest-buttons">
+              <button type="button" class="btn btn-primary" id="place-primary"><svg class="ic-go" data-icon="footprints"></svg><svg class="ic-locate" data-icon="locate-fixed"></svg><span id="place-primary-label"></span></button>
+              <a class="btn" id="place-search" href="map.html?search" hidden><svg data-icon="search"></svg><span data-i18n="homeSearchAddress">Search for an address</span></a>
+            </div>
+          </div>
+        </section>
+
+        <section class="dash-sec" id="emergency" aria-labelledby="em-title">
+          <h2 class="label" id="em-title" data-i18n="homeEmergency">In an emergency</h2>
+          <a class="call-row" href="tel:112">
+            <span class="call-disc"><svg data-icon="phone"></svg></span>
+            <span class="call-text"><strong data-i18n="call112">Call 112</strong><span data-i18n="homeCallSub">Ambulance, fire, police</span></span>
+            <svg class="call-chev" data-icon="chevron-right"></svg>
+          </a>
+          <div class="sit-grid" id="sit-grid"></div>
+        </section>
+
+        <section class="dash-sec" id="more" aria-labelledby="more-title">
+          <h2 class="label" id="more-title" data-i18n="homeMore">More</h2>
+          <ul class="inset-list more-list">
+            <li><a class="il-row" href="radio.html"><span class="il-icon"><svg data-icon="radio"></svg></span><span class="il-body"><span class="il-text"><strong data-i18n="readyRadio">Radio</strong></span><svg class="il-chevron" data-icon="chevron-right"></svg></span></a></li>
+            <li data-needs="library"><a class="il-row" href="library/"><span class="il-icon"><svg data-icon="book-open"></svg></span><span class="il-body"><span class="il-text"><strong data-i18n="library">Library</strong></span><svg class="il-chevron" data-icon="chevron-right"></svg></span></a></li>
+            <li data-share><a class="il-row" href="share.html"><span class="il-icon"><svg data-icon="share-2"></svg></span><span class="il-body"><span class="il-text"><strong data-i18n="homeShareVaru">Share Varu</strong></span><svg class="il-chevron" data-icon="chevron-right"></svg></span></a></li>
+          </ul>
+        </section>
+
+        <section class="dash-sec" id="documents" aria-labelledby="docs-title" hidden>
+          <h2 class="label" id="docs-title" data-i18n="documents">Documents</h2>
+          <ul id="doc-list" class="inset-list"></ul>
+        </section>
+      </div>
+
+      <div class="dash-col">
+        <section class="dash-sec" id="nearby" aria-labelledby="near-title" hidden>
+          <h2 class="label" id="near-title" data-i18n="homeNearby">Nearby</h2>
+          <ul class="near-list" id="near-list"></ul>
+        </section>
+
+        <section class="dash-sec" id="readiness" aria-labelledby="ready-title">
+          <h2 class="label" id="ready-title" data-i18n="homeReadiness">Your readiness</h2>
+          <ul class="inset-list ready-list">
+            <li>
+              <a class="il-row" id="ready-supplies" href="ready.html#supplies" hidden>
+                <span class="il-icon"><svg data-icon="briefcase-medical"></svg></span>
+                <span class="il-body">
+                  <span class="il-text"><strong data-i18n="homeSupplies">Home supplies</strong><span id="supplies-hint"></span></span>
+                  <span class="il-value" id="supplies-count"></span>
+                  <svg class="il-chevron" data-icon="chevron-right"></svg>
+                  <span class="meter" id="supplies-meter" role="progressbar" aria-valuemin="0"><span id="supplies-bar"></span></span>
+                </span>
+              </a>
+            </li>
+            <li>
+              <a class="il-row" href="plan.html">
+                <span class="il-icon"><svg data-icon="clipboard-list"></svg></span>
+                <span class="il-body">
+                  <span class="il-text"><strong data-i18n="navMyPlan">My plan</strong><span id="plan-hint"></span></span>
+                  <span class="il-value plan-state" id="plan-state"></span>
+                  <svg class="il-chevron" data-icon="chevron-right"></svg>
+                </span>
+              </a>
+            </li>
+          </ul>
+        </section>
+
+        <section class="dash-sec" id="device" aria-labelledby="device-title" hidden>
+          <h2 class="label" id="device-title" data-i18n="homeThisDevice">This device</h2>
+          <ul class="inset-list device-list" id="device-list"></ul>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="foot-inner">
+      <ul id="attribution" class="foot-notes"></ul>
+      <p data-i18n="independent">Varu is an independent project, not made by or connected to any government or rescue service.</p>
+      <div class="foot-rule"></div>
+      <div class="foot-bottom">
+        <p class="foot-meta"><span id="version"></span><a href="licenses/THIRD-PARTY.txt" data-i18n="licences">Licences</a><span><span data-i18n="fonts">Fonts</span>: <a href="fonts/Inter-OFL.txt">Inter</a>, <a href="fonts/InterTight-OFL.txt">Inter Tight</a></span><span class="offline-badge foot-badge" hidden></span></p>
+        <div class="foot-controls">
+          <span id="foot-region"></span>
+          <div class="foot-langs" id="foot-langs" role="group" data-i18n-label="language"></div>
+          <button type="button" class="text-btn" data-theme-cycle><span data-i18n="appearance">Appearance</span>: <span data-theme-name></span></button>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <nav class="tabbar" aria-label="Varu">
+    <a href="./" aria-current="page"><svg data-icon="house"></svg><span data-i18n="navHome">Home</span></a>
+    <a href="map.html" data-needs="map"><svg data-icon="map"></svg><span data-i18n="navMap">Map</span></a>
+    <a href="library/" data-needs="library"><svg data-icon="library-big"></svg><span data-i18n="library">Library</span></a>
+    <a href="ready.html"><svg data-icon="briefcase-medical"></svg><span data-i18n="guideShort">Guide</span></a>
+    <a href="settings.html"><svg data-icon="settings"></svg><span data-i18n="navSettings">Settings</span></a>
+  </nav>
+
+  <script type="module" src="js/home.js"></script>
+</body>
+</html>

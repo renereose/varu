@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en" data-release="v0.3.20" data-built="2026-12-10">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Install in this browser · Varu</title>
+<meta name="description" content="Save Varu in this browser: maps, shelters, directions and emergency guidance that work without the internet.">
+<meta property="og:site_name" content="Varu">
+<meta property="og:title" content="Install in this browser · Varu">
+<meta property="og:description" content="Save Varu in this browser: maps, shelters, directions and emergency guidance that work without the internet.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://varuapp.eu/install/">
+<meta property="og:image" content="https://varuapp.eu/og-en.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Ready when the network isn’t. An example from Varu’s map: the nearest public shelter, 404 m away, 5 minutes on foot.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#FBFBFD" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#161617" media="(prefers-color-scheme: dark)">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="icon" href="../icon-192.png" type="image/png">
+<script>
+// Before the page draws: the theme chosen on this device, as in the app
+// (viewer/js/theme.js). Light or dark; anything else follows the device.
+(function () {
+  var theme = (document.cookie.match(/(?:^|; )varu_theme=([^;]*)/) || [])[1];
+  if (theme === undefined) {
+    try { theme = localStorage.getItem("varu.theme"); } catch (e) { /* private mode */ }
+  }
+  if (theme === "light" || theme === "dark") document.documentElement.dataset.theme = theme;
+})();
+</script>
+<link rel="preload" href="../fonts/Inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/InterTight-SemiBold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../css/tokens.css">
+<link rel="stylesheet" href="../css/site.css">
+<link rel="stylesheet" href="../css/install.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-varu" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" opacity=".5" d="M15.6 3.36H21.12L14.64 20.64H9.36Z"/><path fill="currentColor" stroke="none" d="M2.88 3.36H8.4L14.64 20.64H9.36Z"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 12h16"/><path d="M4 18h16"/><path d="M4 6h16"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+    <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+    <symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></symbol>
+    <symbol id="i-wifi-off" viewBox="0 0 24 24"><path d="M12 20h.01"/><path d="M8.5 16.429a5 5 0 0 1 7 0"/><path d="M5 12.859a10 10 0 0 1 5.17-2.69"/><path d="M19 12.859a10 10 0 0 0-2.007-1.523"/><path d="M2 8.82a15 15 0 0 1 4.177-2.643"/><path d="M22 8.82a15 15 0 0 0-11.288-3.764"/><path d="m2 2 20 20"/></symbol>
+    <symbol id="i-navigation" viewBox="0 0 24 24"><polygon points="3 11 22 2 13 21 11 13 3 11"/></symbol>
+    <symbol id="i-laptop" viewBox="0 0 24 24"><path d="M20 16V7a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v9m16 0H4m16 0 1.28 2.55a1 1 0 0 1-.9 1.45H3.62a1 1 0 0 1-.9-1.45L4 16"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></symbol>
+    <symbol id="i-contrast" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 18a6 6 0 0 0 0-12v12z"/></symbol>
+    <symbol id="i-monitor" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/></symbol>
+    <symbol id="i-terminal" viewBox="0 0 24 24"><path d="M12 19h8"/><path d="m4 17 6-6-6-6"/></symbol>
+    <symbol id="i-smartphone" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2" ry="2"/><path d="M12 18h.01"/></symbol>
+  </defs>
+</svg>
+<a class="skip" href="#main" data-s="skip">Skip to the content</a>
+<header class="gnav" id="top">
+  <div class="wrap gnav-row">
+    <a class="brand" href="../" data-home="" aria-label="Varu"><span class="mark"><svg class="i" aria-hidden="true"><use href="#i-varu"/></svg></span><span class="brand-name">Varu</span></a>
+    <nav class="gnav-links" id="gnav-links" aria-label="Varu">
+      <a href="../#inside" data-home="#inside" data-s="navInside">What’s inside</a>
+      <a href="../#countries" data-home="#countries" data-s="navCountries">Countries</a>
+      <a href="../#download" data-home="#download" data-s="navDownload">Download</a>
+      <a href="../live/" data-s="navOnline">Try it online</a>
+      <a href="https://github.com/renereose/varu" data-s="navGitHub">GitHub</a>
+    </nav>
+    <div class="gnav-end">
+      <label class="langsel"><svg class="i" aria-hidden="true"><use href="#i-globe"/></svg>
+        <select id="lang-select" data-sl="language" aria-label="Language"></select></label>
+      <label class="themesel"><svg class="i" aria-hidden="true"><use href="#i-contrast"/></svg>
+        <select id="theme-head" data-sl="appearance" aria-label="Appearance"><option value="system" data-s="themeSystem">System</option><option value="light" data-s="themeLight">Light</option><option value="dark" data-s="themeDark">Dark</option></select></label>
+      <a class="btn btn-sm btn-primary gnav-dl" href="../#download" data-home="#download" data-s="navDownload">Download</a>
+      <button type="button" class="menu-btn" id="menu-btn" aria-expanded="false" aria-controls="gnav-links" data-sl="menu" aria-label="Menu"><svg class="i" aria-hidden="true"><use href="#i-menu"/></svg></button>
+    </div>
+  </div>
+</header>
+<section class="local" aria-labelledby="page-title">
+  <div class="wrap local-row">
+    <p class="local-title" id="page-title"></p>
+    <ol class="steps" id="steps" aria-label="Steps" hidden></ol>
+  </div>
+</section>
+
+<main id="main" class="wrap">
+  <h1 id="loading" class="center-note">Loading the list of downloads…</h1>
+
+  <!-- Nothing to install from: a browser that cannot keep files, or no list of downloads. -->
+  <section id="notice" class="message" hidden></section>
+
+  <div id="layout" class="layout" hidden>
+    <div class="content" id="content"></div>
+    <aside class="summary" id="summary" aria-labelledby="summary-title" hidden></aside>
+  </div>
+</main>
+
+<aside class="actionbar" id="actionbar" hidden></aside>
+<footer class="foot">
+  <div class="wrap">
+    <p class="foot-text" data-s="privacy">Varu doesn’t track you and has no ads or accounts. The app sends nothing anywhere. This website counts visits with Cloudflare Web Analytics, without cookies or personal data, and keeps only your language and appearance on this device.</p>
+    <p class="foot-text"><span data-s="legal">Varu is free and open source, an independent project not connected to any government or rescue service. Map data © OpenStreetMap contributors · Protomaps. Guidance from kriis.ee and national emergency authorities. Photos: Masood Aslami, Linus Belanger and SanDisk on Unsplash. In a life-threatening emergency, call</span> <a class="foot-112" href="tel:112">112</a>.</p>
+    <hr>
+    <div class="foot-row">
+      <p class="foot-release"><span id="foot-release"></span><a href="https://github.com/renereose/varu">github.com/renereose/varu</a></p>
+      <div class="foot-tools">
+        <div class="foot-langs" id="foot-langs" role="group" data-sl="language" aria-label="Language"></div>
+        <label class="foot-theme"><span data-s="appearance">Appearance</span>
+          <select id="theme-select"><option value="system" data-s="themeSystem">System</option><option value="light" data-s="themeLight">Light</option><option value="dark" data-s="themeDark">Dark</option></select></label>
+      </div>
+    </div>
+  </div>
+</footer>
+<!-- Cookieless visit counts for the website only: no cookies or personal data, so no consent banner. -->
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "96ea166e45df4e4484f5e031300a42e4"}'></script>
+<script src="../site.js"></script>
+<script src="strings.js"></script>
+<script src="install.js"></script>
+</body>
+</html>

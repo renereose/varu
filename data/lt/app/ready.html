@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <base href="/">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Emergency guide</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 160'%3E%3Crect width='160' height='160' rx='36' fill='%230A6B50'/%3E%3Cpath d='M95.36 43.14H118.91L91.26 116.86H68.74Z' fill='%23fff' opacity='.5'/%3E%3Cpath d='M41.09 43.14H64.64L91.26 116.86H68.74Z' fill='%23fff'/%3E%3C/svg%3E">
+  <meta name="theme-color" content="#FBFBFD" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#161617" media="(prefers-color-scheme: dark)">
+  <script src="js/theme.js"></script>
+  <script>if (location.hash === "#radio" || location.hash === "#plan") location.replace(location.hash.slice(1) + ".html");</script>
+  <link rel="preload" href="fonts/Inter.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/InterTight-SemiBold.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/guide.css">
+</head>
+<body class="guide-page ready-page has-local-bar">
+  <header class="site-header">
+    <div class="gnav">
+      <div class="gnav-row">
+        <a class="brand" href="./"><span class="logo"><svg data-icon="varu"></svg></span><strong>Varu</strong><span class="region"></span></a>
+        <nav class="gnav-tabs" aria-label="Varu">
+          <a href="./" data-i18n="navHome">Home</a>
+          <a href="map.html" data-needs="map" data-i18n="navMap">Map</a>
+          <a href="library/" data-needs="library" data-i18n="library">Library</a>
+          <a href="ready.html" aria-current="page" data-i18n="guideShort">Guide</a>
+          <a href="settings.html" data-i18n="navSettings">Settings</a>
+        </nav>
+        <nav class="gnav-links" aria-label="Varu">
+          <a href="map.html" data-needs="map" data-i18n="navMap">Map</a>
+          <a href="library/" data-needs="library" data-i18n="library">Library</a>
+          <a href="ready.html" aria-current="page" data-i18n="guideTitle">Emergency guide</a>
+          <a href="plan.html" data-i18n="navMyPlan">My plan</a>
+          <a href="share.html" data-share data-i18n="navShare">Share</a>
+          <a href="settings.html" data-i18n="navSettings">Settings</a>
+        </nav>
+        <div class="gnav-tools">
+          <a class="icon-btn search-link" href="library/" data-needs="library" data-i18n-label="searchLibrary"><svg data-icon="search"></svg></a>
+          <a class="call112" href="tel:112" data-i18n-label="call112"><svg data-icon="phone"></svg><span class="long" data-i18n="call112">Call 112</span><span class="short">112</span></a>
+        </div>
+      </div>
+    </div>
+    <div class="local-bar">
+      <div class="local-row">
+        <p class="local-title"></p>
+        <div class="local-actions">
+          <nav class="local-sections" aria-label="Emergency guide">
+            <a href="ready.html#situations" data-section="situations" aria-current="page" data-i18n="readyWhen">When it happens</a>
+            <a href="radio.html" data-section="radio" data-i18n="readyRadio">Radio</a>
+            <a href="ready.html#supplies" data-section="supplies" data-i18n="readySupplies">Home supplies</a>
+            <a href="plan.html" data-section="plan" data-i18n="navMyPlan">My plan</a>
+          </nav>
+          <a class="call112" href="tel:112" data-i18n-label="call112"><svg data-icon="phone"></svg><span class="long" data-i18n="call112">Call 112</span><span class="short">112</span></a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="guide-body wrap">
+    <h1 class="large-title guide-title" data-i18n="guideTitle">Emergency guide</h1>
+    <div class="guide-top">
+      <div class="country-switch" id="country-switch" role="group" data-i18n-label="guideCountry" hidden></div>
+      <nav class="guide-tabs" aria-label="Emergency guide">
+        <a href="#situations" data-section="situations" data-i18n="readyWhen">When it happens</a>
+        <a href="#supplies" data-section="supplies" data-i18n="readySupplies">Home supplies</a>
+      </nav>
+    </div>
+    <div id="guide-error" hidden></div>
+
+    <section id="situations" class="guide-section situations">
+      <aside class="situations-side">
+        <p id="situation-count" class="side-count"></p>
+        <ul id="situation-list" class="situation-list"></ul>
+      </aside>
+      <article id="situation" class="situation-detail" aria-live="polite"></article>
+      <p id="no-guides" class="empty-note" hidden data-i18n="noGuides">There are no emergency guides on this drive.</p>
+    </section>
+
+    <section id="supplies" class="guide-section supplies" hidden>
+      <header class="sit-head">
+        <p class="eyebrow" data-i18n="guideTitle">Emergency guide</p>
+        <h2 class="sit-title"><span id="supplies-title"></span></h2>
+        <p id="supplies-intro" class="sit-sub"></p>
+      </header>
+      <p class="supplies-bar">
+        <strong id="supplies-count" class="num"></strong>
+        <button type="button" id="supplies-clear" class="btn" data-i18n="clear">Clear</button>
+      </p>
+      <div id="supply-groups"></div>
+      <div class="sources-box" id="supplies-sources-box" hidden>
+        <p class="label" data-i18n="sources">Sources</p>
+        <p id="supplies-sources" class="sources"></p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="foot-inner">
+      <ul id="attribution" class="foot-notes"></ul>
+      <p data-i18n="independent">Varu is an independent project, not made by or connected to any government or rescue service.</p>
+      <div class="foot-rule"></div>
+      <div class="foot-bottom">
+        <p class="foot-meta"><span id="version"></span><a href="licenses/THIRD-PARTY.txt" data-i18n="licences">Licences</a><span><span data-i18n="fonts">Fonts</span>: <a href="fonts/Inter-OFL.txt">Inter</a>, <a href="fonts/InterTight-OFL.txt">Inter Tight</a></span><span class="offline-badge foot-badge" hidden></span></p>
+        <div class="foot-controls">
+          <span id="foot-region"></span>
+          <div class="foot-langs" id="foot-langs" role="group" data-i18n-label="language"></div>
+          <button type="button" class="text-btn" data-theme-cycle><span data-i18n="appearance">Appearance</span>: <span data-theme-name></span></button>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <nav class="tabbar" aria-label="Varu">
+    <a href="./"><svg data-icon="house"></svg><span data-i18n="navHome">Home</span></a>
+    <a href="map.html" data-needs="map"><svg data-icon="map"></svg><span data-i18n="navMap">Map</span></a>
+    <a href="library/" data-needs="library"><svg data-icon="library-big"></svg><span data-i18n="library">Library</span></a>
+    <a href="ready.html" aria-current="page"><svg data-icon="briefcase-medical"></svg><span data-i18n="guideShort">Guide</span></a>
+    <a href="settings.html"><svg data-icon="settings"></svg><span data-i18n="navSettings">Settings</span></a>
+  </nav>
+
+  <script type="module" src="js/ready.js"></script>
+</body>
+</html>

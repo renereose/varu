@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <base href="/">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Share</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 160'%3E%3Crect width='160' height='160' rx='36' fill='%230A6B50'/%3E%3Cpath d='M95.36 43.14H118.91L91.26 116.86H68.74Z' fill='%23fff' opacity='.5'/%3E%3Cpath d='M41.09 43.14H64.64L91.26 116.86H68.74Z' fill='%23fff'/%3E%3C/svg%3E">
+  <meta name="theme-color" content="#FBFBFD" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#161617" media="(prefers-color-scheme: dark)">
+  <script src="js/theme.js"></script>
+  <link rel="preload" href="fonts/Inter.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/InterTight-SemiBold.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/share.css">
+</head>
+<body class="share-page">
+  <header class="site-header">
+    <div class="gnav">
+      <div class="gnav-row">
+        <a class="brand" href="./"><span class="logo"><svg data-icon="varu"></svg></span><strong>Varu</strong><span class="region"></span></a>
+        <nav class="gnav-tabs" aria-label="Varu">
+          <a href="./" data-i18n="navHome">Home</a>
+          <a href="map.html" data-needs="map" data-i18n="navMap">Map</a>
+          <a href="library/" data-needs="library" data-i18n="library">Library</a>
+          <a href="ready.html" data-i18n="guideShort">Guide</a>
+          <a href="settings.html" data-i18n="navSettings">Settings</a>
+        </nav>
+        <nav class="gnav-links" aria-label="Varu">
+          <a href="map.html" data-needs="map" data-i18n="navMap">Map</a>
+          <a href="library/" data-needs="library" data-i18n="library">Library</a>
+          <a href="ready.html" data-i18n="guideTitle">Emergency guide</a>
+          <a href="plan.html" data-i18n="navMyPlan">My plan</a>
+          <a href="share.html" data-share aria-current="page" data-i18n="navShare">Share</a>
+          <a href="settings.html" data-i18n="navSettings">Settings</a>
+        </nav>
+        <div class="gnav-tools">
+          <a class="icon-btn search-link" href="library/" data-needs="library" data-i18n-label="searchLibrary"><svg data-icon="search"></svg></a>
+          <a class="call112" href="tel:112" data-i18n-label="call112"><svg data-icon="phone"></svg><span class="long" data-i18n="call112">Call 112</span><span class="short">112</span></a>
+        </div>
+      </div>
+    </div>
+    <div class="local-bar">
+      <div class="local-row">
+        <p class="local-title"></p>
+        <div class="local-actions">
+          <p class="local-status"></p>
+          <span class="offline-badge" hidden></span>
+          <a class="call112" href="tel:112" data-i18n-label="call112"><svg data-icon="phone"></svg><span class="long" data-i18n="call112">Call 112</span><span class="short">112</span></a>
+        </div>
+      </div>
+    </div>
+  </header>
+  <main>
+    <section class="share-hero">
+      <svg data-icon="wifi"></svg>
+      <h1 data-i18n="shareHero">Share it with the street.</h1>
+      <p class="share-lead" id="share-lead"></p>
+    </section>
+    <div class="share-body" id="share-host"></div>
+    <ol class="share-steps" id="share-steps">
+      <li><span class="n" aria-hidden="true">1</span><h2 data-i18n="shareStep1">Join the same Wi‑Fi</h2><p data-i18n="shareStep1Text"></p></li>
+      <li><span class="n" aria-hidden="true">2</span><h2 data-i18n="shareStep2">Open the address</h2><p data-i18n="shareStep2Text"></p></li>
+      <li><span class="n" aria-hidden="true">3</span><h2 data-i18n="shareStep3">Use it like here</h2><p data-i18n="shareStep3Text"></p></li>
+    </ol>
+  </main>
+
+  <footer class="site-footer">
+    <div class="foot-inner">
+      <ul id="attribution" class="foot-notes"></ul>
+      <p data-i18n="independent">Varu is an independent project, not made by or connected to any government or rescue service.</p>
+      <div class="foot-rule"></div>
+      <div class="foot-bottom">
+        <p class="foot-meta"><span id="version"></span><a href="licenses/THIRD-PARTY.txt" data-i18n="licences">Licences</a><span><span data-i18n="fonts">Fonts</span>: <a href="fonts/Inter-OFL.txt">Inter</a>, <a href="fonts/InterTight-OFL.txt">Inter Tight</a></span><span class="offline-badge foot-badge" hidden></span></p>
+        <div class="foot-controls">
+          <span id="foot-region"></span>
+          <div class="foot-langs" id="foot-langs" role="group" data-i18n-label="language"></div>
+          <button type="button" class="text-btn" data-theme-cycle><span data-i18n="appearance">Appearance</span>: <span data-theme-name></span></button>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <nav class="tabbar" aria-label="Varu">
+    <a href="./"><svg data-icon="house"></svg><span data-i18n="navHome">Home</span></a>
+    <a href="map.html" data-needs="map"><svg data-icon="map"></svg><span data-i18n="navMap">Map</span></a>
+    <a href="library/" data-needs="library"><svg data-icon="library-big"></svg><span data-i18n="library">Library</span></a>
+    <a href="ready.html"><svg data-icon="briefcase-medical"></svg><span data-i18n="guideShort">Guide</span></a>
+    <a href="settings.html"><svg data-icon="settings"></svg><span data-i18n="navSettings">Settings</span></a>
+  </nav>
+
+  <script type="module" src="js/share-page.js"></script>
+</body>
+</html>
